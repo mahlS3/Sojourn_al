@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #FAFAF8;
-  --ink: #172B46;
-  --muted: #5b6577;
-  --accent: #9E302B;
+  --paper: #0E1A2C;
+  --cream: #F3E6D0;
+  --ink: #F3E6D0;
+  --muted: #A7B2C4;
+  --accent: #E36A5E;
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-ink: var(--ink);
+  --color-cream: var(--cream);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --font-sans: var(--font-inter);

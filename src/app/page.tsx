@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Camera, Download, Map, PenTool, Sparkles } from "lucide-react";
 import StoryCollage from "@/components/StoryCollage";
 import Reveal from "@/components/Reveal";
-import BookOpening from "@/components/BookOpening";
+import Logo from "@/components/Logo";
+import Hero from "@/components/Hero";
 import StyleGallery from "@/components/StyleGallery";
 import { WaitlistBubble } from "@/components/Waitlist";
 
@@ -19,17 +20,17 @@ const COMING = [
 export default function Home() {
   return (
     <main>
-      <BookOpening />
+      <Hero />
 
       {/* Our story */}
-      <section id="story" className="overflow-hidden bg-white px-6 py-20">
+      <section id="story" className="overflow-hidden bg-paper px-6 py-20">
         <StoryCollage />
       </section>
 
       <StyleGallery />
 
       {/* Free templates: teaser, full library lives at /templates */}
-      <section id="templates" className="overflow-hidden border-t border-ink/10 bg-white/60">
+      <section id="templates" className="overflow-hidden border-t border-ink/10 bg-white/[0.04]">
         <div className="mx-auto max-w-5xl px-6 py-24 text-center">
           <p className="font-hand text-2xl text-accent">free, forever</p>
           <h2 className="mt-1 font-serif text-4xl tracking-tight sm:text-5xl">Printable pages &amp; stickers</h2>
@@ -50,26 +51,26 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
-          <Link href="/templates" className="mt-14 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3 text-paper transition hover:opacity-85">
+          <Link href="/templates" className="mt-14 inline-flex items-center gap-2 rounded-full bg-cream px-7 py-3 text-[#0E1A2C] transition hover:opacity-85">
             <Download className="h-4 w-4" aria-hidden /> Browse all pages &amp; assets
           </Link>
         </div>
       </section>
 
       {/* Coming soon */}
-      <section id="coming-soon" className="bg-ink text-paper">
+      <section id="coming-soon" className="bg-[#172B46] text-cream">
         <div className="mx-auto max-w-6xl px-6 py-24">
-          <p className="font-hand text-2xl text-[#e8b4a0]">coming soon</p>
+          <p className="font-hand text-2xl text-[#F0A091]">coming soon</p>
           <h2 className="mt-1 font-serif text-4xl tracking-tight sm:text-5xl">
             The rest of the journal
           </h2>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {COMING.map(({ icon: Icon, name, note }, i) => (
               <Reveal key={name} delay={i * 0.1} from={{ y: 40, rotate: i % 2 ? 3 : -3 }}>
-              <div className="h-full rounded-2xl border border-paper/15 p-6 transition hover:-translate-y-1 hover:border-paper/40">
-                <Icon className="h-6 w-6 text-[#e8b4a0]" aria-hidden />
+              <div className="h-full rounded-2xl border border-cream/15 p-6 transition hover:-translate-y-1 hover:border-cream/40">
+                <Icon className="h-6 w-6 text-[#F0A091]" aria-hidden />
                 <p className="mt-4 font-medium">{name}</p>
-                <p className="mt-1 text-sm text-paper/65">{note}</p>
+                <p className="mt-1 text-sm text-cream/65">{note}</p>
               </div>
               </Reveal>
             ))}
@@ -78,7 +79,7 @@ export default function Home() {
       </section>
 
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-10 text-sm text-muted">
-        <span className="font-serif text-base text-ink">Sojournal</span>
+        <Logo className="text-xl" />
         <span>Made in pursuit of small moments.</span>
       </footer>
 

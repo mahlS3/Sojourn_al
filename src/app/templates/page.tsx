@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function TemplatesPage() {
   return (
-    <main className="mx-auto max-w-6xl px-6 pb-24 pt-12">
+    <main className="mx-auto max-w-6xl px-6 pb-24 pt-24">
       <Link href="/" className="text-sm opacity-60 hover:opacity-100">← Sojournal</Link>
       <p className="font-hand mt-6 text-2xl text-[var(--accent)]">Free, forever</p>
       <h1 className="font-serif text-5xl">Templates &amp; assets</h1>

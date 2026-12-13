@@ -26,7 +26,7 @@ const STYLES: Style[] = [
   {
     id: "vintage",
     heading: "Dear diary, Bangkok",
-    text: "Found a heron in a garden today, standing very still. I stood very still too. Taped the ticket in here so I'd remember.",
+    text: "A heron, standing very still. I stood very still too.",
     name: "Vintage",
     blurb: "Kraft paper, typewriter notes and taped corners.",
     page: "bg-[#efe3cc] text-[#4a3b2a]",

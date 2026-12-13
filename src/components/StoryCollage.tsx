@@ -13,10 +13,8 @@ const PHOTOS: Photo[] = [
   { src: "/images/story/bangkok-3.jpg", alt: "A Thai pavilion by a pond in a park", left: 79, top: 33, width: 19, rot: -5, tape: "tape-plum", ratio: "aspect-[4/3]" },
   { src: "/images/story/bangkok-8.jpg", alt: "Latte and cake on a café table", left: 76, top: 62, width: 17, rot: 4, tape: "tape-sage", ratio: "aspect-[4/5]" },
 ];
-const STICKERS = [
-  { src: "/images/stickers/bronze-pig.png", left: 59, top: 82, width: 10, rot: -8 },
-  { src: "/images/stickers/brass-9.png", left: 70, top: 84, width: 5, rot: 10 },
-];
+// Stickers (mushroom, tuk-tuk, ...) go here once the Canva cut-outs are in public/images/stickers.
+const STICKERS: { src: string; left: number; top: number; width: number; rot: number }[] = [];
 
 function Polaroid({ p, i, grid }: { p: Photo; i: number; grid?: boolean }) {
   const reduce = useReducedMotion();
@@ -49,8 +47,8 @@ export default function StoryCollage() {
         <h2 className="absolute inset-x-0 top-[12%] text-center font-serif text-[clamp(6rem,13vw,14rem)] font-medium leading-none tracking-tighter text-ink">
           Bangkok
         </h2>
-        <div className="absolute left-1/2 top-[44%] z-40 w-[30%] -translate-x-1/2 rounded-2xl bg-white p-7 shadow-xl ring-1 ring-ink/10">
-          <p className="font-hand text-2xl text-accent">our story · dec 2026</p>
+        <div className="absolute left-1/2 top-[44%] z-40 w-[30%] -translate-x-1/2 rounded-2xl bg-[#14253d] p-7 shadow-2xl ring-1 ring-ink/15">
+          <p className="font-hand text-2xl text-accent">our story</p>
           <StoryText />
         </div>
         {PHOTOS.map((p, i) => <Polaroid key={p.src} p={p} i={i} />)}
@@ -64,8 +62,8 @@ export default function StoryCollage() {
       {/* Small screens */}
       <div className="lg:hidden">
         <h2 className="text-center font-serif text-[clamp(4.5rem,22vw,9rem)] font-medium leading-none tracking-tighter">Bangkok</h2>
-        <div className="mx-auto mt-8 max-w-md rounded-2xl bg-white p-6 shadow-lg ring-1 ring-ink/10">
-          <p className="font-hand text-2xl text-accent">our story · dec 2026</p>
+        <div className="mx-auto mt-8 max-w-md rounded-2xl bg-[#14253d] p-6 shadow-lg ring-1 ring-ink/15">
+          <p className="font-hand text-2xl text-accent">our story</p>
           <StoryText />
         </div>
         <div className="mx-auto mt-10 grid max-w-md grid-cols-2 gap-5">
@@ -79,8 +77,9 @@ export default function StoryCollage() {
 function StoryText() {
   return (
     <div className="mt-2 space-y-3 text-[15px] leading-relaxed text-muted">
-      <p>I kept noticing small things: a brass number 9 on a door, a bronze pig, lipstick on a coffee lid, a heron in a garden.</p>
-      <p>I love making things, but I often feel what I make isn&apos;t good enough to keep. Sojournal is my way of keeping the moments anyway.</p>
+      <p className="font-serif text-2xl leading-tight text-ink">Thailand, December 2026. Compiled.</p>
+      <p>A brass 9 on a door. A bronze pig. Lipstick on a coffee lid. A heron in a garden.</p>
+      <p>I make things and rarely feel they&apos;re good enough to keep. This is the trip, pinned down, so I can hold on to it.</p>
       <p className="font-hand text-2xl text-ink">— Mahlet</p>
     </div>
   );

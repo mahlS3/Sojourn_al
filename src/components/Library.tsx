@@ -6,7 +6,7 @@ import { assets, pages, themes } from "@/content/library";
 function Download({ href, kind, slug }: { href: string; kind: string; slug: string }) {
   return (
     <a href={href} download onClick={() => track("download", { kind, item: slug })}
-      className="rounded-full bg-white px-5 py-2 text-sm font-medium text-[var(--ink)] shadow-lg transition hover:scale-105 focus-visible:scale-105">
+      className="rounded-full bg-white px-5 py-2 text-sm font-medium text-[#0E1A2C] shadow-lg transition hover:scale-105 focus-visible:scale-105">
       ↓ Download {kind === "page" ? "PDF" : "SVG"}
     </a>
   );
@@ -17,13 +17,13 @@ export default function Library() {
   const [theme, setTheme] = useState<string>("all");
   const shown = theme === "all" ? pages : pages.filter((p) => p.theme === theme);
 
-  const pill = (on: boolean) => `rounded-full border px-4 py-2 text-sm transition ${on ? "bg-[var(--ink)] text-[var(--paper)]" : "hover:bg-black/5"}`;
+  const pill = (on: boolean) => `rounded-full border px-4 py-2 text-sm transition ${on ? "bg-cream text-[#0E1A2C]" : "hover:bg-white/10"}`;
   return (
     <div>
-      <div role="tablist" aria-label="Library" className="inline-flex rounded-full bg-black/5 p-1">
+      <div role="tablist" aria-label="Library" className="inline-flex rounded-full bg-white/10 p-1">
         {(["pages", "assets"] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-            className={`rounded-full px-6 py-2 text-sm font-medium capitalize transition ${tab === t ? "bg-[var(--ink)] text-[var(--paper)]" : ""}`}>
+            className={`rounded-full px-6 py-2 text-sm font-medium capitalize transition ${tab === t ? "bg-cream text-[#0E1A2C]" : ""}`}>
             {t === "pages" ? `Pages (${pages.length})` : `Assets (${assets.length})`}
           </button>
         ))}

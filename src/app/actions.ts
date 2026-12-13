@@ -19,7 +19,7 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
 
   try {
     getDb().prepare("INSERT OR IGNORE INTO waitlist (email) VALUES (?)").run(email);
-    return { ok: true, message: "You're on the list. We'll write once, when it's ready." };
+    return { ok: true, message: "Dropped in. We'll write once, when it opens." };
   } catch (err) {
     console.error("waitlist insert failed", err);
     return { ok: false, message: "Something went wrong on our side. Please try again later." };
