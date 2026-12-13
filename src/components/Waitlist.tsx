@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Mail, X } from "lucide-react";
 import { joinWaitlist, type WaitlistState } from "@/app/actions";
 
@@ -31,7 +31,7 @@ export function WaitlistForm({ compact = false }: { compact?: boolean }) {
           disabled={pending}
           className="rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-paper transition hover:opacity-85 disabled:opacity-50"
         >
-          {pending ? "Adding…" : "Keep me posted"}
+          {pending ? "Joining…" : "Join"}
         </button>
       </div>
       <label className="flex items-start gap-2 text-xs text-muted">
@@ -43,29 +43,41 @@ export function WaitlistForm({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** A small, quiet tab in the corner. It never pops up on its own. */
+/** A softly glowing pill, always in the corner. It never opens on its own; a click opens the sign-up dialog. */
 export function WaitlistBubble() {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
-    <div className="fixed bottom-5 right-5 z-50">
-      {open ? (
-        <div className="w-80 rounded-2xl border border-ink/10 bg-paper p-5 shadow-2xl">
-          <div className="mb-3 flex items-start justify-between">
-            <p className="font-serif text-lg">Want a note when it&apos;s ready?</p>
-            <button onClick={() => setOpen(false)} aria-label="Close" className="text-muted hover:text-ink">
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          <WaitlistForm compact />
-        </div>
-      ) : (
-        <button
-          onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm text-paper shadow-lg transition hover:opacity-90"
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="waitlist-glow fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-paper transition hover:scale-105"
+      >
+        <Mail className="h-4 w-4" aria-hidden /> Join the waitlist
+      </button>
+
+      {open && (
+        <div
+          className="fixed inset-0 z-[60] grid place-items-center bg-ink/60 p-4 backdrop-blur-sm"
+          onClick={(e) => e.target === e.currentTarget && setOpen(false)}
         >
-          <Mail className="h-4 w-4" aria-hidden /> Waitlist
-        </button>
+          <div role="dialog" aria-modal="true" aria-labelledby="wl-title" className="relative w-full max-w-md rounded-2xl bg-paper p-7 shadow-2xl">
+            <button onClick={() => setOpen(false)} aria-label="Close" className="absolute right-4 top-4 text-muted hover:text-ink">
+              <X className="h-5 w-5" />
+            </button>
+            <h2 id="wl-title" className="font-serif text-3xl tracking-tight">Join our waitlist</h2>
+            <p className="mb-5 mt-2 text-sm text-muted">Drop your email and we&apos;ll tell you when it opens.</p>
+            <WaitlistForm compact />
+          </div>
+        </div>
       )}
-    </div>
+    </>
   );
 }

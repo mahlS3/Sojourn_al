@@ -34,7 +34,7 @@ export default function BookOpening() {
   return (
     <section
       aria-label="Sojournal"
-      className="relative flex min-h-[92vh] flex-col items-center justify-center overflow-hidden px-6 py-20"
+      className="relative flex min-h-[92vh] flex-col items-center justify-center overflow-hidden bg-[#e6e9f2] px-6 py-20"
     >
       <h1 className="sr-only">Sojournal</h1>
 

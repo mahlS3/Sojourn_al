@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "templates": "node scripts/make-templates.mjs",
+    "templates": "tsx scripts/make-templates.ts",
     "db:migrate": "npx @better-auth/cli migrate"
   },
   "dependencies": {
@@ -32,6 +32,7 @@
     "eslint-config-next": "16.5.1",
     "pdf-lib": "^1.17.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }

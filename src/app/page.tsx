@@ -1,23 +1,13 @@
-import Image from "next/image";
-import { Camera, Download, FileText, Map, PenTool, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { Camera, Download, Map, PenTool, Sparkles } from "lucide-react";
+import StoryCollage from "@/components/StoryCollage";
+import Reveal from "@/components/Reveal";
 import BookOpening from "@/components/BookOpening";
 import StyleGallery from "@/components/StyleGallery";
-import { WaitlistBubble, WaitlistForm } from "@/components/Waitlist";
+import { WaitlistBubble } from "@/components/Waitlist";
 
-const STORY_PHOTOS = [
-  { src: "/images/story/bangkok-sunrise.jpg", alt: "Sunrise over the Bangkok skyline", w: 1400, h: 788, cls: "col-span-2 -rotate-1" },
-  { src: "/images/story/bangkok-5.jpg", alt: "A black cat on a shiny tiled floor", w: 1050, h: 1400, cls: "rotate-2" },
-  { src: "/images/story/bangkok-8.jpg", alt: "Latte and cake on a café table", w: 787, h: 1400, cls: "-rotate-2" },
-  { src: "/images/story/mirror-selfie-thai-mural.jpg", alt: "Mirror selfie in front of a Thai mural", w: 1135, h: 1400, cls: "rotate-1" },
-  { src: "/images/story/bangkok-3.jpg", alt: "A Thai pavilion by a pond in a park", w: 1400, h: 1050, cls: "-rotate-1" },
-];
-
-const TEMPLATES = [
-  { file: "trip-at-a-glance", name: "Trip at a glance", note: "Where, when, who, and one moment to keep." },
-  { file: "daily-page", name: "Today", note: "One page a day, two photo boxes and room to ramble." },
-  { file: "expense-log", name: "Expense log", note: "Every baht, yen or euro in one place." },
-  { file: "packing-list", name: "Packing list", note: "Six groups, tick and forget." },
-];
+const PICKS = ["plum-trip", "vintage-today", "cream-expenses", "mocha-packing"];
+const TILT = ["-rotate-6 translate-y-3", "-rotate-2", "rotate-2", "rotate-6 translate-y-3"];
 
 const COMING = [
   { icon: PenTool, name: "Scrapbook editor", note: "Drag photos, stickers and notes onto a page, in any style." },
@@ -32,105 +22,57 @@ export default function Home() {
       <BookOpening />
 
       {/* Our story */}
-      <section id="story" className="border-y border-ink/10 bg-[#fbf8f1]">
-        <div className="mx-auto grid max-w-6xl gap-14 px-6 py-24 lg:grid-cols-2">
-          <div>
-            <p className="font-hand text-2xl text-accent">our story</p>
-            <h2 className="mt-1 font-serif text-4xl tracking-tight sm:text-5xl">
-              It started in Bangkok
-            </h2>
-            <div className="mt-6 space-y-4 text-lg leading-relaxed text-muted">
-              <p>
-                In December 2026 I went to Bangkok and kept noticing small things: a
-                brass number 9 on a door, a bronze pig, lipstick on a coffee lid, a heron in a
-                garden.
-              </p>
-              <p>
-                I love making things, but I often feel what I make isn&apos;t good enough to keep.
-                Sojournal is my way of keeping the moments anyway, in a style that feels like me
-                that day, and helping you do the same with yours.
-              </p>
-              <p className="font-hand text-2xl text-ink">— Mahlet</p>
-            </div>
-            <Image
-              src="/images/stickers/note-scrap.png"
-              alt="Handwritten note: not noticed in Bangkok"
-              width={900}
-              height={630}
-              className="mt-8 w-72 -rotate-3 drop-shadow-md"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-5 self-start">
-            {STORY_PHOTOS.map((p) => (
-              <figure key={p.src} className={`bg-white p-2 pb-6 shadow-md ${p.cls}`}>
-                <Image
-                  src={p.src}
-                  alt={p.alt}
-                  width={p.w}
-                  height={p.h}
-                  sizes="(max-width: 1024px) 50vw, 300px"
-                  className="h-auto w-full"
-                />
-              </figure>
-            ))}
-          </div>
-        </div>
+      <section id="story" className="overflow-hidden bg-white px-6 py-20">
+        <StoryCollage />
       </section>
 
       <StyleGallery />
 
-      {/* Free templates */}
-      <section id="templates" className="border-t border-ink/10 bg-white/60">
-        <div className="mx-auto max-w-6xl px-6 py-24">
+      {/* Free templates: teaser, full library lives at /templates */}
+      <section id="templates" className="overflow-hidden border-t border-ink/10 bg-white/60">
+        <div className="mx-auto max-w-5xl px-6 py-24 text-center">
           <p className="font-hand text-2xl text-accent">free, forever</p>
-          <h2 className="mt-1 font-serif text-4xl tracking-tight sm:text-5xl">Printable templates</h2>
-          <p className="mt-4 max-w-2xl text-lg text-muted">
-            Print them, stick them in a notebook, decorate them however you like.
+          <h2 className="mt-1 font-serif text-4xl tracking-tight sm:text-5xl">Printable pages &amp; stickers</h2>
+          <p className="mx-auto mt-4 max-w-lg text-lg text-muted">
+            Plum, vintage, cream, mocha. Print them, stick them in a notebook, decorate them however you like.
           </p>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {TEMPLATES.map((t) => (
-              <a
-                key={t.file}
-                href={`/templates/${t.file}.pdf`}
-                download
-                className="group flex flex-col rounded-2xl border border-ink/10 bg-paper p-5 transition hover:-translate-y-1 hover:shadow-lg"
+          <div className="mx-auto mt-14 flex max-w-4xl justify-center -space-x-6 sm:-space-x-10">
+            {PICKS.map((slug, i) => (
+              <Reveal key={slug} delay={i * 0.12} from={{ x: (1.5 - i) * 140, y: 40, rotate: 0, scale: 0.85 }} className="w-1/4 shrink-0">
+              <Link
+                href="/templates"
+                aria-label={`Browse templates: ${slug.replace("-", " ")}`}
+                className={`${TILT[i]} block transition duration-300 hover:z-10 hover:-translate-y-3 hover:rotate-0 hover:scale-105`}
               >
-                <div className="mb-5 flex aspect-[3/4] items-center justify-center rounded-lg border border-dashed border-ink/20 bg-white">
-                  <FileText className="h-10 w-10 text-ink/30" aria-hidden />
-                </div>
-                <span className="font-medium">{t.name}</span>
-                <span className="mt-1 flex-1 text-sm text-muted">{t.note}</span>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
-                  <Download className="h-4 w-4" aria-hidden /> PDF
-                </span>
-              </a>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/templates/${slug}.png`} alt="" loading="lazy" className="block aspect-[595/842] w-full rounded-md bg-white shadow-xl ring-1 ring-black/10" />
+              </Link>
+              </Reveal>
             ))}
           </div>
+          <Link href="/templates" className="mt-14 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3 text-paper transition hover:opacity-85">
+            <Download className="h-4 w-4" aria-hidden /> Browse all pages &amp; assets
+          </Link>
         </div>
       </section>
 
       {/* Coming soon */}
       <section id="coming-soon" className="bg-ink text-paper">
         <div className="mx-auto max-w-6xl px-6 py-24">
-          <p className="font-hand text-2xl text-[#9db4ff]">coming soon</p>
+          <p className="font-hand text-2xl text-[#e8b4a0]">coming soon</p>
           <h2 className="mt-1 font-serif text-4xl tracking-tight sm:text-5xl">
             The rest of the journal
           </h2>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {COMING.map(({ icon: Icon, name, note }) => (
-              <div key={name} className="rounded-2xl border border-paper/15 p-6">
-                <Icon className="h-6 w-6 text-[#9db4ff]" aria-hidden />
+            {COMING.map(({ icon: Icon, name, note }, i) => (
+              <Reveal key={name} delay={i * 0.1} from={{ y: 40, rotate: i % 2 ? 3 : -3 }}>
+              <div className="h-full rounded-2xl border border-paper/15 p-6 transition hover:-translate-y-1 hover:border-paper/40">
+                <Icon className="h-6 w-6 text-[#e8b4a0]" aria-hidden />
                 <p className="mt-4 font-medium">{name}</p>
                 <p className="mt-1 text-sm text-paper/65">{note}</p>
               </div>
+              </Reveal>
             ))}
-          </div>
-
-          <div id="waitlist" className="mt-16 max-w-xl rounded-2xl bg-paper p-7 text-ink">
-            <p className="font-serif text-2xl">Want to hear when it opens?</p>
-            <p className="mb-5 mt-1 text-sm text-muted">One email when it&apos;s ready. That&apos;s it.</p>
-            <WaitlistForm />
           </div>
         </div>
       </section>
