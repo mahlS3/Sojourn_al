@@ -5,17 +5,17 @@ import { motion, useReducedMotion } from "motion/react";
 // Positions are % of the stage on large screens; small screens fall back to a tilted grid.
 type Photo = { src: string; alt: string; left: number; top: number; width: number; rot: number; tape: string; ratio: string };
 const PHOTOS: Photo[] = [
+  { src: "/images/story/burgundy-bus.jpg", alt: "Mahlet walking past a burgundy bus in Bangkok", left: 29, top: 75, width: 25, rot: -3, tape: "tape-mustard", ratio: "aspect-[4/3]" },
   { src: "/images/story/bangkok-sunrise.jpg", alt: "Sunrise over the Bangkok skyline", left: 1, top: 3, width: 21, rot: -6, tape: "tape-plum", ratio: "aspect-[4/3]" },
   { src: "/images/story/bangkok-5.jpg", alt: "A black cat on a shiny tiled floor", left: 5, top: 36, width: 16, rot: 5, tape: "tape-mustard", ratio: "aspect-square" },
   { src: "/images/story/mirror-selfie-thai-mural.jpg", alt: "Mirror selfie in front of a Thai mural", left: 2, top: 66, width: 19, rot: -3, tape: "tape-sage", ratio: "aspect-[4/5]" },
   { src: "/images/story/heron-garden.jpg", alt: "A heron standing in a garden", left: 77, top: 2, width: 21, rot: 6, tape: "tape-mocha", ratio: "aspect-[4/3]" },
   { src: "/images/story/bangkok-3.jpg", alt: "A Thai pavilion by a pond in a park", left: 79, top: 33, width: 19, rot: -5, tape: "tape-plum", ratio: "aspect-[4/3]" },
   { src: "/images/story/bangkok-8.jpg", alt: "Latte and cake on a café table", left: 76, top: 62, width: 17, rot: 4, tape: "tape-sage", ratio: "aspect-[4/5]" },
-  { src: "/images/story/bangkok-1.jpg", alt: "Bangkok street scene", left: 30, top: 74, width: 15, rot: -4, tape: "tape-mustard", ratio: "aspect-square" },
 ];
 const STICKERS = [
-  { src: "/images/stickers/bronze-pig.png", left: 56, top: 82, width: 10, rot: -8 },
-  { src: "/images/stickers/brass-9.png", left: 67, top: 84, width: 5, rot: 10 },
+  { src: "/images/stickers/bronze-pig.png", left: 59, top: 82, width: 10, rot: -8 },
+  { src: "/images/stickers/brass-9.png", left: 70, top: 84, width: 5, rot: 10 },
 ];
 
 function Polaroid({ p, i, grid }: { p: Photo; i: number; grid?: boolean }) {
