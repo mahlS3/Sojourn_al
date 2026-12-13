@@ -119,7 +119,8 @@ export default function StyleGallery() {
   const style = STYLES.find((s) => s.id === active) ?? STYLES[0];
 
   return (
-    <section id="styles" className="mx-auto max-w-6xl px-6 py-24">
+    <section id="styles" className="bg-cream/60">
+    <div className="mx-auto max-w-6xl px-6 py-24">
       <p className="font-hand text-2xl text-accent">not just vintage</p>
       <h2 className="mt-1 font-serif text-4xl tracking-tight sm:text-5xl">
         One trip, your style
@@ -139,8 +140,8 @@ export default function StyleGallery() {
               onClick={() => setActive(s.id)}
               className={`shrink-0 rounded-xl border px-4 py-3 text-left transition ${
                 s.id === active
-                  ? "border-ink bg-ink text-paper"
-                  : "border-ink/15 hover:border-ink/40"
+                  ? "border-navy bg-navy text-paper shadow-lg"
+                  : "border-ink/15 bg-white/70 hover:border-accent/50"
               }`}
             >
               <span className="block font-medium">{s.name}</span>
@@ -207,6 +208,7 @@ export default function StyleGallery() {
           </AnimatePresence>
         </div>
       </div>
+    </div>
     </section>
   );
 }

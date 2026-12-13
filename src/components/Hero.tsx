@@ -21,14 +21,20 @@ export default function Hero() {
     <section ref={ref} aria-label="Sojournal" className={`relative bg-paper ${reduce ? "" : "h-[240vh]"}`}>
       <h1 className="sr-only">Sojournal</h1>
       <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden px-4">
-        <div aria-hidden className="flex items-center font-serif text-[clamp(2.6rem,12.5vw,10rem)] leading-none tracking-tight text-ink">
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <span className="blob left-[8%] top-[14%] h-[34vmin] w-[34vmin] bg-coral" />
+          <span className="blob right-[10%] top-[10%] h-[30vmin] w-[30vmin] bg-navy/40 [animation-delay:-6s]" />
+          <span className="blob bottom-[12%] left-[22%] h-[26vmin] w-[26vmin] bg-mustard [animation-delay:-11s]" />
+          <span className="blob bottom-[8%] right-[18%] h-[32vmin] w-[32vmin] bg-accent/60 [animation-delay:-3s]" />
+        </div>
+        <div aria-hidden className="relative flex items-center font-serif text-[clamp(2.6rem,12.5vw,10rem)] leading-none tracking-tight text-ink">
           <span>Sojourn</span>
           <div className="relative ml-[0.04em] h-[1.05em] w-[1.3em] [perspective:900px]">
             <motion.div className="preserve-3d absolute inset-0" style={reduce ? { rotateX: 180 } : { rotateX: rotate, y: lift }}>
-              <div className={`${face} bg-cream text-[#0E1A2C]`}>
+              <div className={`${face} bg-navy text-cream`}>
                 <span className="italic">er</span>
               </div>
-              <div className={`${face} bg-[#9E302B] text-cream [transform:rotateX(180deg)]`}>
+              <div className={`${face} bg-accent text-cream [transform:rotateX(180deg)]`}>
                 <span className="italic">al</span>
               </div>
             </motion.div>
@@ -37,7 +43,7 @@ export default function Hero() {
 
         <motion.p
           style={reduce ? undefined : { opacity: tagline, y: taglineY }}
-          className="mt-10 max-w-md text-center text-lg text-ink/75"
+          className="relative mt-10 max-w-md text-center text-lg text-ink/75"
         >
           A travel journal for every taste. Keep the small moments of a trip, in the style that feels like you.
         </motion.p>

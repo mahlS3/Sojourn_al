@@ -44,10 +44,10 @@ export default function StoryCollage() {
     <>
       {/* Large screens: photos scattered around the big word */}
       <div className="relative mx-auto hidden h-[860px] max-w-[1400px] lg:block">
-        <h2 className="absolute inset-x-0 top-[12%] text-center font-serif text-[clamp(6rem,13vw,14rem)] font-medium leading-none tracking-tighter text-ink">
-          Bangkok
+        <h2 className="absolute inset-x-0 top-[12%] text-center font-serif text-[clamp(6rem,13vw,14rem)] font-medium leading-none tracking-tighter text-navy">
+          Bangk<span className="italic text-accent">o</span>k
         </h2>
-        <div className="absolute left-1/2 top-[44%] z-40 w-[30%] -translate-x-1/2 rounded-2xl bg-[#14253d] p-7 shadow-2xl ring-1 ring-ink/15">
+        <div className="absolute left-1/2 top-[44%] z-40 w-[30%] -translate-x-1/2 rounded-2xl bg-white p-7 shadow-2xl ring-1 ring-ink/10">
           <p className="font-hand text-2xl text-accent">our story</p>
           <StoryText />
         </div>
@@ -62,7 +62,7 @@ export default function StoryCollage() {
       {/* Small screens */}
       <div className="lg:hidden">
         <h2 className="text-center font-serif text-[clamp(4.5rem,22vw,9rem)] font-medium leading-none tracking-tighter">Bangkok</h2>
-        <div className="mx-auto mt-8 max-w-md rounded-2xl bg-[#14253d] p-6 shadow-lg ring-1 ring-ink/15">
+        <div className="mx-auto mt-8 max-w-md rounded-2xl bg-white p-6 shadow-lg ring-1 ring-ink/10">
           <p className="font-hand text-2xl text-accent">our story</p>
           <StoryText />
         </div>

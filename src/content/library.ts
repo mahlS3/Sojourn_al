@@ -1,20 +1,52 @@
-export const themes = [
+/**
+ * Printable pages shown on /templates and in the home page teaser.
+ * Each one is a preview image plus the file people download.
+ * To swap in new designs (for example Canva exports), put the files in
+ * public/templates/ and list them here; nothing else needs to change.
+ */
+export type TemplatePage = {
+  slug: string;
+  name: string;
+  blurb?: string;
+  group: string; // shown as a filter chip
+  swatch?: string; // chip colour
+  preview: string; // image path under public/
+  file: string; // download path under public/
+  format: string; // shown on the download button, e.g. "PDF"
+};
+
+const themes = [
   { id: "plum", name: "Plum", swatch: "#7b3f6e" },
   { id: "vintage", name: "Vintage", swatch: "#a4472f" },
   { id: "cream", name: "Cream", swatch: "#d9c7a0" },
   { id: "mocha", name: "Mocha", swatch: "#7a5340" },
-] as const;
+];
 
-export const layouts = [
+const layouts = [
   { id: "trip", name: "Trip at a glance", blurb: "Where, when, who, and one moment to keep." },
   { id: "today", name: "Today", blurb: "One page a day, two photo boxes and room to ramble." },
   { id: "expenses", name: "Expense log", blurb: "Every baht, yen or euro in one place." },
   { id: "packing", name: "Packing list", blurb: "Six groups, tick and forget." },
-] as const;
+];
 
-export const pages = themes.flatMap((t) =>
-  layouts.map((l) => ({ slug: `${t.id}-${l.id}`, theme: t.id, name: l.name, blurb: l.blurb, themeName: t.name })),
+export const pages: TemplatePage[] = themes.flatMap((t) =>
+  layouts.map((l) => ({
+    slug: `${t.id}-${l.id}`,
+    name: l.name,
+    blurb: l.blurb,
+    group: t.name,
+    swatch: t.swatch,
+    preview: `/templates/${t.id}-${l.id}.png`,
+    file: `/templates/${t.id}-${l.id}.pdf`,
+    format: "PDF",
+  })),
 );
+
+/** Filter chips: one per group, in the order the pages list them. */
+export const groups = [...new Map(pages.map((p) => [p.group, p.swatch])).entries()].map(([name, swatch]) => ({ name, swatch }));
+
+/** The four pages fanned out in the home page teaser. */
+export const featured = pages.filter((_, i) => i % Math.max(1, Math.floor(pages.length / 4)) === 0).slice(0, 4);
 
 export const assets = [
   { slug: "star", name: "Starburst", kind: "Sticker" },
