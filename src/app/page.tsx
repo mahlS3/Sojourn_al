@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Camera, Download, Map, PenTool, Sparkles } from "lucide-react";
+import { CameraIcon, DownloadSimpleIcon, MapTrifoldIcon, PaintBrushIcon, SparkleIcon } from "@phosphor-icons/react/ssr";
 import StoryCollage from "@/components/StoryCollage";
 import Reveal from "@/components/Reveal";
 import Logo from "@/components/Logo";
@@ -12,10 +12,10 @@ import { featured } from "@/content/library";
 const TILT = ["-rotate-6 translate-y-3", "-rotate-2", "rotate-2", "rotate-6 translate-y-3"];
 
 const COMING = [
-  { icon: PenTool, name: "Scrapbook editor", note: "Drag photos, stickers and notes onto a page, in any style." },
-  { icon: Camera, name: "Trip capture", note: "Save a moment on the go and sort it into a page later." },
-  { icon: Map, name: "Trip planner", note: "Plans, bookings and document uploads, all with the trip." },
-  { icon: Sparkles, name: "New styles", note: "Comic, manga and more, picked by the people who use them." },
+  { icon: PaintBrushIcon, name: "Scrapbook editor", note: "Drag photos, stickers and notes onto a page, in any style." },
+  { icon: CameraIcon, name: "Trip capture", note: "Save a moment on the go and sort it into a page later." },
+  { icon: MapTrifoldIcon, name: "Trip planner", note: "Plans, bookings and document uploads, all with the trip." },
+  { icon: SparkleIcon, name: "New styles", note: "Comic, manga and more, picked by the people who use them." },
 ];
 
 export default function Home() {
@@ -39,7 +39,7 @@ export default function Home() {
           <p className="font-hand text-2xl text-accent">free, forever</p>
           <h2 className="mt-1 font-serif text-4xl tracking-tight sm:text-5xl">Printable pages &amp; stickers</h2>
           <p className="mx-auto mt-4 max-w-lg text-lg text-muted">
-            Plum, vintage, cream, mocha. Print them, stick them in a notebook, decorate them however you like.
+            Journal pages, sticker packs and Bangkok cut-outs. Print them, stick them in a notebook, decorate them however you like.
           </p>
           <div className="mx-auto mt-14 flex max-w-4xl justify-center -space-x-6 sm:-space-x-10">
             {featured.map((p, i) => (
@@ -56,7 +56,7 @@ export default function Home() {
             ))}
           </div>
           <Link href="/templates" className="mt-14 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 text-cream shadow-lg shadow-accent/25 transition hover:-translate-y-0.5 hover:bg-[#9E302B]">
-            <Download className="h-4 w-4" aria-hidden /> Browse all pages &amp; assets
+            <DownloadSimpleIcon weight="bold" className="size-5" aria-hidden /> Browse all pages &amp; assets
           </Link>
         </div>
       </section>
@@ -72,7 +72,7 @@ export default function Home() {
             {COMING.map(({ icon: Icon, name, note }, i) => (
               <Reveal key={name} delay={i * 0.1} from={{ y: 40, rotate: i % 2 ? 3 : -3 }}>
               <div className="h-full rounded-2xl border border-cream/15 bg-white/[0.03] p-6 transition hover:-translate-y-1 hover:border-coral/60">
-                <Icon className="h-6 w-6 text-[#F0A091]" aria-hidden />
+                <Icon weight="duotone" className="size-9 text-coral" aria-hidden />
                 <p className="mt-4 font-medium">{name}</p>
                 <p className="mt-1 text-sm text-cream/65">{note}</p>
               </div>

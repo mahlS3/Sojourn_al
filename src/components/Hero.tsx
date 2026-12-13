@@ -23,7 +23,7 @@ export default function Hero() {
       <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden px-4">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <span className="blob left-[8%] top-[14%] h-[34vmin] w-[34vmin] bg-coral" />
-          <span className="blob right-[10%] top-[10%] h-[30vmin] w-[30vmin] bg-navy/40 [animation-delay:-6s]" />
+          <span className="blob right-[10%] top-[10%] h-[30vmin] w-[30vmin] bg-[#5B7FB8] [animation-delay:-6s]" />
           <span className="blob bottom-[12%] left-[22%] h-[26vmin] w-[26vmin] bg-mustard [animation-delay:-11s]" />
           <span className="blob bottom-[8%] right-[18%] h-[32vmin] w-[32vmin] bg-accent/60 [animation-delay:-3s]" />
         </div>

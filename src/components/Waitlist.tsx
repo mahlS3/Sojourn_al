@@ -1,44 +1,45 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Mail, X } from "lucide-react";
+import { EnvelopeSimple, EnvelopeSimpleOpen, PaperPlaneTilt, X } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { joinWaitlist, type WaitlistState } from "@/app/actions";
 
 export function WaitlistForm({ compact = false }: { compact?: boolean }) {
   const [state, action, pending] = useActionState<WaitlistState, FormData>(joinWaitlist, null);
+  const id = compact ? "wl-c" : "wl";
 
   if (state?.ok) {
-    return <p className="font-hand text-2xl text-accent">{state.message}</p>;
+    return (
+      <p className="flex items-center gap-2 font-hand text-2xl text-accent">
+        <EnvelopeSimpleOpen weight="duotone" className="size-7" aria-hidden /> {state.message}
+      </p>
+    );
   }
 
   return (
-    <form action={action} className="space-y-3">
-      <div className={`flex gap-2 ${compact ? "flex-col" : "flex-col sm:flex-row"}`}>
-        <label htmlFor={compact ? "wl-email-c" : "wl-email"} className="sr-only">
-          Email
-        </label>
-        <input
-          id={compact ? "wl-email-c" : "wl-email"}
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          placeholder="you@example.com"
-          className="min-w-0 flex-1 rounded-full border border-ink/20 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-muted outline-none focus:border-ink"
-        />
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-cream transition hover:bg-[#9E302B] disabled:opacity-50"
-        >
-          {pending ? "Dropping…" : "Drop it in"}
-        </button>
+    <form action={action} className="space-y-4">
+      <Label htmlFor={`${id}-email`} className="sr-only">
+        Email
+      </Label>
+      <Input id={`${id}-email`} name="email" type="email" required autoComplete="email" placeholder="you@example.com" />
+
+      {/* Consent sits above the button, so it's read before anyone clicks */}
+      <div className="flex items-start gap-3 rounded-2xl bg-cream/60 p-3">
+        <Checkbox id={`${id}-consent`} name="consent" required className="mt-0.5" />
+        <Label htmlFor={`${id}-consent`} className="text-ink/80">
+          Email me when Sojournal opens. No spam, and I can leave the list any time.
+        </Label>
       </div>
-      <label className="flex items-start gap-2 text-xs text-muted">
-        <input type="checkbox" name="consent" className="mt-0.5" />
-        <span>Email me when Sojournal opens. No spam, and you can leave the list any time.</span>
-      </label>
-      {state && !state.ok && <p className="text-xs text-accent">{state.message}</p>}
+
+      <Button type="submit" disabled={pending} className="w-full" size="lg">
+        <PaperPlaneTilt weight="fill" className="size-4" aria-hidden />
+        {pending ? "Dropping it in…" : "Drop it in"}
+      </Button>
+      {state && !state.ok && <p className="text-sm text-accent">{state.message}</p>}
     </form>
   );
 }
@@ -60,7 +61,7 @@ export function WaitlistBubble() {
         onClick={() => setOpen(true)}
         className="waitlist-glow fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-medium text-cream transition hover:scale-105"
       >
-        <Mail className="h-4 w-4" aria-hidden /> Drop your email
+        <EnvelopeSimple weight="duotone" className="size-5" aria-hidden /> Drop your email
       </button>
 
       {open && (
@@ -70,10 +71,10 @@ export function WaitlistBubble() {
         >
           <div role="dialog" aria-modal="true" aria-labelledby="wl-title" className="relative w-full max-w-md rounded-2xl bg-paper p-7 shadow-2xl ring-1 ring-ink/10">
             <button onClick={() => setOpen(false)} aria-label="Close" className="absolute right-4 top-4 text-muted hover:text-ink">
-              <X className="h-5 w-5" />
+              <X weight="bold" className="size-5" />
             </button>
             <h2 id="wl-title" className="font-serif text-3xl tracking-tight">Drop your email in our inbox</h2>
-            <p className="mb-5 mt-2 text-sm text-muted">One note when Sojournal opens. No spam, no pile-up.</p>
+            <p className="mb-5 mt-2 text-sm text-muted">A short welcome now, and one note when Sojournal opens. No spam, no pile-up.</p>
             <WaitlistForm compact />
           </div>
         </div>

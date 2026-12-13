@@ -53,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     .join(" ");
   return (
     <html lang="en" className={`${fonts} h-full antialiased`}>
-      <body className="grain min-h-full font-sans">
+      <body className="grain min-h-full overflow-x-clip font-sans">
         <SiteHeader />
         {children}
         <Analytics />

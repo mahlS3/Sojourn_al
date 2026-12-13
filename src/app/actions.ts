@@ -2,6 +2,8 @@
 
 import { pool } from "@/lib/db";
 import { ensureSchema } from "@/lib/schema";
+import { after } from "next/server";
+import { emailEnabled, sendWelcomeEmail } from "@/lib/email";
 
 export type WaitlistState = { ok: boolean; message: string } | null;
 
@@ -20,8 +22,18 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
 
   try {
     await ensureSchema();
-    await pool.query("INSERT INTO waitlist (email) VALUES ($1) ON CONFLICT (email) DO NOTHING", [email]);
-    return { ok: true, message: "Dropped in. We'll write once, when it opens." };
+    const { rowCount } = await pool.query(
+      "INSERT INTO waitlist (email) VALUES ($1) ON CONFLICT (email) DO NOTHING",
+      [email],
+    );
+    // Welcome only people who are new to the list, after the response is sent.
+    if (rowCount) after(() => sendWelcomeEmail(email));
+    return {
+      ok: true,
+      message: emailEnabled()
+        ? "Dropped in. A little welcome is on its way to your inbox."
+        : "Dropped in. We'll write when it opens.",
+    };
   } catch (err) {
     console.error("waitlist insert failed", err);
     return { ok: false, message: "Something went wrong on our side. Please try again later." };
