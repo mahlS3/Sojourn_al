@@ -9,7 +9,8 @@ const T = "public/templates", A = "public/assets";
 fs.mkdirSync(T, { recursive: true }); fs.mkdirSync(A, { recursive: true });
 
 const themes: Record<string, { bg: string; ink: string; accent: string; soft: string }> = {
-  plum:    { bg: "#f6eef4", ink: "#3b1d3a", accent: "#7b3f6e", soft: "#e4cde0" },
+  // plum was replaced by the Canva "My trip in review" kit
+  // plum:    { bg: "#f6eef4", ink: "#3b1d3a", accent: "#7b3f6e", soft: "#e4cde0" },
   vintage: { bg: "#f3e6c8", ink: "#4a3426", accent: "#a4472f", soft: "#e0cfa6" },
   cream:   { bg: "#fbf7ee", ink: "#2f2a24", accent: "#b08d57", soft: "#efe6d2" },
   mocha:   { bg: "#e9ddd0", ink: "#3a2a22", accent: "#7a5340", soft: "#cdb9a6" },

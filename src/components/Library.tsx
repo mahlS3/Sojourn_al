@@ -65,13 +65,13 @@ export default function Library() {
               <li key={p.slug} className="group">
                 <div className="relative overflow-hidden rounded-lg bg-white shadow-md ring-1 ring-ink/5 transition group-hover:-translate-y-1 group-hover:shadow-xl">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.preview} alt={`${p.name} page`} loading="lazy" className="block aspect-[595/842] w-full object-cover" />
+                  <img src={p.preview} alt={`${p.name} page`} loading="lazy" className={`block w-full ${p.square ? "aspect-[595/842] object-contain bg-[#4a2337]" : "aspect-[595/842] object-cover"}`} />
                   <div className={overlay}>
                     <Download href={p.file} kind="page" slug={p.slug} format={p.format} />
                   </div>
                 </div>
                 <p className="mt-3 font-serif text-lg leading-tight">{p.name}</p>
-                <p className="text-sm text-muted">{p.group}</p>
+                <p className="text-sm text-muted">{p.blurb ?? p.group}</p>
               </li>
             ))}
           </ul>

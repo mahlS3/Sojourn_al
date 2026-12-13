@@ -13,10 +13,10 @@ export type TemplatePage = {
   preview: string; // image path under public/
   file: string; // download path under public/
   format: string; // shown on the download button, e.g. "PDF"
+  square?: boolean; // preview is square rather than A4
 };
 
 const themes = [
-  { id: "plum", name: "Plum", swatch: "#7b3f6e" },
   { id: "vintage", name: "Vintage", swatch: "#a4472f" },
   { id: "cream", name: "Cream", swatch: "#d9c7a0" },
   { id: "mocha", name: "Mocha", swatch: "#7a5340" },
@@ -29,7 +29,34 @@ const layouts = [
   { id: "packing", name: "Packing list", blurb: "Six groups, tick and forget." },
 ];
 
-export const pages: TemplatePage[] = themes.flatMap((t) =>
+/** Mahlet's own Canva designs: the blanks are the downloads, the photo-filled ones are examples. */
+const canva = (slug: string, name: string, blurb: string, extra: Partial<TemplatePage> = {}): TemplatePage => ({
+  slug: `canva-${slug}`,
+  name,
+  blurb,
+  group: "My trip in review",
+  swatch: "#4a2337",
+  preview: `/templates/canva/${slug}.jpg`,
+  file: `/templates/canva/${slug}.pdf`,
+  format: "PDF",
+  ...extra,
+});
+
+const canvaPages: TemplatePage[] = [
+  canva("trip-in-review-kit", "My trip in review, full kit", "All five pages in one PDF: the review spread, two photo grids and two sticker sheets.", {
+    preview: "/templates/canva/trip-in-review-cover.jpg",
+    format: "PDF · 5 pages",
+    square: true,
+  }),
+  canva("trip-in-review-spread", "Trip in review", "Polaroid frames, top three moments and would I go back?"),
+  canva("trip-in-squares-grid", "My trip in squares", "A plum grid of small photo squares, notes and flowers."),
+  canva("trip-in-squares-big", "Trip in big squares", "The same plum grid with bigger photo frames."),
+  canva("sticker-sheet-1", "Sticker sheet: Bangkok bits", "Flowers, stamps, a tuk-tuk, papers and pins."),
+  canva("sticker-sheet-2", "Sticker sheet: tapes and charms", "Washi tapes, tags, clips, wax seals, bows and pressed leaves."),
+  canva("trip-in-squares-bangkok", "Trip in squares, Bangkok", "Filled in with the Bangkok photos, as an example to copy."),
+];
+
+const generatedPages: TemplatePage[] = themes.flatMap((t) =>
   layouts.map((l) => ({
     slug: `${t.id}-${l.id}`,
     name: l.name,
@@ -42,11 +69,13 @@ export const pages: TemplatePage[] = themes.flatMap((t) =>
   })),
 );
 
+export const pages: TemplatePage[] = [...canvaPages, ...generatedPages];
+
 /** Filter chips: one per group, in the order the pages list them. */
 export const groups = [...new Map(pages.map((p) => [p.group, p.swatch])).entries()].map(([name, swatch]) => ({ name, swatch }));
 
 /** The four pages fanned out in the home page teaser. */
-export const featured = pages.filter((_, i) => i % Math.max(1, Math.floor(pages.length / 4)) === 0).slice(0, 4);
+export const featured = canvaPages.filter((p) => !p.square).slice(0, 4);
 
 import { pngAssets } from "./assets.generated";
 

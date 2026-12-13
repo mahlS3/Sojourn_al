@@ -39,7 +39,7 @@ export default function Home() {
           <p className="font-hand text-2xl text-accent">free, forever</p>
           <h2 className="mt-1 font-serif text-4xl tracking-tight sm:text-5xl">Printable pages &amp; stickers</h2>
           <p className="mx-auto mt-4 max-w-lg text-lg text-muted">
-            Journal pages, sticker packs and Bangkok cut-outs. Print them, stick them in a notebook, decorate them however you like.
+            The My trip in review kit, sticker packs and Bangkok cut-outs. Print them, stick them in a notebook, decorate them however you like.
           </p>
           <div className="mx-auto mt-14 flex max-w-4xl justify-center -space-x-6 sm:-space-x-10">
             {featured.map((p, i) => (

@@ -4,7 +4,7 @@ import Library from "@/components/Library";
 
 export const metadata: Metadata = {
   title: "Free templates & assets — Sojournal",
-  description: "Printable travel journal pages in plum, vintage, cream and mocha, plus free stickers, frames and washi tape.",
+  description: "The My trip in review kit and more printable travel journal pages, plus free stickers, sticker packs and washi tape.",
 };
 
 export default function TemplatesPage() {
