@@ -54,6 +54,14 @@ const canvaPages: TemplatePage[] = [
   canva("sticker-sheet-1", "Sticker sheet: Bangkok bits", "Flowers, stamps, a tuk-tuk, papers and pins."),
   canva("sticker-sheet-2", "Sticker sheet: tapes and charms", "Washi tapes, tags, clips, wax seals, bows and pressed leaves."),
   canva("trip-in-squares-bangkok", "Trip in squares, Bangkok", "Filled in with the Bangkok photos, as an example to copy."),
+  canva("trip-in-review-bangkok", "Trip in review, Bangkok", "The review spread and both photo grids, filled in with the Bangkok trip.", {
+    format: "PDF · 3 pages",
+  }),
+  canva("wat-arun-day-04", "Day 04: Wat Arun, free sample", "A filled-in day page from Bangkok, a second layout and a sheet of stickers to cut out.", {
+    group: "Day pages",
+    swatch: "#c9a15a",
+    format: "PDF · 3 pages",
+  }),
 ];
 
 const generatedPages: TemplatePage[] = themes.flatMap((t) =>
