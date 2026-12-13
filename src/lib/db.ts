@@ -1,25 +1,26 @@
-import Database from "better-sqlite3";
-import fs from "node:fs";
+import { createClient, type Client } from "@libsql/client";
 import path from "node:path";
 
 /**
- * One local SQLite file for now (data/sojournal.db), shared by Better Auth and the waitlist.
- * Swap for a hosted database (Turso, Postgres, ...) before deploying to a serverless host,
- * where the file system is read-only.
+ * libSQL: a local file in development, Turso in production (works on Vercel).
+ *   DATABASE_URL         libsql://your-db.turso.io   (default: file:data/sojournal.db)
+ *   DATABASE_AUTH_TOKEN  Turso token (not needed for a local file)
+ * Shared by Better Auth and the waitlist.
  */
-const DB_PATH = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "sojournal.db");
+export const dbConfig = {
+  url: process.env.DATABASE_URL ?? `file:${path.join(process.cwd(), "data", "sojournal.db")}`,
+  authToken: process.env.DATABASE_AUTH_TOKEN,
+};
 
-let db: Database.Database | null = null;
+let client: Client | null = null;
+let ready: Promise<unknown> | null = null;
 
-export function getDb() {
-  if (!db) {
-    fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-    db = new Database(DB_PATH);
-    db.pragma("journal_mode = WAL");
-    db.exec(`CREATE TABLE IF NOT EXISTS waitlist (
-      email TEXT PRIMARY KEY,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    )`);
-  }
-  return db;
+export async function getDb() {
+  client ??= createClient(dbConfig);
+  ready ??= client.execute(`CREATE TABLE IF NOT EXISTS waitlist (
+    email TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`);
+  await ready;
+  return client;
 }

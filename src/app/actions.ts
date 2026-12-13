@@ -18,7 +18,8 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
   }
 
   try {
-    getDb().prepare("INSERT OR IGNORE INTO waitlist (email) VALUES (?)").run(email);
+    const db = await getDb();
+    await db.execute({ sql: "INSERT OR IGNORE INTO waitlist (email) VALUES (?)", args: [email] });
     return { ok: true, message: "Dropped in. We'll write once, when it opens." };
   } catch (err) {
     console.error("waitlist insert failed", err);
