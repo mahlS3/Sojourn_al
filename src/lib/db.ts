@@ -1,26 +1,30 @@
-import { createClient, type Client } from "@libsql/client";
-import path from "node:path";
+import { Pool } from "pg";
 
 /**
- * libSQL: a local file in development, Turso in production (works on Vercel).
- *   DATABASE_URL         libsql://your-db.turso.io   (default: file:data/sojournal.db)
- *   DATABASE_AUTH_TOKEN  Turso token (not needed for a local file)
- * Shared by Better Auth and the waitlist.
+ * Postgres, shared by Better Auth and the waitlist.
+ *   Production: Supabase, through the Vercel integration (POSTGRES_URL, the pooled connection).
+ *   Development: DATABASE_URL, or a local Postgres at postgres://postgres:postgres@localhost:5432/sojournal.
  */
-export const dbConfig = {
-  url: process.env.DATABASE_URL ?? `file:${path.join(process.cwd(), "data", "sojournal.db")}`,
-  authToken: process.env.DATABASE_AUTH_TOKEN,
-};
+const LOCAL_URL = "postgres://postgres:postgres@localhost:5432/sojournal";
 
-let client: Client | null = null;
-let ready: Promise<unknown> | null = null;
-
-export async function getDb() {
-  client ??= createClient(dbConfig);
-  ready ??= client.execute(`CREATE TABLE IF NOT EXISTS waitlist (
-    email TEXT PRIMARY KEY,
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
-  )`);
-  await ready;
-  return client;
+function poolConfig() {
+  const raw = process.env.POSTGRES_URL ?? process.env.DATABASE_URL ?? LOCAL_URL;
+  const url = new URL(raw);
+  const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  // Supabase's URLs carry sslmode=require (which node-postgres now treats as full
+  // certificate checking against Supabase's own CA) and a "supa" tag pg doesn't know.
+  // Drop both and set SSL explicitly instead.
+  url.searchParams.delete("sslmode");
+  url.searchParams.delete("supa");
+  return {
+    connectionString: url.toString(),
+    ssl: local ? undefined : { rejectUnauthorized: false },
+    max: 5,
+    idleTimeoutMillis: 10_000,
+  };
 }
+
+const globalForDb = globalThis as unknown as { sojournalPool?: Pool };
+
+/** One pool per server instance (reused across hot reloads in dev). */
+export const pool: Pool = (globalForDb.sojournalPool ??= new Pool(poolConfig()));

@@ -1,6 +1,7 @@
 "use server";
 
-import { getDb } from "@/lib/db";
+import { pool } from "@/lib/db";
+import { ensureSchema } from "@/lib/schema";
 
 export type WaitlistState = { ok: boolean; message: string } | null;
 
@@ -18,8 +19,8 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
   }
 
   try {
-    const db = await getDb();
-    await db.execute({ sql: "INSERT OR IGNORE INTO waitlist (email) VALUES (?)", args: [email] });
+    await ensureSchema();
+    await pool.query("INSERT INTO waitlist (email) VALUES ($1) ON CONFLICT (email) DO NOTHING", [email]);
     return { ok: true, message: "Dropped in. We'll write once, when it opens." };
   } catch (err) {
     console.error("waitlist insert failed", err);
