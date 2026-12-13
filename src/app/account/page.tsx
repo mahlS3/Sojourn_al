@@ -13,7 +13,7 @@ export default async function Account() {
         <h1 className="font-display text-3xl">Hi, {session.user.name}</h1>
         <p className="mt-2 opacity-75">Your shelf is empty for now — the scrapbook editor is on its way.</p>
         <div className="mt-6 flex justify-center gap-3">
-          <Link href="/#templates" className="rounded-full border px-5 py-2">Templates</Link>
+          <Link href="/templates" className="rounded-full border px-5 py-2">Templates</Link>
           <SignOut />
         </div>
       </div>

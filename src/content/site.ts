@@ -10,14 +10,6 @@ export const story = {
   chips: ["Bangkok · Dec 2026", "Made by hand", "Moments, kept"],
 };
 
-export const templates = [
-  { slug: "vintage-page", name: "Vintage travel page", style: "vintage", blurb: "Photo corners, a stamp box and ruled lines for a postcard-style spread." },
-  { slug: "daily-log", name: "Daily log", style: "minimalist", blurb: "Morning, afternoon, evening — plus a line for the moment you want to keep." },
-  { slug: "packing-list", name: "Packing checklist", style: "party", blurb: "A bold, tick-able list so nothing gets left behind." },
-  { slug: "ticket-keeper", name: "Ticket & receipt keeper", style: "emo", blurb: "Dark pockets to tape in stubs, wristbands and receipts." },
-  { slug: "memory-grid", name: "Memory grid", style: "anime", blurb: "Six frames with speech bubbles for the funniest moments." },
-] as const;
-
 export const styles = [
   { id: "vintage", name: "Vintage", tag: "Sepia, tape & typewriter", bg: "#efe3c8", paper: "#f8f0dc", ink: "#4a3426", accent: "#a4472f", font: "var(--font-display)", radius: 4, border: "2px dashed #a4472f55", sticker: "✉︎" },
   { id: "emo", name: "Emo", tag: "Midnight, ink & scribbles", bg: "#0e0b14", paper: "#1a1524", ink: "#e9e3f5", accent: "#c026d3", font: "var(--font-hand)", radius: 0, border: "2px solid #c026d3", sticker: "✖" },

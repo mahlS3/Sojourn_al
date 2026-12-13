@@ -57,7 +57,7 @@ export default function BookHero() {
       </motion.button>
 
       <p className="max-w-md text-lg opacity-80">Make pages that feel like you. Vintage, emo, anime, party, minimalist — and more on the way.</p>
-      <a href="#templates" className="rounded-full bg-[var(--ink)] px-6 py-3 text-[var(--paper)] transition hover:opacity-85">Grab free templates</a>
+      <a href="/templates" className="rounded-full bg-[var(--ink)] px-6 py-3 text-[var(--paper)] transition hover:opacity-85">Grab free templates</a>
       <a href="#story" aria-label="Scroll to our story" className="absolute bottom-6 animate-bounce opacity-50">↓</a>
     </section>
   );

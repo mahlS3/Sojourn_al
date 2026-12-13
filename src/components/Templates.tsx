@@ -1,33 +1,31 @@
-"use client";
-import { track } from "@vercel/analytics";
-import { templates, styles } from "@/content/site";
+import Link from "next/link";
+import { pages } from "@/content/library";
+
+// Home-page teaser: a fanned stack of real thumbnails linking to the full library.
+const picks = ["plum-trip", "vintage-today", "cream-expenses", "mocha-packing"].map((s) => pages.find((p) => p.slug === s)!);
+const tilt = ["-rotate-6 translate-y-3", "-rotate-2", "rotate-2", "rotate-6 translate-y-3"];
 
 export default function Templates() {
   return (
-    <section id="templates" className="bg-[#efe3c8]/60 px-6 py-24">
-      <div className="mx-auto max-w-5xl">
+    <section id="templates" className="overflow-hidden bg-gradient-to-b from-transparent via-[#e4cde0]/40 to-transparent px-6 py-28">
+      <div className="mx-auto max-w-5xl text-center">
         <p className="font-hand text-2xl text-[var(--accent)]">Free, forever</p>
-        <h2 className="font-display text-4xl">Printable templates</h2>
-        <p className="mt-2 max-w-xl opacity-80">Download a PDF, print it at home, and start sticking things in. No sign-up needed.</p>
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {templates.map((t) => {
-            const s = styles.find((x) => x.id === t.style)!;
-            return (
-              <article key={t.slug} className="flex flex-col rounded-lg bg-white/70 p-4 shadow-sm">
-                <div className="aspect-[3/4] w-full p-3" style={{ background: s.bg, border: s.border, borderRadius: s.radius }}>
-                  <div className="h-full w-full" style={{ background: s.paper, borderRadius: s.radius / 2, border: s.border }} />
-                </div>
-                <h3 className="font-display mt-4 text-xl">{t.name}</h3>
-                <p className="mt-1 flex-1 text-sm opacity-75">{t.blurb}</p>
-                <a
-                  href={`/templates/${t.slug}.pdf`} download
-                  onClick={() => track("template_download", { template: t.slug })}
-                  className="mt-4 rounded-full bg-[var(--ink)] px-4 py-2 text-center text-sm text-[var(--paper)] hover:opacity-85"
-                >Download PDF</a>
-              </article>
-            );
-          })}
+        <h2 className="font-display text-4xl sm:text-5xl">Printable pages &amp; stickers</h2>
+        <p className="mx-auto mt-3 max-w-lg opacity-75">Plum, vintage, cream, mocha — print them, stick them in a notebook, make them yours.</p>
+
+        <div className="mx-auto mt-14 flex max-w-4xl justify-center -space-x-6 sm:-space-x-10">
+          {picks.map((p, i) => (
+            <Link key={p.slug} href="/templates" aria-label={`${p.themeName} ${p.name}`}
+              className={`${tilt[i]} w-1/4 shrink-0 transition duration-300 hover:z-10 hover:-translate-y-3 hover:rotate-0 hover:scale-105`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/templates/${p.slug}.png`} alt="" loading="lazy" className="block aspect-[595/842] w-full rounded-md bg-white shadow-xl ring-1 ring-black/10" />
+            </Link>
+          ))}
         </div>
+
+        <Link href="/templates" className="mt-14 inline-block rounded-full bg-[var(--ink)] px-7 py-3 text-[var(--paper)] transition hover:opacity-85">
+          Browse all pages &amp; assets →
+        </Link>
       </div>
     </section>
   );
