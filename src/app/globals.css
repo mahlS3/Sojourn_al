@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f6f1e7;
+  --ink: #1d1b19;
+  --muted: #6b645b;
+  --accent: #2f5bd3;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-fraunces);
+  --font-hand: var(--font-caveat);
+  --font-type: var(--font-special-elite);
+  --font-marker: var(--font-permanent-marker);
+  --font-comic: var(--font-bangers);
+  --font-party: var(--font-bungee);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Soft paper grain, drawn in CSS so no image is needed */
+.grain {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
