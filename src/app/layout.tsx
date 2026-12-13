@@ -9,6 +9,7 @@ import {
   Special_Elite,
 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import SiteHeader from "@/components/SiteHeader";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fonts} h-full antialiased`}>
       <body className="grain min-h-full font-sans">
+        <SiteHeader />
         {children}
         <Analytics />
       </body>

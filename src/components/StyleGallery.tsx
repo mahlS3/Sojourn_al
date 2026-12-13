@@ -11,6 +11,8 @@ type Style = {
   page: string; // page background + text colour
   title: string; // title font + colour
   caption: string;
+  heading: string;
+  text: string;
   frame: string; // photo frame
   tag: string; // the little label
   tagText: string;
@@ -23,6 +25,8 @@ type Style = {
 const STYLES: Style[] = [
   {
     id: "vintage",
+    heading: "Dear diary, Bangkok",
+    text: "A heron, standing very still. I stood very still too.",
     name: "Vintage",
     blurb: "Kraft paper, typewriter notes and taped corners.",
     page: "bg-[#efe3cc] text-[#4a3b2a]",
@@ -40,6 +44,8 @@ const STYLES: Style[] = [
   },
   {
     id: "minimal",
+    heading: "Bangkok",
+    text: "Morning light. Quiet river.",
     name: "Minimalist",
     blurb: "Lots of white, one line of text, nothing extra.",
     page: "bg-white text-neutral-900",
@@ -54,6 +60,8 @@ const STYLES: Style[] = [
   },
   {
     id: "emo",
+    heading: "nobody noticed the heron",
+    text: "everyone rushed past. i didn't. 3am and still thinking about the brass 9 on that door.",
     name: "Emo",
     blurb: "Black pages, marker scrawl, safety-pin energy.",
     page: "bg-[#121014] text-[#efe7f2]",
@@ -68,6 +76,8 @@ const STYLES: Style[] = [
   },
   {
     id: "anime",
+    heading: "Bangkok, Day One!",
+    text: "The heron, the brass 9, the coffee lid... a perfect first episode!",
     name: "Anime",
     blurb: "Manga panels, speed lines and big feelings.",
     page:
@@ -88,6 +98,8 @@ const STYLES: Style[] = [
   },
   {
     id: "party",
+    heading: "Night market!!",
+    text: "Noodles, neon, one more round of mango sticky rice. Who's still up?",
     name: "Party animal",
     blurb: "Neon, glitter and the night market at midnight.",
     page: "bg-gradient-to-br from-[#2b0a57] via-[#6a1b9a] to-[#ff2e88] text-white",
@@ -107,7 +119,8 @@ export default function StyleGallery() {
   const style = STYLES.find((s) => s.id === active) ?? STYLES[0];
 
   return (
-    <section id="styles" className="mx-auto max-w-6xl px-6 py-24">
+    <section id="styles" className="bg-cream/60">
+    <div className="mx-auto max-w-6xl px-6 py-24">
       <p className="font-hand text-2xl text-accent">not just vintage</p>
       <h2 className="mt-1 font-serif text-4xl tracking-tight sm:text-5xl">
         One trip, your style
@@ -127,8 +140,8 @@ export default function StyleGallery() {
               onClick={() => setActive(s.id)}
               className={`shrink-0 rounded-xl border px-4 py-3 text-left transition ${
                 s.id === active
-                  ? "border-ink bg-ink text-paper"
-                  : "border-ink/15 hover:border-ink/40"
+                  ? "border-navy bg-navy text-paper shadow-lg"
+                  : "border-ink/15 bg-white/70 hover:border-accent/50"
               }`}
             >
               <span className="block font-medium">{s.name}</span>
@@ -152,13 +165,18 @@ export default function StyleGallery() {
               className={`relative mx-auto h-[460px] max-w-xl overflow-hidden rounded-2xl p-8 shadow-2xl ${style.page}`}
             >
               <div className="flex items-start justify-between gap-4">
-                <h3 className={style.title}>Bangkok, day one</h3>
+                <h3 className={style.title}>{style.heading}</h3>
                 <span className={`shrink-0 rounded px-2 py-1 text-xs ${style.tag}`}>
                   {style.tagText}
                 </span>
               </div>
               {style.extra}
-              <div className={`mt-6 w-[62%] ${style.frame}`}>
+              <motion.div
+                initial={{ clipPath: "inset(0 100% 0 0)" }}
+                animate={{ clipPath: "inset(0 0% 0 0)" }}
+                transition={{ duration: 0.7, delay: 0.1, ease: "easeOut" }}
+                className={`mt-6 w-[62%] ${style.frame}`}
+              >
                 <div className="relative aspect-[4/3] w-full overflow-hidden">
                   <Image
                     src={style.photo}
@@ -168,11 +186,16 @@ export default function StyleGallery() {
                     className="object-cover"
                   />
                 </div>
-              </div>
+              </motion.div>
               <p className={`mt-6 max-w-[60%] ${style.caption}`}>
-                Things I almost didn&apos;t notice: the heron, the brass 9, the coffee lid.
+                {style.text}
               </p>
-              <div className={`absolute ${style.stickerClass}`}>
+              <motion.div
+                initial={{ scale: 0, rotate: -40, opacity: 0 }}
+                animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                transition={{ delay: 0.3, type: "spring", stiffness: 260, damping: 14 }}
+                className={`absolute ${style.stickerClass}`}
+              >
                 <Image
                   src={style.sticker}
                   alt=""
@@ -180,11 +203,12 @@ export default function StyleGallery() {
                   height={240}
                   className="h-auto w-full"
                 />
-              </div>
+              </motion.div>
             </motion.div>
           </AnimatePresence>
         </div>
       </div>
+    </div>
     </section>
   );
 }
