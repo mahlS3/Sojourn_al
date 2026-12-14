@@ -15,6 +15,7 @@ export default function SiteFooter() {
           <Link href="/#story" className="hover:text-cream">Our story</Link>
           <Link href="/#styles" className="hover:text-cream">Styles</Link>
           <Link href="/templates" className="hover:text-cream">Free templates</Link>
+          <Link href="/journal" className="hover:text-cream">Journal</Link>
           <a href={GUMROAD_STORE} className="hover:text-cream" rel="noopener">Shop on Gumroad</a>
           <Link href="/privacy" className="hover:text-cream">Privacy</Link>
         </nav>

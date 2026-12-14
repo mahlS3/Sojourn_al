@@ -59,8 +59,9 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true, "max-image-preview": "large" },
-  // Set GOOGLE_SITE_VERIFICATION in Vercel to the code Google Search Console gives you.
-  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
+  // Google Search Console's verification code for sojournal-six.vercel.app (public by design).
+  // GOOGLE_SITE_VERIFICATION in Vercel overrides it, e.g. for a custom domain.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || "9DPbk4e_De_CfrYDIH_AfW4FFlwAr1oc1HIM87I3sGc" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

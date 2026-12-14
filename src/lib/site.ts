@@ -17,18 +17,26 @@ export const GUMROAD_STORE = "https://mshiferaw.gumroad.com";
 
 export const GUMROAD_PRODUCTS = [
   {
+    name: "Sojournal travel scrapbook kit",
+    note: "The full kit: six vintage pages from cover to trip recap, for Canva, GoodNotes or print. $6.",
+    url: "https://mshiferaw.gumroad.com/l/iuxgwd",
+    image: "/templates/canva/trip-in-review-spread.jpg",
+    price: "6",
+  },
+  {
     name: "Sojournal travel scrapbook kit, free sample",
     note: "A filled-in Bangkok day page, a blank layout and stickers. Pay what you like, or nothing.",
     url: "https://mshiferaw.gumroad.com/l/uomdyl",
     image: "/templates/canva/wat-arun-day-04.jpg",
+    price: "0",
   },
   {
     name: "Sojourn(al) travel memory pages",
     note: "The My trip in review pages, ready to print. Pay what you like, or nothing.",
     url: "https://mshiferaw.gumroad.com/l/qicklx",
     image: "/templates/canva/trip-in-review-cover.jpg",
+    price: "0",
   },
-  // The paid kit (https://mshiferaw.gumroad.com/l/iuxgwd) is still a draft; add it here once it's published.
 ];
 
 /** Writes structured data (schema.org JSON-LD) safely into a <script> tag. */

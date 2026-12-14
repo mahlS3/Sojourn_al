@@ -7,6 +7,8 @@ import StyleGallery from "@/components/StyleGallery";
 import { WaitlistBubble } from "@/components/Waitlist";
 import Marquee from "@/components/Marquee";
 import { featured } from "@/content/library";
+import { posts } from "@/content/journal";
+import Image from "next/image";
 import SiteFooter from "@/components/SiteFooter";
 import JsonLd from "@/components/JsonLd";
 import type { Metadata } from "next";
@@ -88,6 +90,28 @@ export default function Home() {
           <Link href="/templates" className="mt-14 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 text-cream shadow-lg shadow-accent/25 transition hover:-translate-y-0.5 hover:bg-[#9E302B]">
             <DownloadSimpleIcon weight="bold" className="size-5" aria-hidden /> Browse all pages &amp; assets
           </Link>
+        </div>
+      </section>
+
+      {/* From the journal */}
+      <section id="journal" aria-labelledby="journal-title" className="bg-paper">
+        <div className="mx-auto max-w-6xl px-6 py-24">
+          <p className="font-hand text-2xl text-accent">eat first, write later</p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="journal-title" className="mt-1 font-serif text-4xl tracking-tight sm:text-5xl">From the journal</h2>
+            <Link href="/journal" className="text-sm font-medium text-accent hover:underline">All stories and guides →</Link>
+          </div>
+          <div className="mt-10 grid gap-8 sm:grid-cols-3">
+            {posts.slice(0, 3).map((p) => (
+              <Link key={p.slug} href={`/journal/${p.slug}`} className="group block">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-cream shadow-md ring-1 ring-ink/10">
+                  <Image src={p.photo} alt={p.photoAlt} fill sizes="(max-width: 640px) 100vw, 360px" className="object-cover transition duration-500 group-hover:scale-105" />
+                </div>
+                <p className="mt-3 text-xs uppercase tracking-wider text-muted">{p.category} · {p.minutes} min read</p>
+                <h3 className="mt-1 font-serif text-xl leading-snug group-hover:text-accent">{p.title}</h3>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

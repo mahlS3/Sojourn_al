@@ -69,6 +69,49 @@ const canvaPages: TemplatePage[] = [
   }),
 ];
 
+
+/** The Matcha, Nightlife and Nature sets, made by scripts/make-vibe-templates.ts. */
+const vibe = (set: string, group: string, swatch: string, items: [string, string, string][]): TemplatePage[] => [
+  {
+    slug: `${set}-set`,
+    name: `The ${group.toLowerCase()} set`,
+    blurb: `A cover and all three ${group.toLowerCase()} pages in one PDF.`,
+    group,
+    swatch,
+    preview: `/templates/vibes/${set}-set.png`,
+    file: `/templates/vibes/${set}-set.pdf`,
+    format: "PDF · 4 pages",
+  },
+  ...items.map(([slug, name, blurb]) => ({
+    slug: `${set}-${slug}`,
+    name,
+    blurb,
+    group,
+    swatch,
+    preview: `/templates/vibes/${set}-${slug}.png`,
+    file: `/templates/vibes/${set}-${slug}.pdf`,
+    format: "PDF",
+  })),
+];
+
+const vibePages: TemplatePage[] = [
+  ...vibe("matcha", "Matcha", "#8fa86a", [
+    ["cafe-crawl", "Café crawl", "Four stops, what you ordered, the price and whether you'd go back."],
+    ["tasting-notes", "Matcha tasting notes", "Grade, colour, bitter to sweet, and a score for three cups."],
+    ["slow-morning", "Slow morning", "Two photos, what you sipped, overheard and a thought to keep."],
+  ]),
+  ...vibe("nightlife", "Nightlife", "#1f1d4a", [
+    ["night-out", "Night out", "The crew, the route stop by stop, and the next-morning verdict."],
+    ["night-market", "Night market crawl", "Six stalls: what you ate, how spicy, and the one you'd fly back for."],
+    ["gig-setlist", "Gig & setlist", "Ticket, setlist, the song stuck in your head, and an encore check."],
+  ]),
+  ...vibe("nature", "Nature", "#4f6b3e", [
+    ["trail-log", "Trail log", "Distance, climb, an elevation sketch, weather and what you spotted."],
+    ["field-notes", "Field notes", "Six frames to press a leaf, tape a find or sketch a bird."],
+    ["wild-day", "A wild day", "One big photo, what you heard, smelled and touched, and the sky at dusk."],
+  ]),
+];
+
 const generatedPages: TemplatePage[] = themes.flatMap((t) =>
   layouts.map((l) => ({
     slug: `${t.id}-${l.id}`,
@@ -82,7 +125,7 @@ const generatedPages: TemplatePage[] = themes.flatMap((t) =>
   })),
 );
 
-export const pages: TemplatePage[] = [...canvaPages, ...generatedPages];
+export const pages: TemplatePage[] = [...canvaPages, ...vibePages, ...generatedPages];
 
 /** Filter chips: one per group, in the order the pages list them. */
 export const groups = [...new Map(pages.map((p) => [p.group, p.swatch])).entries()].map(([name, swatch]) => ({ name, swatch }));
