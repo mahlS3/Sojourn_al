@@ -2,9 +2,9 @@ import { Button, Text } from "@react-email/components";
 import { Layout, SITE_URL, styles } from "./brand";
 
 /** Sent once, right after someone joins the waitlist. */
-export default function WelcomeEmail() {
+export default function WelcomeEmail({ unsubscribeUrl }: { unsubscribeUrl?: string }) {
   return (
-    <Layout preview="You're on the list. Here's a little something while you wait.">
+    <Layout unsubscribeUrl={unsubscribeUrl} preview="You're on the list. Here's a little something while you wait.">
       <Text style={styles.hand}>dropped in</Text>
       <Text style={styles.h1}>Welcome to Sojournal</Text>
       <Text style={styles.p}>

@@ -34,7 +34,7 @@ export const styles = {
 };
 
 /** The shared frame: warm paper, the wordmark, a red ribbon and a navy footer. */
-export function Layout({ preview, children }: { preview: string; children: ReactNode }) {
+export function Layout({ preview, unsubscribeUrl, children }: { preview: string; unsubscribeUrl?: string; children: ReactNode }) {
   return (
     <Html lang="en">
       <Head />
@@ -57,7 +57,14 @@ export function Layout({ preview, children }: { preview: string; children: React
           <Section style={{ backgroundColor: colors.navy, padding: "22px 36px" }}>
             <Text style={{ ...styles.small, color: colors.cream }}>
               Made in pursuit of small moments. You&apos;re getting this because you dropped your email in at{" "}
-              <Link href={SITE_URL} style={{ color: colors.coral }}>Sojournal</Link>. Just reply if you&apos;d like to leave the list.
+              <Link href={SITE_URL} style={{ color: colors.coral }}>Sojournal</Link>.{" "}
+              {unsubscribeUrl ? (
+                <Link href={unsubscribeUrl} style={{ color: colors.coral }}>Leave the list</Link>
+              ) : (
+                "Reply to leave the list"
+              )}
+              {" "}any time, or read how we look after your email in our{" "}
+              <Link href={`${SITE_URL}/privacy`} style={{ color: colors.coral }}>privacy note</Link>.
             </Text>
           </Section>
         </Container>

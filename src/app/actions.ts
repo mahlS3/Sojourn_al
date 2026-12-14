@@ -23,10 +23,13 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
   try {
     await ensureSchema();
     const { rowCount } = await pool.query(
-      "INSERT INTO waitlist (email) VALUES ($1) ON CONFLICT (email) DO NOTHING",
+      // Someone who left the list and signs up again is back on it, and gets the welcome again.
+      `INSERT INTO waitlist (email) VALUES ($1)
+       ON CONFLICT (email) DO UPDATE SET unsubscribed_at = NULL, created_at = now()
+       WHERE waitlist.unsubscribed_at IS NOT NULL`,
       [email],
     );
-    // Welcome only people who are new to the list, after the response is sent.
+    // Welcome only people who are new (or back) on the list, after the response is sent.
     if (rowCount) after(() => sendWelcomeEmail(email));
     return {
       ok: true,

@@ -26,6 +26,8 @@ async function migrate() {
     email TEXT PRIMARY KEY,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`);
+  // Set when someone leaves the list through the link in an email footer.
+  await pool.query(`ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS unsubscribed_at TIMESTAMPTZ`);
 
   const { toBeCreated, toBeAdded, runMigrations } = await getMigrations(auth.options);
   if (toBeCreated.length || toBeAdded.length) {

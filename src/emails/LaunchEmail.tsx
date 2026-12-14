@@ -5,9 +5,9 @@ import { Layout, SITE_URL, styles } from "./brand";
  * The "we're open" note for everyone on the waitlist. Not sent anywhere yet:
  * send it on launch day (for example with sendLaunchEmail in src/lib/email.ts).
  */
-export default function LaunchEmail() {
+export default function LaunchEmail({ unsubscribeUrl }: { unsubscribeUrl?: string }) {
   return (
-    <Layout preview="Sojournal is open. Your journal is waiting.">
+    <Layout unsubscribeUrl={unsubscribeUrl} preview="Sojournal is open. Your journal is waiting.">
       <Text style={styles.hand}>it&apos;s open</Text>
       <Text style={styles.h1}>Your journal is ready</Text>
       <Text style={styles.p}>

@@ -2,6 +2,7 @@ import "server-only";
 import { Resend } from "resend";
 import WelcomeEmail from "@/emails/WelcomeEmail";
 import LaunchEmail from "@/emails/LaunchEmail";
+import { oneClickUnsubscribeUrl, unsubscribeUrl } from "@/lib/unsubscribe";
 
 /**
  * Email through Resend. Switched off until both are set in Vercel:
@@ -19,11 +20,20 @@ function client() {
 
 export const emailEnabled = () => client() !== null;
 
-async function send(to: string, subject: string, react: React.ReactElement) {
+type Template = (props: { unsubscribeUrl: string }) => React.ReactElement;
+
+async function send(to: string, subject: string, Email: Template) {
   const c = client();
   if (!c) return { skipped: true as const };
   try {
-    const { data, error } = await c.resend.emails.send({ from: c.from, to, subject, react, replyTo: c.replyTo });
+    // Every email carries its own leave-the-list link, and the headers that let
+    // Gmail and Apple Mail show their one-click "Unsubscribe" button.
+    const headers = {
+      "List-Unsubscribe": `<${oneClickUnsubscribeUrl(to)}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    };
+    const react = Email({ unsubscribeUrl: unsubscribeUrl(to) });
+    const { data, error } = await c.resend.emails.send({ from: c.from, to, subject, react, replyTo: c.replyTo, headers });
     if (error) console.error("email failed", subject, error.message);
     return { id: data?.id, error: error?.message };
   } catch (err) {
@@ -33,10 +43,10 @@ async function send(to: string, subject: string, react: React.ReactElement) {
 }
 
 export function sendWelcomeEmail(to: string) {
-  return send(to, "Welcome to Sojournal", WelcomeEmail());
+  return send(to, "Welcome to Sojournal", WelcomeEmail);
 }
 
 /** For launch day. Nothing calls this yet. */
 export function sendLaunchEmail(to: string) {
-  return send(to, "Sojournal is open", LaunchEmail());
+  return send(to, "Sojournal is open", LaunchEmail);
 }
