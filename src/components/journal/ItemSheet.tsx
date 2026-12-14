@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { importPhoto } from "@/lib/journal/media";
 import { hostOf, mapsLink } from "@/lib/journal/links";
 import { money, nowIso, shortDate, uid } from "@/lib/journal/time";
-import { ITEM_TYPES, STATUSES, VERDICTS, type Item, type TripDoc } from "@/lib/journal/types";
+import { ITEM_TYPES, STATUSES, VERDICTS, type Item, type Media, type TripDoc } from "@/lib/journal/types";
 import { cn } from "@/lib/utils";
 import AttachmentList from "./AttachmentList";
 import { Sheet, Stars, StoredImage, chip, field, label } from "./ui";
@@ -184,7 +184,7 @@ export default function ItemSheet({
                 const files = Array.from(e.target.files ?? []);
                 if (!files.length) return;
                 setBusy(true);
-                const added = [];
+                const added: Media[] = [];
                 for (const f of files) {
                   const m = await importPhoto(f, doc, { forceDayDate: day?.date });
                   m.itemId = item.id;
