@@ -4,6 +4,7 @@ import {
   Bungee,
   Caveat,
   Fraunces,
+  Instrument_Serif,
   Inter,
   Permanent_Marker,
   Special_Elite,
@@ -16,6 +17,13 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"] });
+// The sojourn(al) wordmark.
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  weight: "400",
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+});
 // Style-gallery fonts: only used in small previews, so not preloaded.
 const specialElite = Special_Elite({
   variable: "--font-special-elite",
@@ -65,7 +73,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const fonts = [inter, fraunces, caveat, specialElite, permanentMarker, bangers, bungee]
+  const fonts = [inter, fraunces, instrumentSerif, caveat, specialElite, permanentMarker, bangers, bungee]
     .map((f) => f.variable)
     .join(" ");
   return (

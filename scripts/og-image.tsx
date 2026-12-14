@@ -1,5 +1,5 @@
-// Source of src/app/opengraph-image.png. To change the home link preview, copy this back to
-// src/app/opengraph-image.tsx, run the site, save /opengraph-image as that PNG, and move it back here.
+// Old source of the home link preview. src/app/opengraph-image.png is now built by scripts/make-logo.py,
+// together with the sojourn(al) wordmark, icons and favicons.
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
