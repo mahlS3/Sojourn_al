@@ -90,13 +90,15 @@ export async function drawDayCard(doc: TripDoc, dayId: string): Promise<File> {
     .sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""));
   const reviewPhotos = new Set(doc.items.map((i) => i.review?.photoId).filter(Boolean));
   const picked = [...media.filter((m) => m.id === doc.trip.coverMediaId || reviewPhotos.has(m.id)), ...media].filter((m, i, a) => a.indexOf(m) === i).slice(0, 4);
-  const slots = [
-    { x: 300, y: y + 330, w: 520, r: -5 },
-    { x: 780, y: y + 420, w: 470, r: 6 },
-    { x: 330, y: y + 850, w: 480, r: 4 },
-    { x: 770, y: y + 900, w: 430, r: -7 },
-  ];
-  const layout = picked.length === 1 ? [{ x: W / 2, y: y + 560, w: 780, r: -3 }] : picked.length === 2 ? [slots[0], { ...slots[3], y: y + 820, w: 540 }] : slots;
+  const top = y + 60;
+  const layouts: Record<number, { x: number; y: number; w: number; r: number }[]> = {
+    1: [{ x: W / 2, y: top + 480, w: 760, r: -3 }],
+    2: [{ x: 410, y: top + 340, w: 540, r: -4 }, { x: 680, y: top + 860, w: 520, r: 5 }],
+    3: [{ x: 380, y: top + 300, w: 480, r: -5 }, { x: 720, y: top + 560, w: 440, r: 6 }, { x: 400, y: top + 900, w: 440, r: 3 }],
+    4: [{ x: 370, y: top + 280, w: 450, r: -5 }, { x: 730, y: top + 400, w: 410, r: 6 }, { x: 360, y: top + 800, w: 410, r: 4 }, { x: 730, y: top + 880, w: 390, r: -7 }],
+  };
+  const layout = layouts[picked.length] ?? [];
+  const maxRatio = picked.length >= 3 ? 1.0 : 1.25;
   for (let i = 0; i < picked.length; i++) {
     const blob = (await getBlob(`${picked[i].id}:preview`)) ?? (await getBlob(`${picked[i].id}:thumb`));
     const img = blob && (await loadImage(blob));
@@ -104,7 +106,7 @@ export async function drawDayCard(doc: TripDoc, dayId: string): Promise<File> {
     const s = layout[i];
     const ratio = img.height / img.width;
     const pw = s.w;
-    const ph = Math.min(pw * ratio, pw * 1.3);
+    const ph = Math.min(pw * ratio, pw * maxRatio);
     ctx.save();
     ctx.translate(s.x, s.y);
     ctx.rotate((s.r * Math.PI) / 180);
@@ -147,9 +149,12 @@ export async function drawDayCard(doc: TripDoc, dayId: string): Promise<File> {
     .filter((n, i, a) => a.indexOf(n) === i)
     .slice(0, 5);
   if (places.length) {
-    ctx.fillStyle = "#14253D";
     ctx.font = `500 34px ${sans}`;
     const lines = wrap(ctx, places.join("  ·  "), W - 180).slice(0, 3);
+    const boxTop = H - 260 - (lines.length - 1) * 48 - 50;
+    ctx.fillStyle = "rgba(251,247,240,0.92)";
+    ctx.fillRect(60, boxTop, W - 120, H - 230 - boxTop);
+    ctx.fillStyle = "#14253D";
     lines.forEach((l, i) => ctx.fillText(l, 90, H - 260 - (lines.length - 1 - i) * 48));
   }
 

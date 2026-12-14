@@ -215,7 +215,7 @@ function ItemRow({ doc, item, hideAmounts, onOpen, openPhoto }: { doc: TripDoc; 
               {item.start && <span className="text-xs font-semibold tabular-nums text-muted">{item.start}{item.end ? `–${item.end}` : ""}</span>}
               <span className={cn("font-medium", item.status === "skipped" && "line-through")}>{item.title}</span>
             </span>
-            {place && <span className="block truncate text-xs text-muted">{place.name}</span>}
+            {place && place.name !== item.title && <span className="block truncate text-xs text-muted">{place.name}</span>}
             {item.note && <span className="mt-0.5 line-clamp-2 block text-xs text-ink/70">{item.note}</span>}
             <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
               {item.status !== "done" && <span className={cn(chip, STATUS_STYLE[item.status])}>{STATUSES.find((s) => s.value === item.status)?.label}</span>}
@@ -230,7 +230,7 @@ function ItemRow({ doc, item, hideAmounts, onOpen, openPhoto }: { doc: TripDoc; 
           <div className="mt-2 flex gap-1.5 overflow-x-auto" data-noswipe>
             {photos.map((m) => (
               <button key={m.id} onClick={() => openPhoto(m.id)} className="shrink-0 overflow-hidden rounded-md">
-                <StoredImage mediaId={m.id} className="size-16" alt={m.caption ?? ""} />
+                <StoredImage mediaId={m.id} className="size-16" alt={m.caption || `Photo at ${hhmm(m.time) || "an unknown time"}`} />
               </button>
             ))}
           </div>
