@@ -8,6 +8,7 @@ export default function SiteHeader() {
       <nav className="flex gap-5 text-sm text-ink/80">
         <Link href="/#styles" className="hidden hover:text-ink sm:inline">Styles</Link>
         <Link href="/templates" className="hover:text-ink">Templates</Link>
+        <Link href="/trips" className="hover:text-ink">My trips</Link>
       </nav>
     </header>
   );
