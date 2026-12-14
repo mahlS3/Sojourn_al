@@ -24,3 +24,16 @@ Other scripts: `npm run build`, `npm start`, `npm run lint`, `npm run templates`
 - `pdf-lib` (dev): generates the free templates
 
 The waitlist and Better Auth share a local SQLite file. Swap it for a hosted database before deploying to a serverless host.
+
+## The journal app (Phase 1)
+
+The app lives at `/app`. It is local-first: everything is saved on the phone in IndexedDB (Dexie) and works with no signal.
+
+- `src/journal/`: data model, on-device store with a sync outbox, photo import (EXIF time, de-duplication, previews in a Web Worker), place matching, link capture, share card.
+- `src/journal/ui/`: the screens. One page (`/app`) with hash routes, so a single cached copy opens every screen offline.
+- `public/sw.js`: service worker. Keeps `/app` and its built files for offline use, and receives Android "Share to Sojournal".
+- `src/app/api/link-preview`: fetches a link's title and picture, with guards against private addresses.
+- `npm test` runs the date, matching and store tests.
+
+Not in Phase 1 yet: online backup and sign-in. The sync outbox is already filled, so a server can pick it up later.
+Load "the Bangkok test trip" from the trips screen to try it.

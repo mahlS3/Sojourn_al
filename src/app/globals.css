@@ -48,3 +48,11 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* Journal app */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
