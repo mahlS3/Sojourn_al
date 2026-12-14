@@ -10,6 +10,7 @@ import {
 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import SiteHeader from "@/components/SiteHeader";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -42,9 +43,24 @@ const bungee = Bungee({
 });
 
 export const metadata: Metadata = {
-  title: "Sojournal · a travel journal for every taste",
-  description:
-    "Sojournal helps you keep the small moments of a trip, in the style that feels like you: vintage, minimalist, emo, anime, party and more.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${SITE_NAME}: travel journal & free printable scrapbook pages`,
+    template: `%s · ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    title: `${SITE_NAME}: ${SITE_TAGLINE.toLowerCase()}`,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true, "max-image-preview": "large" },
+  // Set GOOGLE_SITE_VERIFICATION in Vercel to the code Google Search Console gives you.
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -2,12 +2,42 @@ import Link from "next/link";
 import { CameraIcon, DownloadSimpleIcon, MapTrifoldIcon, PaintBrushIcon, SparkleIcon } from "@phosphor-icons/react/ssr";
 import StoryCollage from "@/components/StoryCollage";
 import Reveal from "@/components/Reveal";
-import Logo from "@/components/Logo";
 import Hero from "@/components/Hero";
 import StyleGallery from "@/components/StyleGallery";
 import { WaitlistBubble } from "@/components/Waitlist";
 import Marquee from "@/components/Marquee";
 import { featured } from "@/content/library";
+import SiteFooter from "@/components/SiteFooter";
+import JsonLd from "@/components/JsonLd";
+import type { Metadata } from "next";
+import { GUMROAD_STORE, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      slogan: SITE_TAGLINE,
+      sameAs: [GUMROAD_STORE],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      description: SITE_DESCRIPTION,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};
 
 const TILT = ["-rotate-6 translate-y-3", "-rotate-2", "rotate-2", "rotate-6 translate-y-3"];
 
@@ -50,7 +80,7 @@ export default function Home() {
                 className={`${TILT[i]} block transition duration-300 hover:z-10 hover:-translate-y-3 hover:rotate-0 hover:scale-105`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.preview} alt="" loading="lazy" className="block aspect-[595/842] w-full rounded-md bg-white object-cover shadow-xl ring-1 ring-black/10" />
+                <img src={p.preview} alt={`${p.name}, a free printable travel journal page`} loading="lazy" className="block aspect-[595/842] w-full rounded-md bg-white object-cover shadow-xl ring-1 ring-black/10" />
               </Link>
               </Reveal>
             ))}
@@ -82,12 +112,8 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="bg-navy-deep">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-10 text-sm text-cream/60">
-          <Logo className="text-xl" onDark />
-          <span>Made in pursuit of small moments.</span>
-        </div>
-      </footer>
+      <SiteFooter />
+      <JsonLd data={STRUCTURED_DATA} />
 
       <WaitlistBubble />
     </main>

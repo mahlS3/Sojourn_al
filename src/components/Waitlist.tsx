@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import Link from "next/link";
 import { EnvelopeSimple, EnvelopeSimpleOpen, PaperPlaneTilt, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -40,6 +41,9 @@ export function WaitlistForm({ compact = false }: { compact?: boolean }) {
         {pending ? "Dropping it in…" : "Drop it in"}
       </Button>
       {state && !state.ok && <p className="text-sm text-accent">{state.message}</p>}
+      <p className="text-center text-xs text-muted">
+        How we look after your email: <Link href="/privacy" className="underline hover:text-ink">privacy</Link>
+      </p>
     </form>
   );
 }

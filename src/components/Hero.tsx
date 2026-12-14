@@ -19,7 +19,7 @@ export default function Hero() {
   const face = "backface-hidden absolute inset-0 grid place-items-center rounded-[0.12em] shadow-xl";
   return (
     <section ref={ref} aria-label="Sojournal" className={`relative bg-paper ${reduce ? "" : "h-[240vh]"}`}>
-      <h1 className="sr-only">Sojournal</h1>
+      <h1 className="sr-only">Sojournal, a travel journal and scrapbook for every taste</h1>
       <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden px-4">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <span className="blob left-[8%] top-[14%] h-[34vmin] w-[34vmin] bg-coral" />
