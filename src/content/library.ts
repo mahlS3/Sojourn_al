@@ -24,7 +24,7 @@ const themes = [
 
 const layouts = [
   { id: "trip", name: "Trip at a glance", blurb: "Where, when, who, and one moment to keep." },
-  { id: "today", name: "Today", blurb: "One page a day, two photo boxes and room to ramble." },
+  // "Today" was replaced by Mahlet's own blank day pages above.
   { id: "expenses", name: "Expense log", blurb: "Every baht, yen or euro in one place." },
   { id: "packing", name: "Packing list", blurb: "Six groups, tick and forget." },
 ];
@@ -55,6 +55,11 @@ const canvaPages: TemplatePage[] = [
   canva("sticker-sheet-2", "Sticker sheet: tapes and charms", "Washi tapes, tags, clips, wax seals, bows and pressed leaves."),
   canva("trip-in-squares-bangkok", "Trip in squares, Bangkok", "Filled in with the Bangkok photos, as an example to copy."),
   canva("trip-in-review-bangkok", "Trip in review, Bangkok", "The review spread and both photo grids, filled in with the Bangkok trip.", {
+    format: "PDF · 3 pages",
+  }),
+  canva("daily-pages-blank", "Today's adventure, blank day pages", "Two blank day layouts with photo frames, captions and three things for the day, plus a sticker sheet.", {
+    group: "Day pages",
+    swatch: "#c9a15a",
     format: "PDF · 3 pages",
   }),
   canva("wat-arun-day-04", "Day 04: Wat Arun, free sample", "A filled-in day page from Bangkok, a second layout and a sheet of stickers to cut out.", {
