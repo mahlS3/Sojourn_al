@@ -94,8 +94,8 @@ export async function drawDayCard(doc: TripDoc, dayId: string): Promise<File> {
   const layouts: Record<number, { x: number; y: number; w: number; r: number }[]> = {
     1: [{ x: W / 2, y: top + 480, w: 760, r: -3 }],
     2: [{ x: 410, y: top + 340, w: 540, r: -4 }, { x: 680, y: top + 860, w: 520, r: 5 }],
-    3: [{ x: 380, y: top + 300, w: 480, r: -5 }, { x: 720, y: top + 560, w: 440, r: 6 }, { x: 400, y: top + 900, w: 440, r: 3 }],
-    4: [{ x: 370, y: top + 280, w: 450, r: -5 }, { x: 730, y: top + 400, w: 410, r: 6 }, { x: 360, y: top + 800, w: 410, r: 4 }, { x: 730, y: top + 880, w: 390, r: -7 }],
+    3: [{ x: 380, y: top + 300, w: 480, r: -5 }, { x: 720, y: top + 560, w: 440, r: 6 }, { x: 400, y: top + 830, w: 440, r: 3 }],
+    4: [{ x: 370, y: top + 280, w: 450, r: -5 }, { x: 730, y: top + 400, w: 410, r: 6 }, { x: 360, y: top + 760, w: 410, r: 4 }, { x: 730, y: top + 840, w: 390, r: -7 }],
   };
   const layout = layouts[picked.length] ?? [];
   const maxRatio = picked.length >= 3 ? 1.0 : 1.25;
@@ -134,7 +134,10 @@ export async function drawDayCard(doc: TripDoc, dayId: string): Promise<File> {
       ctx.fillStyle = "#14253D";
       ctx.font = `40px ${hand}`;
       ctx.textAlign = "center";
-      ctx.fillText(picked[i].caption!.slice(0, 32), 0, ph / 2 + 52);
+      let cap = picked[i].caption!;
+      while (cap.length > 4 && ctx.measureText(cap).width > pw + 20) cap = cap.slice(0, -2).trimEnd();
+      if (cap !== picked[i].caption) cap += "…";
+      ctx.fillText(cap, 0, ph / 2 + 52);
       ctx.textAlign = "left";
     }
     ctx.restore();
