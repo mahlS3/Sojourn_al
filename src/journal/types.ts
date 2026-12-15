@@ -35,6 +35,10 @@ export type Trip = Base & {
   visaNote?: string;
   visaCheckedOn?: string | null;
   packing?: PackItem[];
+  /** Budget split by kind of spending, in `currency`. */
+  categoryBudgets?: Partial<Record<CostCategory, number>>;
+  /** Rates typed by hand: one unit of the key currency is worth this much in `currency`. */
+  rates?: Record<string, number>;
 };
 
 export type TripDestination = { name: string; lat: number; lng: number; country: string | null; countryCode: string | null };
@@ -107,6 +111,25 @@ export type Item = Base & {
   tags?: string[];
   /** Ticked off on or after the trip; the bucket list turns into the scrapbook. */
   doneAt?: number | null;
+  /** Set when the item is a booking: a flight, a stay, a train, a tour… */
+  booking?: Booking | null;
+};
+
+export const BOOKING_KINDS = ["flight", "stay", "train", "bus", "ferry", "car", "tour", "event", "other"] as const;
+export type BookingKind = (typeof BOOKING_KINDS)[number];
+
+export type Booking = {
+  kind: BookingKind;
+  /** Confirmation or booking number. */
+  ref: string;
+  /** Airline, hotel, operator… */
+  provider: string;
+  from: string;
+  to: string;
+  /** YYYY-MM-DD in the trip's zone; null when not known yet. */
+  date: string | null;
+  endDate: string | null;
+  endTime: string | null;
 };
 
 export type Place = Base & {
@@ -191,6 +214,22 @@ export type PinnedNote = Base & {
   tripId: string;
   body: string;
   attachmentIds: string[];
+};
+
+export const DOC_KINDS = ["ticket", "booking", "visa", "passport", "insurance", "other"] as const;
+export type DocKind = (typeof DOC_KINDS)[number];
+
+/** A trip document (ticket, visa, insurance…). Kept on this phone only, so it opens with no signal. */
+export type DocRow = {
+  id: string;
+  tripId: string;
+  itemId: string | null;
+  name: string;
+  kind: DocKind;
+  mime: string;
+  size: number;
+  blob: Blob;
+  createdAt: number;
 };
 
 export type BlobRow = { key: string; mediaId: string; size: "original" | "preview" | "thumb"; blob: Blob };

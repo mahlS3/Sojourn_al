@@ -55,6 +55,8 @@ export async function setTripDates(trip: Trip, start: string, end: string): Prom
     const day = days[(it.roughDay ?? 0) - 1];
     if (day) await patch("items", it.id, { dayId: day.id, status: it.status === "idea" ? "planned" : it.status });
   }
+  const { placeBookingsOnDays } = await import("./bookings");
+  await placeBookingsOnDays(trip.id);
   return next;
 }
 
@@ -112,6 +114,7 @@ export async function addItem(
     url: fields.url ?? null,
     preview: fields.preview ?? null,
     ...(fields.tags?.length ? { tags: fields.tags } : {}),
+    ...(fields.booking ? { booking: fields.booking } : {}),
     createdBy: OWNER,
   });
 }

@@ -3,34 +3,33 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { db, patch, remove, save, uuid } from "../db";
-import { formatMoney, spendSummary } from "../money";
+import { db, patch, uuid } from "../db";
 import { buildPackingList } from "../packing";
 import { createRoute, moveInRoute, routeTrips, setTripRoute } from "../routes";
-import { fetchRate, fetchWeather, searchPlaces, type PlaceHit, type Weather } from "../services";
-import { MONTH_LONG, daysInclusive, todayIn } from "../time";
+import { fetchWeather, searchPlaces, type PlaceHit, type Weather } from "../services";
+import { MONTH_LONG, daysInclusive } from "../time";
 import { isBucketList } from "../trip";
-import { COST_CATEGORIES, type CostCategory, type Trip } from "../types";
+import type { Trip } from "../types";
 import { btnGhost, input, label } from "./bits";
 import { go } from "./hooks";
-import { CountrySelect, CurrencySelect } from "./Pickers";
+import { CountrySelect } from "./Pickers";
 import { countryByCode, currencyLabel } from "../countries";
 import { roughDestination } from "../trails";
 
 const card = "space-y-3 rounded-2xl border border-ink/10 bg-card/70 p-4";
 
-/** Trip info: destination, weather, visa note, money, packing and the trail this trip is on. */
+/** The Overview tab: the pinned note, destination, weather, visa note, packing and the trail this trip is on. Money lives in Budget. */
 export default function TripInfo({ trip }: { trip: Trip }) {
   const bucket = isBucketList(trip);
   const [weather, setWeather] = useState<Weather | null>(null);
   return (
     <div className="space-y-5">
-      <h1 className="font-serif text-3xl">Trip info</h1>
+      <h1 className="font-serif text-3xl">Overview</h1>
+      <NoteCard trip={trip} />
       <Destination trip={trip} />
       {bucket && <BucketExtras trip={trip} />}
       {trip.destination && <WeatherCard trip={trip} weather={weather} onWeather={setWeather} />}
       <VisaNote trip={trip} />
-      <Money trip={trip} />
       <Packing trip={trip} weather={weather} />
       <RouteCard trip={trip} />
     </div>
@@ -255,106 +254,22 @@ function VisaNote({ trip }: { trip: Trip }) {
   );
 }
 
-function Money({ trip }: { trip: Trip }) {
-  const costs = useLiveQuery(async () => (await db().costs.where("tripId").equals(trip.id).toArray()).filter((c) => !c.deleted), [trip.id]);
-  const [amount, setAmount] = useState("");
-  const [cur, setCur] = useState(trip.currency);
-  const [cat, setCat] = useState<CostCategory>("food");
-  const [note, setNote] = useState("");
-  const [msg, setMsg] = useState("");
-  const sum = spendSummary(trip, costs ?? []);
-
-  async function addSpend(e: React.FormEvent) {
-    e.preventDefault();
-    const n = Number(amount.replace(",", "."));
-    if (!(n > 0)) return;
-    let rate: number | null = 1;
-    if (cur !== trip.currency) {
-      rate = (await fetchRate(cur, trip.currency))?.rate ?? null;
-      setMsg(rate ? "" : "Saved. I couldn't get today's rate, so it's not in the total yet.");
-    }
-    await save("costs", {
-      id: uuid(),
-      tripId: trip.id,
-      dayId: null,
-      itemId: null,
-      payerId: "me",
-      plannedAmount: null,
-      actualAmount: n,
-      currency: cur,
-      note: note.trim(),
-      rateToTrip: rate,
-      spentOn: trip.startDate ? todayIn(trip.timeZone) : null,
-      category: cat,
-    });
-    setAmount("");
-    setNote("");
-  }
-
+function NoteCard({ trip }: { trip: Trip }) {
+  const note = useLiveQuery(async () => {
+    const n = await db().pinnedNotes.get(trip.id);
+    return n && !n.deleted ? n : null;
+  }, [trip.id]);
+  if (note === undefined) return null;
   return (
-    <section className={card}>
-      <p className="font-medium">Money</p>
-      <div>
-        <label className={label} htmlFor="bud">Rough budget ({trip.currency})</label>
-        <input
-          id="bud"
-          inputMode="decimal"
-          className={input}
-          defaultValue={trip.budget ?? ""}
-          placeholder="Like 1500"
-          onBlur={(e) => {
-            const v = e.target.value.trim() === "" ? null : Number(e.target.value.replace(",", "."));
-            if (v === null || v >= 0) patch("trips", trip.id, { budget: v });
-          }}
-        />
-      </div>
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={!!trip.trackSpending} onChange={(e) => patch("trips", trip.id, { trackSpending: e.target.checked })} />
-        Track what I actually spend
-      </label>
-      {trip.trackSpending && (
-        <>
-          <p className="text-sm">
-            Spent {formatMoney(sum.spent, trip.currency)}
-            {sum.left != null && `, ${formatMoney(sum.left, trip.currency)} left`}.
-            {sum.unconverted > 0 && ` ${sum.unconverted} not counted yet, waiting for a rate.`}
-          </p>
-          <form onSubmit={addSpend} className="grid grid-cols-[1fr_5rem] gap-2">
-            <input className={input} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount" aria-label="Amount spent" />
-            <CurrencySelect value={cur} onChange={setCur} label="Currency" />
-            <select className={input} value={cat} onChange={(e) => setCat(e.target.value as CostCategory)} aria-label="Kind of spending">
-              {COST_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c[0].toUpperCase() + c.slice(1)}
-                </option>
-              ))}
-            </select>
-            <button className={btnGhost} type="submit">
-              Add
-            </button>
-            <input className={`${input} col-span-2`} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What for (optional)" aria-label="What for" />
-          </form>
-          {msg && <p className="text-sm text-muted">{msg}</p>}
-          <ul className="divide-y divide-ink/10 text-sm">
-            {(costs ?? [])
-              .filter((c) => c.actualAmount != null)
-              .sort((a, b) => b.createdAt - a.createdAt)
-              .map((c) => (
-                <li key={c.id} className="flex items-center gap-2 py-1.5">
-                  <span className="flex-1">
-                    {formatMoney(c.actualAmount!, c.currency)} · {c.category ?? "other"}
-                    {c.note && <span className="text-muted"> · {c.note}</span>}
-                  </span>
-                  <button className="rounded-full p-1 text-muted hover:bg-cream" aria-label="Remove this spending" onClick={() => remove("costs", c.id)}>
-                    <Trash2 size={14} />
-                  </button>
-                </li>
-              ))}
-          </ul>
-          <p className="text-xs text-muted">Other currencies convert at the European Central Bank rate on the day you add them.</p>
-        </>
+    <button className={`${card} block w-full text-left`} onClick={() => go(`t/${trip.id}/note`)}>
+      <p className="font-medium">Pinned note</p>
+      {note?.body ? (
+        <p className="line-clamp-3 whitespace-pre-line text-sm">{note.body}</p>
+      ) : (
+        <p className="text-sm text-muted">Addresses, phone numbers, what to remember. Tap to write it.</p>
       )}
-    </section>
+      {!!note?.attachmentIds.length && <p className="text-xs text-muted">{note.attachmentIds.length} picture{note.attachmentIds.length > 1 ? "s" : ""}</p>}
+    </button>
   );
 }
 

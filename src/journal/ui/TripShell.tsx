@@ -1,22 +1,24 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowLeft, CalendarDays, Images, Inbox, Info, ListChecks, Map as MapIcon, NotebookPen, Plus } from "lucide-react";
+import { ArrowLeft, BookOpen, CalendarDays, Compass, Ticket, Wallet, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { db } from "../db";
 import { prettyDate, todayIn } from "../time";
 import { isBucketList } from "../trip";
+import BookingsView from "./BookingsView";
 import BucketView, { SavesView } from "./BucketView";
+import BudgetView from "./BudgetView";
 import CaptureSheet from "./CaptureSheet";
 import DayStrip from "./DayStrip";
 import DayView from "./DayView";
 import InboxView from "./InboxView";
 import ItemDetail from "./ItemDetail";
+import JournalView from "./JournalView";
 import MapView from "./MapView";
 import PinnedNoteView from "./PinnedNoteView";
 import TripInfo from "./TripInfo";
 import TripSettings from "./TripSettings";
-import UndatedView from "./UndatedView";
 import { go, useDays, useTrip } from "./hooks";
 
 export default function TripShell({ route }: { route: string[] }) {
@@ -75,20 +77,45 @@ export default function TripShell({ route }: { route: string[] }) {
   const dayIndex = day ? days.indexOf(day) : -1;
 
   const bucket = isBucketList(trip);
-  const tabs = bucket
-    ? [
-        { key: "plan", label: "Plan", icon: ListChecks, path: `t/${trip.id}/plan`, n: undefined as number | undefined },
-        { key: "saves", label: "Saves", icon: Images, path: `t/${trip.id}/saves`, n: undefined },
-        { key: "map", label: "Map", icon: MapIcon, path: `t/${trip.id}/map`, n: undefined },
-        { key: "note", label: "Note", icon: NotebookPen, path: `t/${trip.id}/note`, n: undefined },
-      ]
-    : [
-    { key: "d", label: "Days", icon: CalendarDays, path: `t/${trip.id}/d/${currentDate ?? days[0]?.date ?? ""}` },
-    { key: "inbox", label: "Inbox", icon: Inbox, path: `t/${trip.id}/inbox`, n: counts?.inbox },
-    { key: "undated", label: "Undated", icon: Images, path: `t/${trip.id}/undated`, n: counts?.undated },
-    { key: "map", label: "Map", icon: MapIcon, path: `t/${trip.id}/map` },
-    { key: "note", label: "Note", icon: NotebookPen, path: `t/${trip.id}/note` },
+  const planPath = bucket ? `t/${trip.id}/plan` : `t/${trip.id}/d/${currentDate ?? days[0]?.date ?? ""}`;
+  // Five tabs for every trip. Older links (info, note, saves, undated) land on the tab they belong to.
+  const TAB_OF: Record<string, string> = {
+    overview: "overview",
+    info: "overview",
+    note: "overview",
+    settings: "overview",
+    d: "plan",
+    plan: "plan",
+    inbox: "plan",
+    map: "plan",
+    i: "plan",
+    bookings: "bookings",
+    budget: "budget",
+    journal: "journal",
+    saves: "journal",
+    undated: "journal",
+  };
+  const tab = TAB_OF[section ?? ""] ?? "plan";
+  const tabs = [
+    { key: "overview", label: "Overview", icon: Compass, path: `t/${trip.id}/overview`, n: undefined as number | undefined },
+    { key: "plan", label: "Plan", icon: CalendarDays, path: planPath, n: bucket ? undefined : counts?.inbox },
+    { key: "bookings", label: "Bookings", icon: Ticket, path: `t/${trip.id}/bookings`, n: undefined },
+    { key: "budget", label: "Budget", icon: Wallet, path: `t/${trip.id}/budget`, n: undefined },
+    { key: "journal", label: "Journal", icon: BookOpen, path: `t/${trip.id}/journal`, n: bucket ? undefined : counts?.undated },
   ];
+  const subTabs =
+    tab === "plan" && section !== "i"
+      ? bucket
+        ? [
+            { key: "plan", label: "Ideas", path: `t/${trip.id}/plan` },
+            { key: "map", label: "Map", path: `t/${trip.id}/map` },
+          ]
+        : [
+            { key: "d", label: "Days", path: planPath },
+            { key: "inbox", label: counts?.inbox ? `Ideas (${counts.inbox})` : "Ideas", path: `t/${trip.id}/inbox` },
+            { key: "map", label: "Map", path: `t/${trip.id}/map` },
+          ]
+      : null;
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col">
@@ -105,14 +132,22 @@ export default function TripShell({ route }: { route: string[] }) {
                 : `${prettyDate(trip.startDate, false)} – ${prettyDate(trip.endDate, false)} · ${trip.timeZone}`}
             </p>
           </button>
-          <button
-            className={`rounded-full p-2 hover:bg-ink/5 ${section === "info" ? "text-ink" : "text-muted"}`}
-            aria-label="Trip info: weather, visa, money, packing and route"
-            onClick={() => go(`t/${trip.id}/info`)}
-          >
-            <Info size={20} />
-          </button>
         </div>
+        {subTabs && (
+          <div className="flex gap-1 px-4 pb-2 pt-2" role="tablist" aria-label="Plan views">
+            {subTabs.map((t) => (
+              <button
+                key={t.key}
+                role="tab"
+                aria-selected={section === t.key}
+                onClick={() => go(t.path, true)}
+                className={`rounded-full px-3 py-1 text-sm ${section === t.key ? "bg-ink text-paper" : "text-muted hover:bg-ink/5"}`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        )}
         {section === "d" && (
           <DayStrip
             stripRef={stripRef}
@@ -136,14 +171,15 @@ export default function TripShell({ route }: { route: string[] }) {
           />
         )}
         {section === "plan" && <BucketView trip={trip} />}
-        {section === "saves" && <SavesView trip={trip} />}
+        {tab === "journal" && (bucket ? <SavesView trip={trip} /> : <JournalView trip={trip} days={days} />)}
         {section === "inbox" && <InboxView trip={trip} days={days} />}
-        {section === "undated" && <UndatedView trip={trip} days={days} />}
+        {section === "bookings" && <BookingsView trip={trip} />}
+        {section === "budget" && <BudgetView trip={trip} />}
         {section === "map" && <MapView trip={trip} />}
         {section === "note" && <PinnedNoteView trip={trip} />}
         {section === "i" && arg && <ItemDetail trip={trip} itemId={arg} days={days} />}
         {section === "settings" && <TripSettings trip={trip} />}
-        {section === "info" && <TripInfo trip={trip} />}
+        {(section === "info" || section === "overview") && <TripInfo trip={trip} />}
       </main>
 
       <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 mx-auto flex max-w-md justify-end px-4 pb-[env(safe-area-inset-bottom)]">
@@ -157,9 +193,9 @@ export default function TripShell({ route }: { route: string[] }) {
       </div>
 
       <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-ink/10 bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-        <ul className={`grid ${bucket ? "grid-cols-4" : "grid-cols-5"}`}>
+        <ul className="grid grid-cols-5">
           {tabs.map((t) => {
-            const active = section === t.key || (section === "i" && t.key === (bucket ? "plan" : "d"));
+            const active = tab === t.key;
             const Icon = t.icon;
             return (
               <li key={t.key}>

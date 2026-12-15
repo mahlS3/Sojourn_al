@@ -8,6 +8,7 @@ import type {
   BlobRow,
   Cost,
   Day,
+  DocRow,
   Item,
   Media,
   MediaLink,
@@ -32,6 +33,7 @@ export class JournalDB extends Dexie {
   mediaLinks!: Table<MediaLink, string>;
   pinnedNotes!: Table<PinnedNote, string>;
   routes!: Table<Route, string>;
+  docs!: Table<DocRow, string>;
   blobs!: Table<BlobRow, string>;
   outbox!: Table<OutboxRow, number>;
   meta!: Table<MetaRow, string>;
@@ -56,6 +58,10 @@ export class JournalDB extends Dexie {
     this.version(2).stores({
       trips: "id, updatedAt, routeId",
       routes: "id, updatedAt",
+    });
+    // Trip documents, kept on this phone only (not synced).
+    this.version(3).stores({
+      docs: "id, tripId, itemId",
     });
   }
 }
