@@ -115,6 +115,7 @@ export async function addItem(
     preview: fields.preview ?? null,
     ...(fields.tags?.length ? { tags: fields.tags } : {}),
     ...(fields.booking ? { booking: fields.booking } : {}),
+    ...(fields.private ? { private: true } : {}),
     createdBy: OWNER,
   });
 }

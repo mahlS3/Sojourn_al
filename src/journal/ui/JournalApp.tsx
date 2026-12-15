@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { repairLinkTitles } from "../capture";
 import AllPlacesMap from "./AllPlacesMap";
 import ImportView from "./ImportView";
+import JoinView from "./JoinView";
 import TrailView from "./TrailView";
 import AppSettings from "./AppSettings";
 import PrivacyView from "./PrivacyView";
@@ -56,7 +57,7 @@ export default function JournalApp() {
           Offline. Everything still saves on this phone.
         </div>
       )}
-      {top === "t" ? <TripShell route={route} /> : top === "settings" ? <AppSettings /> : top === "privacy" ? <PrivacyView /> : top === "share" ? <ShareView /> : top === "places" ? <AllPlacesMap /> : top === "trail" && route[1] ? <TrailView id={route[1]} /> : top === "import" ? <ImportView /> : <TripsList />}
+      {top === "t" ? <TripShell route={route} /> : top === "settings" ? <AppSettings /> : top === "privacy" ? <PrivacyView /> : top === "share" ? <ShareView /> : top === "places" ? <AllPlacesMap /> : top === "trail" && route[1] ? <TrailView id={route[1]} /> : top === "import" ? <ImportView /> : top === "join" && route[1] ? <JoinView token={route[1]} /> : <TripsList />}
     </>
   );
 }

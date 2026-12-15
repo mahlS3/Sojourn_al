@@ -18,6 +18,9 @@ export async function DELETE(req: Request) {
   try {
     await client.query("BEGIN");
     await client.query(`DELETE FROM sj_records WHERE user_id = $1`, [userId]);
+    await client.query(`DELETE FROM sj_shares WHERE user_id = $1`, [userId]);
+    await client.query(`DELETE FROM sj_invites WHERE owner_id = $1`, [userId]);
+    await client.query(`DELETE FROM sj_members WHERE member_id = $1 OR owner_id = $1`, [userId]);
     await client.query(`DELETE FROM "session" WHERE "userId" = $1`, [userId]);
     await client.query(`DELETE FROM "account" WHERE "userId" = $1`, [userId]);
     await client.query(`DELETE FROM "user" WHERE id = $1`, [userId]);

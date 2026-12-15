@@ -39,7 +39,12 @@ export type Trip = Base & {
   categoryBudgets?: Partial<Record<CostCategory, number>>;
   /** Rates typed by hand: one unit of the key currency is worth this much in `currency`. */
   rates?: Record<string, number>;
+  /** What a shared link shows. Bookings, documents, money and the pinned note never go in. */
+  shareOptions?: ShareOptions;
 };
+
+export type ShareOptions = { photos: boolean; dayWords: boolean; stopNotes: boolean };
+export const DEFAULT_SHARE: ShareOptions = { photos: true, dayWords: true, stopNotes: false };
 
 export type TripDestination = { name: string; lat: number; lng: number; country: string | null; countryCode: string | null };
 
@@ -113,6 +118,8 @@ export type Item = Base & {
   doneAt?: number | null;
   /** Set when the item is a booking: a flight, a stay, a train, a tour… */
   booking?: Booking | null;
+  /** Only me: left out of shared links and hidden from people planning with me. */
+  private?: boolean;
 };
 
 export const BOOKING_KINDS = ["flight", "stay", "train", "bus", "ferry", "car", "tour", "event", "other"] as const;
@@ -198,6 +205,8 @@ export type Media = Base & {
   starred: boolean;
   /** Passport copies and the like: never leaves the device. */
   deviceOnly: boolean;
+  /** Only me: left out of shared links and hidden from people planning with me. */
+  private?: boolean;
   visibility: "private";
   /** Local upload progress; not synced as data. */
   upload: "local" | "waiting" | "thumb" | "preview" | "done";

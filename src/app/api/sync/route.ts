@@ -1,5 +1,5 @@
 import { SYNCED_TABLES } from "@/journal/types";
-import { ensureBackupSchema } from "@/lib/backup-schema";
+import { ensureBackupSchema, GROUP_TRIPS_SQL } from "@/lib/backup-schema";
 import { pool } from "@/lib/pg";
 import { json, userIdFrom } from "@/lib/session";
 
@@ -56,14 +56,22 @@ export async function POST(req: Request) {
   return json({ saved: res.rowCount ?? 0 });
 }
 
-/** Pull: everything changed in this account since the phone's cursor. */
+/**
+ * Pull: everything changed since the phone's cursor in this account, and in trips it plans with others.
+ * Anything someone else marked private stays theirs.
+ */
 export async function GET(req: Request) {
   const userId = await userIdFrom(req);
   if (!userId) return json({ error: "signed_out" }, 401);
   const since = Math.max(0, Number(new URL(req.url).searchParams.get("since")) || 0);
   await ensureBackupSchema();
   const res = await pool.query<{ tbl: string; id: string; data: Record<string, unknown>; seq: string }>(
-    `SELECT tbl, id, data, seq FROM sj_records WHERE user_id = $1 AND seq > $2 ORDER BY seq LIMIT $3`,
+    `SELECT tbl, id, data, seq FROM sj_records
+     WHERE seq > $2 AND (
+       user_id = $1
+       OR (trip_id IN (${GROUP_TRIPS_SQL}) AND COALESCE((data->>'private')::boolean, false) = false)
+     )
+     ORDER BY seq LIMIT $3`,
     [userId, since, MAX + 1],
   );
   const more = res.rows.length > MAX;

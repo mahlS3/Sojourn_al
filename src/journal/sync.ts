@@ -3,7 +3,8 @@
  * Push: the outbox, in batches. Pull: everything newer than this phone's cursor.
  * Then photos: small and medium sizes up, and down for photos this phone hasn't got.
  * Originals and photos kept "on this phone only" never leave the device.
- * The newest copy of a record wins; shared trips with several writers come in Phase 2.
+ * The newest copy of a record wins. Trips planned together come down too: everyone's
+ * records for that trip, except what someone marked "only me".
  */
 import { db } from "./db";
 import type { Base, Media, SyncedTable } from "./types";
@@ -29,6 +30,14 @@ async function setMeta(key: string, value: unknown) {
 
 export async function setSyncUser(userId: string | null) {
   await setMeta("sync:user", userId);
+}
+
+/** After joining a trip, read everything again from the start so the trip's older records arrive. */
+export async function pullFromStart() {
+  const userId = await getMeta<string | null>("sync:user");
+  await syncNow(); // let any pass already running finish first
+  if (userId) await setMeta(metaKey(userId, "cursor"), 0);
+  await syncNow();
 }
 
 let running: Promise<void> | null = null;

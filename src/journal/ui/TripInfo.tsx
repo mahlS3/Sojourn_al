@@ -15,6 +15,7 @@ import { go } from "./hooks";
 import { CountrySelect } from "./Pickers";
 import { countryByCode, currencyLabel } from "../countries";
 import { roughDestination } from "../trails";
+import TripTogether from "./TripTogether";
 
 const card = "space-y-3 rounded-2xl border border-ink/10 bg-card/70 p-4";
 
@@ -32,6 +33,7 @@ export default function TripInfo({ trip }: { trip: Trip }) {
       <VisaNote trip={trip} />
       <Packing trip={trip} weather={weather} />
       <RouteCard trip={trip} />
+      <TripTogether trip={trip} />
     </div>
   );
 }

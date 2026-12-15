@@ -1,7 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { AlertTriangle, Check, ChevronLeft, ChevronRight, Clock, Share2, Star } from "lucide-react";
+import { AlertTriangle, Check, ChevronLeft, ChevronRight, Clock, Lock, LockOpen, Share2, Star } from "lucide-react";
 import { useRef, useState } from "react";
 import { db, patch, save, uuid } from "../db";
 import { drawShareCard, shareCard } from "../share-card";
@@ -295,6 +295,14 @@ function PhotoTile({ media }: { media: Media }) {
         onClick={() => patch("media", media.id, { starred: !media.starred })}
       >
         <Star size={12} fill={media.starred ? "currentColor" : "none"} />
+      </button>
+      <button
+        aria-label={media.private ? "Only me. Tap to share this photo" : "Shared. Tap to keep this photo to me"}
+        aria-pressed={!!media.private}
+        className={`absolute bottom-0.5 right-0.5 rounded-full p-1 text-white ${media.private ? "bg-accent" : "bg-black/30"}`}
+        onClick={() => patch("media", media.id, { private: !media.private })}
+      >
+        {media.private ? <Lock size={12} /> : <LockOpen size={12} />}
       </button>
     </div>
   );

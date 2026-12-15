@@ -1,7 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { ExternalLink, ImagePlus, MapPin, Pencil, Search, Star, Trash2 } from "lucide-react";
+import { ExternalLink, ImagePlus, Lock, LockOpen, MapPin, Pencil, Search, Star, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { db, patch, remove, save, uuid } from "../db";
 import { googleMapsLinkFor, parseGoogleMapsUrl } from "../links";
@@ -142,6 +142,12 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
         <Pencil size={18} className="mt-3 shrink-0 text-muted" aria-hidden />
       </label>
 
+      {item.booking && (
+        <button className="w-full rounded-2xl border border-ink/10 bg-cream/60 p-3 text-left text-sm" onClick={() => go(`t/${trip.id}/bookings`)}>
+          This is a booking{item.booking.ref ? ` (${item.booking.ref})` : ""}. Its times, number and documents are in Bookings.
+        </button>
+      )}
+
       <div>
         <p className={label}>What is it?</p>
         <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="What is it?">
@@ -168,6 +174,14 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
         </select>
       </div>
 
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" className="mt-0.5" checked={!!item.private} onChange={(e) => set({ private: e.target.checked })} />
+        <span>
+          <span className="font-medium">Only me</span>
+          <span className="block text-muted">Left out of shared links, and hidden from anyone planning this trip with you.</span>
+        </span>
+      </label>
+
       <div>
         <div className="mb-2 flex items-center justify-between">
           <p className={label}>Pictures</p>
@@ -193,6 +207,14 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
                   onClick={() => patch("trips", trip.id, { coverMediaId: m.id })}
                 >
                   {trip.coverMediaId === m.id ? "Cover" : "Make cover"}
+                </button>
+                <button
+                  aria-label={m.private ? "Only me. Tap to share this picture" : "Shared. Tap to keep this picture to me"}
+                  aria-pressed={!!m.private}
+                  className={`absolute bottom-1 right-1 rounded-full p-1 text-white ${m.private ? "bg-accent" : "bg-black/30"}`}
+                  onClick={() => patch("media", m.id, { private: !m.private })}
+                >
+                  {m.private ? <Lock size={12} /> : <LockOpen size={12} />}
                 </button>
               </div>
             ))}
