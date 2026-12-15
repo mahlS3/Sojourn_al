@@ -34,7 +34,8 @@ export async function GET(req: Request) {
   const month = Number(sp.get("month")); // 1–12, for a bucket list with no dates
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return json({ error: "bad_request" }, 400);
   const now = Date.now();
-  if (!(D.test(start) && D.test(end))) {
+  const byMonth = !(D.test(start) && D.test(end));
+  if (byMonth) {
     if (!(month >= 1 && month <= 12)) return json({ error: "bad_request" }, 400);
     const y = new Date().getUTCFullYear() - 1;
     start = iso(Date.UTC(y, month - 1, 1));
@@ -45,7 +46,8 @@ export async function GET(req: Request) {
   const forecast = Date.parse(start) >= now - DAY && Date.parse(end) <= now + 15 * DAY;
   let qs = start;
   let qe = end;
-  if (!forecast && Date.parse(start) > now - 5 * DAY) {
+  const lookBack = !forecast && Date.parse(start) > now - 5 * DAY;
+  if (lookBack) {
     // Future dates beyond the forecast: use the same days a year earlier.
     const back = (s: string) => iso(Date.UTC(Number(s.slice(0, 4)) - 1, Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10))));
     qs = back(start);
@@ -60,7 +62,7 @@ export async function GET(req: Request) {
     const out = await cached(`wx:${url}`, forecast ? 3 * 3600_000 : 30 * DAY, async () => summarise(((await getJson(url, 9000)) as { daily?: Daily }).daily ?? {}));
     return json({
       ...out,
-      kind: forecast ? "forecast" : "last_year",
+      kind: forecast ? "forecast" : lookBack || byMonth ? "last_year" : "past",
       from: qs,
       to: qe,
       checkedOn: iso(now),

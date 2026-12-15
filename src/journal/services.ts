@@ -5,7 +5,7 @@ export type Weather = {
   maxC: number | null;
   minC: number | null;
   rainyDays: number | null;
-  kind: "forecast" | "last_year";
+  kind: "forecast" | "last_year" | "past";
   from: string;
   to: string;
   checkedOn: string;

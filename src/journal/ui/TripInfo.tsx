@@ -159,7 +159,7 @@ function WeatherCard({ trip, weather, onWeather }: { trip: Trip; weather: Weathe
             {weather.rainyDays != null && `${weather.rainyDays} of ${weather.days} days had rain.`}
           </p>
           <p className="text-xs text-muted">
-            {weather.kind === "forecast" ? "Forecast" : `Last year, ${weather.from} to ${weather.to}, as a guide`} · {weather.source} · checked {weather.checkedOn}
+            {weather.kind === "forecast" ? "Forecast" : weather.kind === "past" ? `What it was, ${weather.from} to ${weather.to}` : `Last year, ${weather.from} to ${weather.to}, as a guide`} · {weather.source} · checked {weather.checkedOn}
           </p>
         </div>
       )}
