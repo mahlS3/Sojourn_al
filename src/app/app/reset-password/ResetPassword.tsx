@@ -52,7 +52,9 @@ export default function ResetPassword() {
             Open Sojournal
           </a>
         </>
-      ) : !token ? null : (
+      ) : !token ? (
+        <p className="text-muted">Open the link in your password reset email to choose a new password here.</p>
+      ) : (
         <form onSubmit={submit} className="space-y-3">
           <div>
             <label className={label} htmlFor="np">New password</label>
