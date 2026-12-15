@@ -1,7 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { Plus, Settings, Sparkles } from "lucide-react";
+import { BookOpen, Plus, Settings } from "lucide-react";
 import { useState } from "react";
 import { db } from "../db";
 import { createTrip, guessTimeZone, loadBangkokTestTrip } from "../trip";
@@ -102,7 +102,7 @@ export default function TripsList() {
         </button>
         {!trips?.some((t) => t.title === "Bangkok" && t.startDate === "2026-12-01") && (
           <button className={btnGhost} onClick={loadTest} disabled={busy}>
-            <Sparkles size={16} /> {busy ? "Loading…" : "Load the Bangkok test trip"}
+            <BookOpen size={16} /> {busy ? "Loading…" : "Load the Bangkok test trip"}
           </button>
         )}
       </div>

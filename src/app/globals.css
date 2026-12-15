@@ -2,11 +2,11 @@
 
 :root {
   /* Sojourn(al) palette: Vintage Navy Blue, Vintage Brick Red, Parchment Cream */
-  --paper: #f3e6d0;
-  --card: #faf3e6;
+  --paper: #fdfcfa;
+  --card: #ffffff;
   --ink: #172b46;
   --muted: #5f6575;
-  --accent: #9e302b;
+  --accent: #7a2e2a;
 }
 
 @theme inline {

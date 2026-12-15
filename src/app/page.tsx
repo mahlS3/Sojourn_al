@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Camera, Download, FileText, Map, PenTool, Sparkles } from "lucide-react";
+import { Camera, Download, FileText, Map, Palette, PenTool } from "lucide-react";
 import BookOpening from "@/components/BookOpening";
 import StyleGallery from "@/components/StyleGallery";
 import { WaitlistBubble, WaitlistForm } from "@/components/Waitlist";
@@ -23,7 +23,7 @@ const COMING = [
   { icon: PenTool, name: "Scrapbook editor", note: "Drag photos, stickers and notes onto a page, in any style." },
   { icon: Camera, name: "Trip capture", note: "Save a moment on the go and sort it into a page later." },
   { icon: Map, name: "Trip planner", note: "Plans, bookings and document uploads, all with the trip." },
-  { icon: Sparkles, name: "New styles", note: "Comic, manga and more, picked by the people who use them." },
+  { icon: Palette, name: "New styles", note: "Comic, manga and more, picked by the people who use them." },
 ];
 
 export default function Home() {

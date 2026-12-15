@@ -12,7 +12,7 @@ import { useOnline } from "./hooks";
 type Filter = "all" | Verdict | "none";
 type Pin = { id: string; name: string; lat: number; lng: number; verdict: Verdict | null; itemId: string | null; maps: string | null };
 
-const COLORS: Record<string, string> = { go_back: "#172b46", fine: "#8a8f9c", avoid: "#9e302b", none: "#c9bba0" };
+const COLORS: Record<string, string> = { go_back: "#172b46", fine: "#8a8f9c", avoid: "#7a2e2a", none: "#c9bba0" };
 const FILTERS: [Filter, string][] = [
   ["all", "All"],
   ["go_back", "Go back"],
