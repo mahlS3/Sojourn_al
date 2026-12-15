@@ -298,7 +298,7 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
                   <li key={i} className="border-b border-ink/5 last:border-0">
                     <button className="w-full px-3 py-2 text-left" onClick={() => pickHit(h)}>
                       <span className="block text-sm">{h.name}</span>
-                      <span className="block text-xs text-muted">{[h.area, h.country].filter(Boolean).join(", ")}</span>
+                      <span className="block text-xs text-muted">{[...new Set([h.area, h.country].filter(Boolean).join(", ").split(/\s*,\s*/))].join(", ")}</span>
                     </button>
                   </li>
                 ))}
