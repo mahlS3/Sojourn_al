@@ -1,10 +1,24 @@
 /**
  * Place search for saves, bucket lists and the trip's destination. Uses Photon
- * (OpenStreetMap data, free, no key). Only the search words are sent, never
- * who is asking.
+ * (OpenStreetMap data, free, no key), and Nominatim (also OpenStreetMap) when
+ * Photon doesn't answer. Only the search words are sent, never who is asking.
  */
 import { cached, getJson } from "@/lib/cache";
 import { json } from "@/lib/session";
+
+type Hit = { name: string; area: string | null; lat: number; lng: number; country: string | null; countryCode: string | null; kind: string | null };
+
+type Nom = { lat: string; lon: string; name?: string; display_name?: string; type?: string; address?: Record<string, string | undefined> };
+
+async function nominatim(q: string): Promise<Hit[]> {
+  const rows = (await getJson(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=en&q=${encodeURIComponent(q)}`)) as Nom[];
+  return rows.map((r) => {
+    const a = r.address ?? {};
+    const name = r.name || r.display_name?.split(",")[0] || q;
+    const area = [a.city ?? a.town ?? a.village, a.state, a.country].filter((x, i, arr) => x && x !== name && arr.indexOf(x) === i);
+    return { name, area: area.join(", ") || null, lat: Number(r.lat), lng: Number(r.lon), country: a.country ?? null, countryCode: a.country_code?.toUpperCase() ?? null, kind: r.type ?? null };
+  });
+}
 
 type Feature = {
   geometry?: { coordinates?: [number, number] };
@@ -15,8 +29,14 @@ export async function GET(req: Request) {
   const q = (new URL(req.url).searchParams.get("q") ?? "").trim().slice(0, 120);
   if (q.length < 2) return json({ results: [] });
   try {
-    const results = await cached(`places:${q.toLowerCase()}`, 7 * 86400_000, async () => {
-      const data = (await getJson(`https://photon.komoot.io/api/?limit=5&lang=en&q=${encodeURIComponent(q)}`)) as { features?: Feature[] };
+    const results = await cached(`places:${q.toLowerCase()}`, 7 * 86400_000, async (): Promise<Hit[]> => {
+      let data: { features?: Feature[] };
+      try {
+        data = (await getJson(`https://photon.komoot.io/api/?limit=5&lang=en&q=${encodeURIComponent(q)}`)) as { features?: Feature[] };
+      } catch (e) {
+        console.warn("place search: Photon failed, trying Nominatim", e instanceof Error ? e.message : e);
+        return nominatim(q);
+      }
       return (data.features ?? [])
         .filter((f) => f.geometry?.coordinates)
         .map((f) => {
@@ -35,7 +55,8 @@ export async function GET(req: Request) {
         });
     });
     return json({ results, source: "OpenStreetMap via Photon" });
-  } catch {
+  } catch (e) {
+    console.warn("place search failed", e instanceof Error ? e.message : e);
     return json({ results: [], error: "unavailable" }, 502);
   }
 }

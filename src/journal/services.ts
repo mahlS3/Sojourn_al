@@ -22,9 +22,10 @@ async function getJ<T>(url: string): Promise<T | null> {
   }
 }
 
-export async function searchPlaces(q: string): Promise<PlaceHit[]> {
+/** Matching places, or null when the search service didn't answer. */
+export async function searchPlaces(q: string): Promise<PlaceHit[] | null> {
   if (q.trim().length < 2) return [];
-  return (await getJ<{ results: PlaceHit[] }>(`/api/places?q=${encodeURIComponent(q.trim())}`))?.results ?? [];
+  return (await getJ<{ results: PlaceHit[] }>(`/api/places?q=${encodeURIComponent(q.trim())}`))?.results ?? null;
 }
 
 export function fetchWeather(p: { lat: number; lng: number; start?: string; end?: string; month?: number }) {

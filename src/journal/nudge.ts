@@ -83,5 +83,5 @@ async function check(here: { lat: number; lng: number }) {
   const url = `/app#/t/${s.tripId}/i/${s.itemId}`;
   const reg = await navigator.serviceWorker?.getRegistration?.().catch(() => undefined);
   if (reg) await reg.showNotification("You're near something you saved", { body, tag: `near-${s.id}`, data: { url } });
-  else new Notification("You're near something you saved", { body, tag: `near-${s.id}` }).onclick = () => window.location.assign(url);
+  else new Notification("You're near something you saved", { body, tag: `near-${s.id}` }).onclick = () => { window.location.hash = `#/t/${s.tripId}/i/${s.itemId}`; };
 }

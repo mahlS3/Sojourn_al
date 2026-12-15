@@ -37,6 +37,7 @@ function Destination({ trip }: { trip: Trip }) {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<PlaceHit[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   return (
     <section className={card}>
       <p className="font-medium">Where</p>
@@ -51,7 +52,9 @@ function Destination({ trip }: { trip: Trip }) {
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
-          setHits(await searchPlaces(q));
+          const found = await searchPlaces(q);
+          setFailed(found === null);
+          setHits(found);
           setBusy(false);
         }}
       >
@@ -60,6 +63,7 @@ function Destination({ trip }: { trip: Trip }) {
           {busy ? "…" : "Find"}
         </button>
       </form>
+      {failed && <p className="text-sm text-muted">Place search didn&apos;t answer. Try again in a moment.</p>}
       {hits && hits.length === 0 && <p className="text-sm text-muted">Nothing found. Try the city name in English.</p>}
       {hits && hits.length > 0 && (
         <ul className="space-y-1">

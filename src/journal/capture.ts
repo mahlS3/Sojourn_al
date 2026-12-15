@@ -96,7 +96,7 @@ export async function pinFromCaption(item: Item, title: string | null, descripti
   if (!guess) return null;
   const [current, trip] = await Promise.all([db().items.get(item.id), db().trips.get(item.tripId)]);
   if (!current || current.placeId) return null;
-  const hits = await searchPlaces(guess);
+  const hits = (await searchPlaces(guess)) ?? [];
   const dest = trip?.destination;
   const hit = dest ? (hits.find((h) => distanceMetres(dest, h) < 300_000) ?? null) : (hits[0] ?? null);
   if (!hit) return null;
