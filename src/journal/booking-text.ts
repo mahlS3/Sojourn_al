@@ -126,6 +126,11 @@ export function guessBooking(text: string, yearHint?: number): BookingGuess {
     const named = text.match(/^\s*(?:hotel|property|airline|operator|provider|accommodation)\s*[:\-]\s*(.+)$/im);
     if (named) provider = named[1].trim().slice(0, 60);
   }
+  if (!provider) {
+    // "Your reservation at Riverside Hotel is confirmed", "booking with Green Bus"
+    const at = text.match(/\b(?:reservation|booking|stay|room|tour|ticket)\s+(?:at|with)\s+([A-Z0-9][^\n,.!;]{1,60}?)(?=\s+(?:is|has|was|for|on|from)\b|[\n,.!;]|$)/m);
+    if (at) provider = at[1].trim();
+  }
 
   let price: number | null = null;
   let currency: string | null = null;

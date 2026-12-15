@@ -105,3 +105,12 @@ describe("bookings and the budget", () => {
     expect(withRate.lines.find((l) => l.category === "food")?.budget).toBe(200);
   });
 });
+
+describe("guessBooking reads the place from a sentence", () => {
+  it("finds the hotel in 'reservation at … is confirmed'", async () => {
+    const { guessBooking } = await import("../booking-text");
+    const g = guessBooking("Your hotel reservation at TEST Riverside Hotel is confirmed.\nCheck-in: 2 December 2026 15:00");
+    expect(g.kind).toBe("stay");
+    expect(g.provider).toBe("TEST Riverside Hotel");
+  });
+});
