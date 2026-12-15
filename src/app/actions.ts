@@ -1,6 +1,9 @@
 "use server";
 
-import { getDb } from "@/lib/db";
+import { pool } from "@/lib/db";
+import { ensureSchema } from "@/lib/schema";
+import { after } from "next/server";
+import { emailEnabled, sendWelcomeEmail } from "@/lib/email";
 
 export type WaitlistState = { ok: boolean; message: string } | null;
 
@@ -17,9 +20,28 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
     return { ok: false, message: "Tick the box so we know it's okay to email you." };
   }
 
+  // Previews share the live database, so they never write to the real waitlist or send the welcome.
+  if (process.env.VERCEL_ENV === "preview") {
+    return { ok: false, message: "This is a test copy of the site, so nothing was saved. Join on the live site instead." };
+  }
+
   try {
-    getDb().prepare("INSERT OR IGNORE INTO waitlist (email) VALUES (?)").run(email);
-    return { ok: true, message: "You're on the list. We'll write once, when it's ready." };
+    await ensureSchema();
+    const { rowCount } = await pool.query(
+      // Someone who left the list and signs up again is back on it, and gets the welcome again.
+      `INSERT INTO waitlist (email) VALUES ($1)
+       ON CONFLICT (email) DO UPDATE SET unsubscribed_at = NULL, created_at = now()
+       WHERE waitlist.unsubscribed_at IS NOT NULL`,
+      [email],
+    );
+    // Welcome only people who are new (or back) on the list, after the response is sent.
+    if (rowCount) after(() => sendWelcomeEmail(email));
+    return {
+      ok: true,
+      message: emailEnabled()
+        ? "Dropped in. A little welcome is on its way to your inbox."
+        : "Dropped in. We'll write when it opens.",
+    };
   } catch (err) {
     console.error("waitlist insert failed", err);
     return { ok: false, message: "Something went wrong on our side. Please try again later." };

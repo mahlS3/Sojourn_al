@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
-import { pool } from "./pg";
+import { pool } from "./db";
 
 /**
  * Accounts, on the same Supabase Postgres as the live site.

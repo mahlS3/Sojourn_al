@@ -1,25 +1,30 @@
-import Database from "better-sqlite3";
-import fs from "node:fs";
-import path from "node:path";
+import { Pool } from "pg";
 
 /**
- * One local SQLite file for now (data/sojournal.db), shared by Better Auth and the waitlist.
- * Swap for a hosted database (Turso, Postgres, ...) before deploying to a serverless host,
- * where the file system is read-only.
+ * Postgres, shared by Better Auth and the waitlist.
+ *   Production: Supabase, through the Vercel integration (POSTGRES_URL, the pooled connection).
+ *   Development: DATABASE_URL, or a local Postgres at postgres://postgres:postgres@localhost:5432/sojournal.
  */
-const DB_PATH = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "sojournal.db");
+const LOCAL_URL = "postgres://postgres:postgres@localhost:5432/sojournal";
 
-let db: Database.Database | null = null;
-
-export function getDb() {
-  if (!db) {
-    fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-    db = new Database(DB_PATH);
-    db.pragma("journal_mode = WAL");
-    db.exec(`CREATE TABLE IF NOT EXISTS waitlist (
-      email TEXT PRIMARY KEY,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    )`);
-  }
-  return db;
+function poolConfig() {
+  const raw = process.env.POSTGRES_URL ?? process.env.DATABASE_URL ?? LOCAL_URL;
+  const url = new URL(raw);
+  const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  // Supabase's URLs carry sslmode=require (which node-postgres now treats as full
+  // certificate checking against Supabase's own CA) and a "supa" tag pg doesn't know.
+  // Drop both and set SSL explicitly instead.
+  url.searchParams.delete("sslmode");
+  url.searchParams.delete("supa");
+  return {
+    connectionString: url.toString(),
+    ssl: local ? undefined : { rejectUnauthorized: false },
+    max: 5,
+    idleTimeoutMillis: 10_000,
+  };
 }
+
+const globalForDb = globalThis as unknown as { sojournalPool?: Pool };
+
+/** One pool per server instance (reused across hot reloads in dev). */
+export const pool: Pool = (globalForDb.sojournalPool ??= new Pool(poolConfig()));
