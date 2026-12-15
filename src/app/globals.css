@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f6f1e7;
-  --ink: #1d1b19;
-  --muted: #6b645b;
-  --accent: #2f5bd3;
+  /* Sojourn(al) palette: Vintage Navy Blue, Vintage Brick Red, Parchment Cream */
+  --paper: #f3e6d0;
+  --card: #faf3e6;
+  --ink: #172b46;
+  --muted: #5f6575;
+  --accent: #9e302b;
 }
 
 @theme inline {
@@ -12,6 +14,7 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-card: var(--card);
   --font-sans: var(--font-inter);
   --font-serif: var(--font-fraunces);
   --font-hand: var(--font-caveat);
@@ -32,7 +35,7 @@ body {
 
 /* Soft paper grain, drawn in CSS so no image is needed */
 .grain {
-  background-image: radial-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(23, 43, 70, 0.035) 1px, transparent 1px);
   background-size: 4px 4px;
 }
 

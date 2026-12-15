@@ -27,7 +27,7 @@ export default function AppSettings() {
       </button>
       <h1 className="font-serif text-3xl">Settings</h1>
 
-      <section className="space-y-2 rounded-2xl border border-ink/10 bg-white/60 p-4">
+      <section className="space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4">
         <p className="font-medium">Storage on this phone</p>
         <p className="text-sm text-muted">
           Using {mb(est?.usage)} of about {mb(est?.quota)}.
@@ -44,7 +44,7 @@ export default function AppSettings() {
         )}
       </section>
 
-      <section className="space-y-2 rounded-2xl border border-ink/10 bg-white/60 p-4">
+      <section className="space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4">
         <p className="font-medium">Backup</p>
         <p className="text-sm text-muted">
           Everything lives on this phone for now. Online backup and sign-in come next. Until then, you can download a copy of your notes,

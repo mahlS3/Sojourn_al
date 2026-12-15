@@ -17,10 +17,10 @@ export type ShareCardInput = {
 
 const W = 1080;
 const H = 1920;
-const PAPER = "#f6f1e7";
-const INK = "#1d1b19";
-const MUTED = "#6b645b";
-const ACCENT = "#2f5bd3";
+const PAPER = "#f3e6d0";
+const INK = "#172b46";
+const MUTED = "#5f6575";
+const ACCENT = "#9e302b";
 
 function cssFont(varName: string, fallback: string) {
   if (typeof document === "undefined") return fallback;
@@ -78,7 +78,7 @@ function drawPrint(
   ctx.shadowBlur = 24;
   ctx.shadowOffsetY = 10;
   const border = 22;
-  ctx.fillStyle = "#fffdf8";
+  ctx.fillStyle = "#faf3e6";
   ctx.fillRect(-w / 2 - border, -h / 2 - border, w + border * 2, h + border * 2 + 30);
   ctx.shadowColor = "transparent";
   // cover-crop the photo into the frame

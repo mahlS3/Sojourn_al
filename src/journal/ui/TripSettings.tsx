@@ -6,6 +6,7 @@ import { download, exportJson } from "../export";
 import { syncDays } from "../trip";
 import type { Trip } from "../types";
 import { btnGhost, btnPrimary, input, label } from "./bits";
+import DateRangeField from "./DateRangeField";
 import { go } from "./hooks";
 import { allZones } from "./TripsList";
 
@@ -55,16 +56,14 @@ export default function TripSettings({ trip }: { trip: Trip }) {
         <label className={label} htmlFor="st">Name</label>
         <input id="st" className={input} value={title} onChange={(e) => setTitle(e.target.value)} />
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className={label} htmlFor="ss">First day</label>
-          <input id="ss" type="date" className={input} value={start} onChange={(e) => setStart(e.target.value)} />
-        </div>
-        <div>
-          <label className={label} htmlFor="se">Last day</label>
-          <input id="se" type="date" className={input} value={end} onChange={(e) => setEnd(e.target.value)} />
-        </div>
-      </div>
+      <DateRangeField
+        start={start}
+        end={end}
+        onChange={(a, b) => {
+          setStart(a);
+          setEnd(b);
+        }}
+      />
       <div>
         <label className={label} htmlFor="sz">Time zone there</label>
         <select id="sz" className={input} value={tz} onChange={(e) => setTz(e.target.value)}>
@@ -103,7 +102,7 @@ export default function TripSettings({ trip }: { trip: Trip }) {
         </button>
         <button
           type="button"
-          className="w-full py-2 text-sm text-red-700"
+          className="w-full py-2 text-sm text-accent"
           onClick={async () => {
             if (!confirm(`Delete ${trip.title} from this phone? Its photos and notes go too.`)) return;
             const d = db();

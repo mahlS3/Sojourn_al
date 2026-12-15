@@ -159,7 +159,7 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
         </div>
       </div>
 
-      <div className="rounded-2xl border border-ink/10 bg-white/60 p-4">
+      <div className="rounded-2xl border border-ink/10 bg-card/70 p-4">
         <label className="flex items-center justify-between gap-3">
           <span>
             <span className="font-medium">Hard time</span>
@@ -178,7 +178,7 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
       <div>
         <p className={label}>Place</p>
         {place ? (
-          <div className="flex items-center gap-2 rounded-xl border border-ink/10 bg-white/70 p-3">
+          <div className="flex items-center gap-2 rounded-xl border border-ink/10 bg-card/80 p-3">
             <MapPin size={18} className="shrink-0 text-accent" />
             <span className="min-w-0 flex-1 truncate">{place.name}</span>
             {mapsLink && (
@@ -206,7 +206,7 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
       </div>
 
       {item.url && (
-        <a href={item.url} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl border border-ink/10 bg-white/70 p-3">
+        <a href={item.url} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl border border-ink/10 bg-card/80 p-3">
           {item.preview?.image && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={item.preview.image} alt="" className="h-14 w-14 rounded object-cover" referrerPolicy="no-referrer" />
@@ -270,7 +270,7 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
       </div>
 
       {reviewable && (
-        <section className="rounded-2xl border border-ink/10 bg-[#fbf8f1] p-4">
+        <section className="rounded-2xl border border-ink/10 bg-card p-4">
           <p className="font-hand text-2xl text-accent">how was it?</p>
           <div className="mt-2 flex gap-1" role="radiogroup" aria-label="Rating">
             {[1, 2, 3, 4, 5].map((n) => (
@@ -282,7 +282,7 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
                 onClick={() => setReview({ rating: review?.rating === n ? null : n })}
                 className="p-1"
               >
-                <Star size={26} className="text-amber-500" fill={(review?.rating ?? 0) >= n ? "currentColor" : "none"} />
+                <Star size={26} className="text-accent" fill={(review?.rating ?? 0) >= n ? "currentColor" : "none"} />
               </button>
             ))}
           </div>
@@ -300,7 +300,7 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
                 <button
                   key={v}
                   onClick={() => setReview({ verdict: review?.verdict === v ? null : v })}
-                  className={`rounded-full border px-3 py-2 text-sm ${review?.verdict === v ? "border-ink bg-ink text-paper" : "border-ink/15 bg-white/70"}`}
+                  className={`rounded-full border px-3 py-2 text-sm ${review?.verdict === v ? "border-ink bg-ink text-paper" : "border-ink/15 bg-card/80"}`}
                 >
                   {l}
                 </button>
@@ -311,7 +311,7 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
       )}
 
       <button
-        className="inline-flex items-center gap-2 text-sm text-red-700"
+        className="inline-flex items-center gap-2 text-sm text-accent"
         onClick={async () => {
           if (!confirm("Delete this item? Its photos stay in the trip.")) return;
           await remove("items", item.id);

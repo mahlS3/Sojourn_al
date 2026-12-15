@@ -150,3 +150,22 @@ export function minutesOf(hhmm: string | null | undefined): number | null {
   if (!m) return null;
   return +m[1] * 60 + +m[2];
 }
+
+/** Weekday (0 = Sunday), day of month and month index for "2026-12-01". */
+export function dateParts(date: string): { wd: number; d: number; mo: number; y: number } {
+  const w = wallFromString(date)!;
+  return { wd: new Date(Date.UTC(w.y, w.mo - 1, w.d)).getUTCDay(), d: w.d, mo: w.mo - 1, y: w.y };
+}
+
+export const WEEKDAY_SHORT = WEEKDAYS;
+export const MONTH_SHORT = MONTHS;
+export const MONTH_LONG = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/** Whole days from a to b, counting both ends ("2026-12-01" to "2026-12-10" is 10). */
+export function daysInclusive(a: string, b: string): number {
+  const pa = wallFromString(a)!, pb = wallFromString(b)!;
+  return Math.round((Date.UTC(pb.y, pb.mo - 1, pb.d) - Date.UTC(pa.y, pa.mo - 1, pa.d)) / 86400000) + 1;
+}

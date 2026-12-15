@@ -47,9 +47,9 @@ export function Sheet({
 export const btn =
   "inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition active:scale-[0.98] disabled:opacity-50";
 export const btnPrimary = `${btn} bg-ink text-paper hover:bg-ink/90`;
-export const btnGhost = `${btn} border border-ink/15 bg-white/60 hover:bg-white`;
+export const btnGhost = `${btn} border border-ink/15 bg-card/70 hover:bg-card`;
 export const input =
-  "w-full rounded-xl border border-ink/15 bg-white/80 px-3 py-2.5 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
+  "w-full rounded-xl border border-ink/15 bg-card px-3 py-2.5 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
 export const label = "mb-1 block text-xs font-semibold uppercase tracking-wide text-muted";
 
 export const STATUS_LABEL: Record<ItemStatus, string> = {
@@ -86,14 +86,14 @@ export const TYPE_EMOJI: Record<ItemType, string> = {
 export function StatusPill({ status }: { status: ItemStatus }) {
   const tone =
     status === "needs_confirming"
-      ? "bg-amber-100 text-amber-900 border-amber-300"
+      ? "bg-accent/10 text-accent border-accent/30"
       : status === "booked"
-        ? "bg-blue-50 text-blue-900 border-blue-200"
+        ? "bg-ink/5 text-ink border-ink/20"
         : status === "done"
-          ? "bg-emerald-50 text-emerald-900 border-emerald-200"
+          ? "bg-card text-muted border-ink/15"
           : status === "skipped"
             ? "bg-ink/5 text-muted border-ink/10 line-through"
-            : "bg-white/70 text-muted border-ink/10";
+            : "bg-card/80 text-muted border-ink/10";
   return <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${tone}`}>{STATUS_LABEL[status]}</span>;
 }
 

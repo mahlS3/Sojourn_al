@@ -32,7 +32,7 @@ export default function InboxView({ trip, days }: { trip: Trip; days: Day[] }) {
       )}
       <ul className="space-y-3">
         {items.map((it) => (
-          <li key={it.id} className="rounded-2xl border border-ink/10 bg-white/70 p-3">
+          <li key={it.id} className="rounded-2xl border border-ink/10 bg-card/80 p-3">
             <button className="flex w-full items-start gap-3 text-left" onClick={() => go(`t/${trip.id}/i/${it.id}`)}>
               {it.preview?.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -54,7 +54,7 @@ export default function InboxView({ trip, days }: { trip: Trip; days: Day[] }) {
             <div className="mt-3 flex items-center gap-2">
               <select
                 aria-label={`Day for ${it.title}`}
-                className="min-w-0 flex-1 rounded-full border border-ink/15 bg-white px-3 py-1.5 text-sm"
+                className="min-w-0 flex-1 rounded-full border border-ink/15 bg-card px-3 py-1.5 text-sm"
                 value=""
                 onChange={(e) => e.target.value && patch("items", it.id, { dayId: e.target.value, status: it.status === "idea" ? "planned" : it.status })}
               >

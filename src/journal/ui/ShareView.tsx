@@ -84,7 +84,7 @@ export default function ShareView() {
       {empty ? (
         <p className="text-muted">Nothing came through with that share.</p>
       ) : (
-        <div className="rounded-2xl border border-ink/10 bg-white/70 p-4 text-sm">
+        <div className="rounded-2xl border border-ink/10 bg-card/80 p-4 text-sm">
           {pending.files.length > 0 && <p>{pending.files.length} photo{pending.files.length > 1 ? "s" : ""}</p>}
           {pending.text && <p className="mt-1 break-words text-muted">{pending.text}</p>}
         </div>

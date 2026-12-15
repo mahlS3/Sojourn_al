@@ -7,6 +7,7 @@ import { db } from "../db";
 import { createTrip, guessTimeZone, loadBangkokTestTrip } from "../trip";
 import { prettyDate, todayIn, addDays } from "../time";
 import { Sheet, Thumb, btnGhost, btnPrimary, input, label } from "./bits";
+import DateRangeField from "./DateRangeField";
 import { go } from "./hooks";
 
 export const COMMON_ZONES = [
@@ -64,7 +65,7 @@ export default function TripsList() {
       </header>
 
       {trips === undefined ? null : trips.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-ink/20 bg-white/50 p-6 text-center">
+        <div className="rounded-2xl border border-dashed border-ink/20 bg-card/60 p-6 text-center">
           <p className="font-serif text-2xl">No trips yet</p>
           <p className="mt-2 text-muted">Start one for where you&apos;re going, or load the Bangkok test trip to try things out.</p>
         </div>
@@ -74,12 +75,12 @@ export default function TripsList() {
             <li key={t.id}>
               <button
                 onClick={() => go(`t/${t.id}`)}
-                className={`flex w-full items-center gap-4 rounded-2xl border border-ink/10 bg-white/70 p-4 text-left shadow-sm transition hover:bg-white ${i % 2 ? "rotate-[0.4deg]" : "-rotate-[0.4deg]"}`}
+                className={`flex w-full items-center gap-4 rounded-2xl border border-ink/10 bg-card/80 p-4 text-left shadow-sm transition hover:bg-card ${i % 2 ? "rotate-[0.4deg]" : "-rotate-[0.4deg]"}`}
               >
                 {t.coverMediaId ? (
                   <Thumb mediaId={t.coverMediaId} className="h-16 w-16 rounded-lg" />
                 ) : (
-                  <div className="grid h-16 w-16 place-items-center rounded-lg bg-[#efe6d2] font-serif text-2xl">
+                  <div className="grid h-16 w-16 place-items-center rounded-lg bg-ink/5 font-serif text-2xl">
                     {t.title.slice(0, 1)}
                   </div>
                 )}
@@ -139,16 +140,14 @@ function NewTripSheet({ open, onClose }: { open: boolean; onClose: () => void })
           <label className={label} htmlFor="tt">Where to?</label>
           <input id="tt" className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Lisbon" autoFocus />
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className={label} htmlFor="ts">First day</label>
-            <input id="ts" type="date" className={input} value={start} onChange={(e) => setStart(e.target.value)} />
-          </div>
-          <div>
-            <label className={label} htmlFor="te">Last day</label>
-            <input id="te" type="date" className={input} value={end} onChange={(e) => setEnd(e.target.value)} />
-          </div>
-        </div>
+        <DateRangeField
+          start={start}
+          end={end}
+          onChange={(a, b) => {
+            setStart(a);
+            setEnd(b);
+          }}
+        />
         <div>
           <label className={label} htmlFor="tz">Time zone there</label>
           <select id="tz" className={input} value={tz} onChange={(e) => setTz(e.target.value)}>
@@ -177,7 +176,7 @@ function NewTripSheet({ open, onClose }: { open: boolean; onClose: () => void })
             />
           </div>
         </div>
-        {err && <p className="text-sm text-red-700">{err}</p>}
+        {err && <p className="text-sm text-accent">{err}</p>}
         <button className={`${btnPrimary} w-full`} type="submit">
           Start the trip
         </button>

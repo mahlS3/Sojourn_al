@@ -45,7 +45,7 @@ export default function PinnedNoteView({ trip }: { trip: Trip }) {
         <p className="text-sm text-muted">Food phrases, emergency numbers, the hotel address. It works with no signal.</p>
       </div>
       <textarea
-        className="min-h-[50vh] w-full rounded-2xl border border-ink/15 bg-[#fbf8f1] p-4 font-mono text-[15px] leading-relaxed outline-none focus:border-accent"
+        className="min-h-[50vh] w-full rounded-2xl border border-ink/15 bg-card p-4 font-mono text-[15px] leading-relaxed outline-none focus:border-accent"
         defaultValue={note?.body ?? ""}
         key={note?.id ?? "new"}
         onBlur={async (e) => {
@@ -55,7 +55,7 @@ export default function PinnedNoteView({ trip }: { trip: Trip }) {
         placeholder={"Hotel: …\nNo fish sauce: mai sai nam pla\nTourist police: 1155"}
       />
 
-      <section className="rounded-2xl border border-ink/10 bg-white/60 p-4">
+      <section className="rounded-2xl border border-ink/10 bg-card/70 p-4">
         <div className="flex items-center justify-between">
           <p className="flex items-center gap-2 font-medium">
             <Lock size={16} /> Kept on this phone only

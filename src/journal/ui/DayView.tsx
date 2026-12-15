@@ -172,7 +172,7 @@ export default function DayView({
       {alerts.length > 0 && (
         <section className="mb-4 space-y-2" aria-label="Needs attention">
           {alerts.map((i) => (
-            <div key={i.id} className="flex items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-950">
+            <div key={i.id} className="flex items-center gap-3 rounded-xl border border-accent/30 bg-accent/5 p-3 text-ink">
               <AlertTriangle size={18} className="shrink-0" />
               <button className="min-w-0 flex-1 text-left text-sm" onClick={() => go(`t/${trip.id}/i/${i.id}`)}>
                 <span className="font-semibold">{i.title}</span>
@@ -180,7 +180,7 @@ export default function DayView({
                 {i.status === "needs_confirming" ? ", needs confirming" : ", time unchecked"}
               </button>
               <button
-                className="shrink-0 rounded-full border border-amber-400 bg-white px-3 py-1 text-xs font-medium"
+                className="shrink-0 rounded-full border border-accent/40 bg-card px-3 py-1 text-xs font-medium"
                 onClick={() =>
                   patch("items", i.id, {
                     ...(i.hardTime ? { hardTimeChecked: true } : {}),
@@ -241,7 +241,7 @@ export default function DayView({
         </button>
       </form>
 
-      <section className="mt-6 rounded-2xl border border-ink/10 bg-white/60 p-4">
+      <section className="mt-6 rounded-2xl border border-ink/10 bg-card/70 p-4">
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted">Planned {money(planned, trip.currency) || "–"}</span>
           <span className="font-medium">Spent {money(spent, trip.currency) || "–"}</span>
@@ -319,11 +319,11 @@ function ItemRow({
   return (
     <li className="relative">
       <span
-        className={`absolute -left-[22px] top-4 h-2.5 w-2.5 rounded-full ${flagged ? "bg-amber-500" : item.status === "done" ? "bg-ink" : "border border-ink/40 bg-paper"}`}
+        className={`absolute -left-[22px] top-4 h-2.5 w-2.5 rounded-full ${flagged ? "bg-accent" : item.status === "done" ? "bg-ink" : "border border-ink/40 bg-paper"}`}
       />
       <button
         onClick={() => go(`t/${trip.id}/i/${item.id}`)}
-        className={`w-full rounded-2xl border bg-white/75 p-3 text-left shadow-sm transition hover:bg-white ${flagged ? "border-amber-300" : "border-ink/10"} ${item.status === "skipped" ? "opacity-50" : ""}`}
+        className={`w-full rounded-2xl border bg-card/80 p-3 text-left shadow-sm transition hover:bg-card ${flagged ? "border-accent/40" : "border-ink/10"} ${item.status === "skipped" ? "opacity-50" : ""}`}
       >
         <div className="flex items-start gap-3">
           <div className="w-12 shrink-0 pt-0.5 text-sm tabular-nums text-muted">
@@ -338,11 +338,13 @@ function ItemRow({
             <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
               {item.status !== "planned" && item.status !== "done" && <StatusPill status={item.status} />}
               {item.hardTime && (
-                <span className={`inline-flex items-center gap-1 ${item.hardTimeChecked ? "" : "text-amber-800"}`}>
+                <span className={`inline-flex items-center gap-1 ${item.hardTimeChecked ? "" : "text-accent"}`}>
                   <Clock size={12} /> {item.hardTimeChecked ? "time checked" : "hard time"}
                 </span>
               )}
-              {place && <span className="truncate">📍 {place.name}</span>}
+              {place && place.name.trim().toLowerCase() !== item.title.trim().toLowerCase() && (
+                <span className="truncate">📍 {place.name}</span>
+              )}
               {review?.verdict && (
                 <span>{review.verdict === "go_back" ? "★ go back" : review.verdict === "avoid" ? "avoid" : "fine"}</span>
               )}

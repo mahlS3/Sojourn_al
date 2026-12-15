@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { db } from "../db";
 import { prettyDate, todayIn } from "../time";
 import CaptureSheet from "./CaptureSheet";
+import DayStrip from "./DayStrip";
 import DayView from "./DayView";
 import InboxView from "./InboxView";
 import ItemDetail from "./ItemDetail";
@@ -23,7 +24,7 @@ export default function TripShell({ route }: { route: string[] }) {
   const stripRef = useRef<HTMLDivElement>(null);
 
   const counts = useLiveQuery(async () => {
-    if (!tripId) return { inbox: 0, undated: 0 };
+    if (!tripId) return { inbox: 0, undated: 0, filled: new Set<string>() };
     const [items, media] = await Promise.all([
       db().items.where("tripId").equals(tripId).toArray(),
       db().media.where("tripId").equals(tripId).toArray(),
@@ -31,6 +32,11 @@ export default function TripShell({ route }: { route: string[] }) {
     return {
       inbox: items.filter((i) => !i.deleted && !i.dayId).length,
       undated: media.filter((m) => !m.deleted && !m.dayId && !m.deviceOnly).length,
+      filled: new Set(
+        [...items.filter((i) => !i.deleted), ...media.filter((m) => !m.deleted && !m.deviceOnly)]
+          .map((x) => x.dayId)
+          .filter((x): x is string => !!x),
+      ),
     };
   }, [tripId]);
 
@@ -86,25 +92,18 @@ export default function TripShell({ route }: { route: string[] }) {
           </button>
         </div>
         {section === "d" && (
-          <div ref={stripRef} className="no-scrollbar flex gap-1.5 overflow-x-auto px-3 py-2">
-            {days.map((d, i) => (
-              <button
-                key={d.id}
-                data-date={d.date}
-                onClick={() => go(`t/${trip.id}/d/${d.date}`, true)}
-                className={`shrink-0 rounded-xl border px-3 py-1.5 text-center transition ${
-                  d.date === currentDate ? "border-ink bg-ink text-paper" : "border-ink/10 bg-white/60 hover:bg-white"
-                }`}
-              >
-                <span className="block text-[10px] font-semibold uppercase tracking-wider opacity-70">Day {String(i + 1).padStart(2, "0")}</span>
-                <span className="block text-sm">{prettyDate(d.date, false)}</span>
-              </button>
-            ))}
-          </div>
+          <DayStrip
+            stripRef={stripRef}
+            days={days}
+            current={currentDate}
+            today={todayIn(trip.timeZone)}
+            filled={counts?.filled}
+            onPick={(d) => go(`t/${trip.id}/d/${d.date}`, true)}
+          />
         )}
       </header>
 
-      <main className="flex-1 px-4 pb-36 pt-4">
+      <main className="flex-1 px-4 pb-44 pt-4">
         {section === "d" && day && (
           <DayView
             trip={trip}
@@ -122,13 +121,15 @@ export default function TripShell({ route }: { route: string[] }) {
         {section === "settings" && <TripSettings trip={trip} />}
       </main>
 
-      <button
-        onClick={() => setCaptureOpen(true)}
-        aria-label="Add photos, a link or a note"
-        className="fixed bottom-24 left-1/2 z-40 grid h-16 w-16 -translate-x-1/2 place-items-center rounded-full bg-ink text-paper shadow-xl transition active:scale-95"
-      >
-        <Plus size={30} />
-      </button>
+      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 mx-auto flex max-w-md justify-end px-4 pb-[env(safe-area-inset-bottom)]">
+        <button
+          onClick={() => setCaptureOpen(true)}
+          aria-label="Add photos, a link or a note"
+          className="pointer-events-auto grid h-14 w-14 place-items-center rounded-full bg-ink text-paper shadow-[0_10px_24px_-8px_rgba(23,43,70,0.55)] transition active:scale-95"
+        >
+          <Plus size={28} />
+        </button>
+      </div>
 
       <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-ink/10 bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <ul className="grid grid-cols-5">

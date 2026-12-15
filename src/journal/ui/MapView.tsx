@@ -12,7 +12,7 @@ import { useOnline } from "./hooks";
 type Filter = "all" | Verdict | "none";
 type Pin = { id: string; name: string; lat: number; lng: number; verdict: Verdict | null; itemId: string | null; maps: string | null };
 
-const COLORS: Record<string, string> = { go_back: "#1f8a4c", fine: "#2f5bd3", avoid: "#c0392b", none: "#6b645b" };
+const COLORS: Record<string, string> = { go_back: "#172b46", fine: "#8a8f9c", avoid: "#9e302b", none: "#c9bba0" };
 const FILTERS: [Filter, string][] = [
   ["all", "All"],
   ["go_back", "Go back"],
@@ -106,7 +106,7 @@ export default function MapView({ trip }: { trip: Trip }) {
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-sm ${filter === f ? "border-ink bg-ink text-paper" : "border-ink/15 bg-white/70"}`}
+            className={`shrink-0 rounded-full border px-3 py-1.5 text-sm ${filter === f ? "border-ink bg-ink text-paper" : "border-ink/15 bg-card/80"}`}
           >
             {f !== "all" && <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full" style={{ background: COLORS[f] }} />}
             {l}
