@@ -6,7 +6,7 @@ export default function Logo({ className = "text-3xl", onDark = false }: { class
     <Link
       href="/"
       aria-label="Sojournal, home"
-      className={`font-logo leading-none tracking-tight ${onDark ? "text-cream" : "text-[#121212]"} ${className}`}
+      className={`font-logo leading-none tracking-tight ${onDark ? "text-cream" : "text-ink"} ${className}`}
     >
       <span aria-hidden>
         sojourn<span className="ml-[-0.06em] italic"><span className="opacity-45">(</span>al<span className="opacity-45">)</span></span>

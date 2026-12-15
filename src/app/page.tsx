@@ -4,7 +4,6 @@ import StoryCollage from "@/components/StoryCollage";
 import Reveal from "@/components/Reveal";
 import Hero from "@/components/Hero";
 import StyleGallery from "@/components/StyleGallery";
-import { WaitlistBubble } from "@/components/Waitlist";
 import Marquee from "@/components/Marquee";
 import { featured } from "@/content/library";
 import { posts } from "@/content/journal";
@@ -64,9 +63,7 @@ export default function Home() {
       <StyleGallery />
 
       {/* Free templates: teaser, full library lives at /templates */}
-      <section id="templates" className="relative overflow-hidden bg-white">
-        <span aria-hidden className="blob -left-24 top-10 h-72 w-72 bg-coral/50" />
-        <span aria-hidden className="blob -right-20 bottom-0 h-80 w-80 bg-mustard/50 [animation-delay:-9s]" />
+      <section id="templates" className="relative overflow-hidden border-y border-ink/10 bg-card">
         <div className="relative mx-auto max-w-5xl px-6 py-24 text-center">
           <p className="font-hand text-2xl text-accent">free, forever</p>
           <h2 className="mt-1 font-serif text-4xl tracking-tight sm:text-5xl">Printable pages &amp; stickers</h2>
@@ -87,7 +84,7 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
-          <Link href="/templates" className="mt-14 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 text-cream shadow-lg shadow-accent/25 transition hover:-translate-y-0.5 hover:bg-[#9E302B]">
+          <Link href="/templates" className="mt-14 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 text-cream shadow-lg shadow-accent/25 transition hover:-translate-y-0.5 hover:bg-[#86261F]">
             <DownloadSimpleIcon weight="bold" className="size-5" aria-hidden /> Browse all pages &amp; assets
           </Link>
         </div>
@@ -125,8 +122,8 @@ export default function Home() {
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {COMING.map(({ icon: Icon, name, note }, i) => (
               <Reveal key={name} delay={i * 0.1} from={{ y: 40, rotate: i % 2 ? 3 : -3 }}>
-              <div className="h-full rounded-2xl border border-cream/15 bg-white/[0.03] p-6 transition hover:-translate-y-1 hover:border-coral/60">
-                <Icon weight="duotone" className="size-9 text-coral" aria-hidden />
+              <div className="h-full rounded-2xl border border-cream/15 bg-white/[0.03] p-6 transition hover:-translate-y-1 hover:border-cream/40">
+                <Icon weight="duotone" className="size-9 text-cream" aria-hidden />
                 <p className="mt-4 font-medium">{name}</p>
                 <p className="mt-1 text-sm text-cream/65">{note}</p>
               </div>
@@ -139,7 +136,6 @@ export default function Home() {
       <SiteFooter />
       <JsonLd data={STRUCTURED_DATA} />
 
-      <WaitlistBubble />
     </main>
   );
 }

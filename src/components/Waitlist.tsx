@@ -48,8 +48,8 @@ export function WaitlistForm({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** A softly glowing pill, always in the corner. It never opens on its own; a click opens the sign-up dialog. */
-export function WaitlistBubble() {
+/** The header's "Join the waitlist" button. It never opens on its own; a click opens the sign-up dialog. */
+export function WaitlistButton() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -63,9 +63,11 @@ export function WaitlistBubble() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="waitlist-glow fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-medium text-cream transition hover:scale-105"
+        className="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2 text-sm font-medium text-cream transition hover:bg-accent"
       >
-        <EnvelopeSimple weight="duotone" className="size-5" aria-hidden /> Drop your email
+        <EnvelopeSimple weight="duotone" className="size-4" aria-hidden />
+        <span className="hidden sm:inline">Join the waitlist</span>
+        <span className="sm:hidden">Join</span>
       </button>
 
       {open && (
