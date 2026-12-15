@@ -9,7 +9,8 @@
     "lint": "eslint",
     "templates": "tsx scripts/make-templates.ts",
     "db:migrate": "npx @better-auth/cli migrate --config src/lib/auth.ts -y",
-    "test": "vitest run"
+    "test": "vitest run",
+    "countries": "node scripts/make-countries.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
@@ -45,6 +46,8 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "countries-and-timezones": "^3.11.0",
+    "country-to-currency": "^3.0.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "fake-indexeddb": "^6.2.9",
@@ -52,6 +55,7 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "world-countries": "^5.1.0"
   }
 }

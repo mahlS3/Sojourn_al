@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { repairLinkTitles } from "../capture";
 import AllPlacesMap from "./AllPlacesMap";
+import TrailView from "./TrailView";
 import AppSettings from "./AppSettings";
 import PrivacyView from "./PrivacyView";
 import ShareView from "./ShareView";
@@ -28,6 +30,9 @@ export default function JournalApp() {
     if (known) void setSyncUser(userId);
   }, [known, userId]);
   useEffect(() => startAutoSync(), []);
+  useEffect(() => {
+    void repairLinkTitles();
+  }, []);
   // "You're near something you saved" only runs when the traveller turned it on.
   useEffect(() => {
     void startNudgeWatch();
@@ -50,7 +55,7 @@ export default function JournalApp() {
           Offline. Everything still saves on this phone.
         </div>
       )}
-      {top === "t" ? <TripShell route={route} /> : top === "settings" ? <AppSettings /> : top === "privacy" ? <PrivacyView /> : top === "share" ? <ShareView /> : top === "places" ? <AllPlacesMap /> : <TripsList />}
+      {top === "t" ? <TripShell route={route} /> : top === "settings" ? <AppSettings /> : top === "privacy" ? <PrivacyView /> : top === "share" ? <ShareView /> : top === "places" ? <AllPlacesMap /> : top === "trail" && route[1] ? <TrailView id={route[1]} /> : <TripsList />}
     </>
   );
 }

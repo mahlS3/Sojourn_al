@@ -1,6 +1,6 @@
 import { db, patch, save, uuid } from "./db";
 import { datesBetween } from "./time";
-import type { Item, ItemStatus, ItemType, Trip } from "./types";
+import type { Item, ItemStatus, ItemType, Trip, TripDestination } from "./types";
 
 export const OWNER = "me";
 
@@ -11,6 +11,7 @@ export async function createTrip(input: {
   timeZone: string;
   homeTimeZone?: string | null;
   currency?: string;
+  destination?: TripDestination | null;
 }): Promise<Trip> {
   const tripId = uuid();
   const trip = await save("trips", {
@@ -23,6 +24,7 @@ export async function createTrip(input: {
     currency: input.currency ?? "USD",
     coverMediaId: null,
     visibility: "private",
+    ...(input.destination ? { destination: input.destination } : {}),
   });
   await syncDays(trip);
   await save("pinnedNotes", { id: tripId, tripId, body: "", attachmentIds: [] });

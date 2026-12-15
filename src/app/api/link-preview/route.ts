@@ -9,6 +9,7 @@
  */
 import { lookup } from "node:dns/promises";
 import net from "node:net";
+import { decodeEntities, tidyPreviewText } from "@/journal/link-text";
 
 const MAX_BYTES = 600_000;
 const TIMEOUT_MS = 7000;
@@ -42,17 +43,6 @@ async function assertPublic(url: URL) {
   if (host === "localhost" || host.endsWith(".local") || host.endsWith(".internal")) throw new Error("private host");
   const addrs = net.isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
   if (!addrs.length || addrs.some((a) => isPrivateIp(a.address))) throw new Error("private address");
-}
-
-function decodeEntities(s: string) {
-  return s
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;|&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .trim();
 }
 
 function meta(html: string, keys: string[]): string | null {
@@ -144,11 +134,12 @@ export async function GET(request: Request) {
         image = null;
       }
     }
+    const tidy = tidyPreviewText(title, meta(html, ["og:description", "description", "twitter:description"]));
     return Response.json(
       {
         url: finalUrl,
-        title: title?.slice(0, 300) ?? null,
-        description: meta(html, ["og:description", "description", "twitter:description"])?.slice(0, 500) ?? null,
+        title: tidy.title?.slice(0, 300) ?? null,
+        description: tidy.description?.slice(0, 800) ?? null,
         image,
         siteName: meta(html, ["og:site_name"]),
       },

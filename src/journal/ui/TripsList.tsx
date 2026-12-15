@@ -1,13 +1,16 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { BookOpen, Link2, MapPinned, Plus, Settings } from "lucide-react";
+import { BookOpen, Link2, MapPinned, Plus, Route, Settings } from "lucide-react";
 import { useState } from "react";
 import { db } from "../db";
-import { createTrip, guessTimeZone, isBucketList, loadBangkokTestTrip } from "../trip";
+import { countryByCode, countryForZone } from "../countries";
+import { createTrail, startTrip, trailStops } from "../trails";
+import { guessTimeZone, isBucketList, loadBangkokTestTrip } from "../trip";
 import { prettyDate, todayIn, addDays } from "../time";
 import { Sheet, Thumb, btnGhost, btnPrimary, input, label } from "./bits";
 import DateRangeField from "./DateRangeField";
+import { CountrySelect, CurrencySelect, ZoneSelect } from "./Pickers";
 import { go } from "./hooks";
 
 export const COMMON_ZONES = [
@@ -47,6 +50,8 @@ export default function TripsList() {
   const routes = useLiveQuery(async () => new Map((await db().routes.toArray()).filter((r) => !r.deleted).map((r) => [r.id, r])));
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [naming, setNaming] = useState(false);
+  const [trailName, setTrailName] = useState("");
 
   function subtitle(t: NonNullable<typeof trips>[number]) {
     const when = isBucketList(t)
@@ -55,7 +60,7 @@ export default function TripsList() {
     const r = t.routeId ? routes?.get(t.routeId) : undefined;
     if (!r) return when;
     const n = trips!.filter((x) => x.routeId === r.id).length;
-    return `${when} · ${r.title}, stop ${t.routeOrder ?? "?"} of ${n}`;
+    return `${when} · on ${r.title}, ${t.routeOrder ?? "?"} of ${n}`;
   }
 
   async function loadTest() {
@@ -112,10 +117,54 @@ export default function TripsList() {
         </ul>
       )}
 
+      {!!routes?.size && (
+        <section className="mt-8">
+          <p className="mb-2 font-hand text-xl text-accent">your trails</p>
+          <ul className="space-y-2">
+            {[...routes.values()].map((r) => {
+              const stops = trips ? trailStops(trips, r.id) : [];
+              return (
+                <li key={r.id}>
+                  <button
+                    onClick={() => go(`trail/${r.id}`)}
+                    className="flex w-full items-center gap-3 rounded-2xl border border-ink/10 bg-card/80 p-4 text-left shadow-sm hover:bg-card"
+                  >
+                    <Route size={20} className="shrink-0 text-muted" />
+                    <div className="min-w-0">
+                      <p className="truncate font-serif text-xl">{r.title}</p>
+                      <p className="truncate text-sm text-muted">{stops.length ? stops.map((t) => t.title).join(" → ") : "No places yet"}</p>
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
       <div className="mt-8 flex flex-col gap-3">
         <button className={btnPrimary} onClick={() => setOpen(true)}>
           <Plus size={18} /> New trip
         </button>
+        {naming ? (
+          <form
+            className="flex gap-2"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const t = await createTrail(trailName);
+              setNaming(false);
+              setTrailName("");
+              go(`trail/${t.id}`);
+            }}
+          >
+            <input className={input} value={trailName} onChange={(e) => setTrailName(e.target.value)} placeholder="Trail name, like Iberia someday" aria-label="New trail name" autoFocus />
+            <button className={btnGhost}>Start</button>
+          </form>
+        ) : (
+          <button className={btnGhost} onClick={() => setNaming(true)}>
+            <Route size={16} /> New trail
+          </button>
+        )}
         <button className={btnGhost} onClick={() => go("share")}>
           <Link2 size={16} /> Paste a link from Instagram or TikTok
         </button>
@@ -136,30 +185,47 @@ export default function TripsList() {
   );
 }
 
-function NewTripSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+function NewTripSheet({ open, onClose, trailId }: { open: boolean; onClose: () => void; trailId?: string | null }) {
   const here = guessTimeZone();
   const today = todayIn(here);
-  const [title, setTitle] = useState("");
+  const [country, setCountry] = useState<string | null>(null);
+  const [place, setPlace] = useState("");
   const [start, setStart] = useState(today);
   const [end, setEnd] = useState(addDays(today, 6));
   const [tz, setTz] = useState(here);
   const [home, setHome] = useState(here);
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState(countryForZone(here)?.currency ?? "USD");
   const [dated, setDated] = useState(true);
+  const [trail, setTrail] = useState<string>(trailId ?? "");
+  const [trailName, setTrailName] = useState("");
   const [err, setErr] = useState("");
-  const zones = allZones();
+  const trails = useLiveQuery(async () => (await db().routes.toArray()).filter((r) => !r.deleted), []);
+  const c = countryByCode(country);
+
+  function pickCountry(code: string | null) {
+    setCountry(code);
+    const next = countryByCode(code);
+    if (next) {
+      setTz(next.zone);
+      if (next.currency) setCurrency(next.currency);
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim()) return setErr("Give the trip a name.");
+    if (!country && !place.trim()) return setErr("Pick a country, or name the place.");
     if (dated && end < start) return setErr("The end date is before the start date.");
-    const t = await createTrip({
-      title,
+    if (trail === "new" && !trailName.trim()) return setErr("Give the new trail a name.");
+    const toTrail = trail === "new" ? (await createTrail(trailName)).id : trail || null;
+    const t = await startTrip({
+      countryCode: country,
+      place,
       startDate: dated ? start : "",
       endDate: dated ? end : "",
       timeZone: tz,
       homeTimeZone: home,
       currency,
+      trailId: toTrail,
     });
     onClose();
     go(`t/${t.id}`);
@@ -169,8 +235,19 @@ function NewTripSheet({ open, onClose }: { open: boolean; onClose: () => void })
     <Sheet open={open} onClose={onClose} title="New trip">
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <label className={label} htmlFor="tt">Where to?</label>
-          <input id="tt" className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Lisbon" autoFocus />
+          <label className={label} htmlFor="tco">Where to?</label>
+          <CountrySelect id="tco" value={country} onChange={pickCountry} />
+          {c && (
+            <p className="mt-1 text-xs text-muted">
+              {c.capital ? `Capital ${c.capital} · ` : ""}
+              {c.languages.slice(0, 3).join(", ")}
+              {c.calling ? ` · calling code ${c.calling}` : ""}
+            </p>
+          )}
+        </div>
+        <div>
+          <label className={label} htmlFor="tt">City or place (optional)</label>
+          <input id="tt" className={input} value={place} onChange={(e) => setPlace(e.target.value)} placeholder={c?.capital ?? "Lisbon"} />
         </div>
         <div>
           <span className={label}>When</span>
@@ -208,31 +285,32 @@ function NewTripSheet({ open, onClose }: { open: boolean; onClose: () => void })
         )}
         <div>
           <label className={label} htmlFor="tz">Time zone there</label>
-          <select id="tz" className={input} value={tz} onChange={(e) => setTz(e.target.value)}>
-            {zones.map((z) => (
-              <option key={z}>{z}</option>
-            ))}
-          </select>
+          <ZoneSelect id="tz" value={tz} onChange={setTz} country={country} />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className={label} htmlFor="th">Home time zone</label>
-            <select id="th" className={input} value={home} onChange={(e) => setHome(e.target.value)}>
-              {zones.map((z) => (
-                <option key={z}>{z}</option>
-              ))}
-            </select>
+            <ZoneSelect id="th" value={home} onChange={setHome} country={countryForZone(here)?.code} />
           </div>
           <div>
             <label className={label} htmlFor="tc">Currency</label>
-            <input
-              id="tc"
-              className={input}
-              value={currency}
-              maxLength={3}
-              onChange={(e) => setCurrency(e.target.value.toUpperCase())}
-            />
+            <CurrencySelect id="tc" value={currency} onChange={setCurrency} />
           </div>
+        </div>
+        <div>
+          <label className={label} htmlFor="ttr">Part of a trail?</label>
+          <select id="ttr" className={input} value={trail} onChange={(e) => setTrail(e.target.value)}>
+            <option value="">No</option>
+            {trails?.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.title}
+              </option>
+            ))}
+            <option value="new">Start a new trail…</option>
+          </select>
+          {trail === "new" && (
+            <input className={`${input} mt-2`} value={trailName} onChange={(e) => setTrailName(e.target.value)} placeholder="Trail name, like Iberia someday" aria-label="New trail name" />
+          )}
         </div>
         {err && <p className="text-sm text-accent">{err}</p>}
         <button className={`${btnPrimary} w-full`} type="submit">

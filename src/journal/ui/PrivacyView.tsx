@@ -21,6 +21,10 @@ const SECTIONS = [
     p: "Settings has a download of all your trips as a file, any time. “Delete my account” removes your account and every backed-up record and photo copy straight away. Trips already on your phone stay there until you delete them.",
   },
   {
+    h: "Where the travel facts come from",
+    p: "Country names, capitals, languages and calling codes come from the world-countries project by Mohammed Le Doze, under the Open Database License. Time zones come from countries-and-timezones and currencies from country-to-currency. Maps and place search use OpenStreetMap, weather uses Open-Meteo and exchange rates use Frankfurter.",
+  },
+  {
     h: "Questions",
     p: "Reply to any Sojournal email and a real person will answer.",
   },

@@ -83,3 +83,16 @@ describe("pasted text", () => {
     expect(guessPlace("my morning routine", "so cozy")).toBeNull();
   });
 });
+
+describe("social captions", () => {
+  it("turns emoji codes back into emoji and reads the place", async () => {
+    const { tidyPreviewText } = await import("../link-text");
+    const t = tidyPreviewText(
+      'STAY HUNAN on Instagram: "Would you dare to try this in China? &amp;#x1f631; &amp;#x1f4cd; Zhangjiajie Grand Canyon, Hunan, China Forget ordinary sightseeing &amp;#x2014; imagine flying"',
+      "1,204 likes, 33 comments - stayhunan on December 1, 2026: \"Would you dare\"",
+    );
+    expect(t.title).toBe("STAY HUNAN on Instagram");
+    expect(t.description).toContain("📍 Zhangjiajie");
+    expect(guessPlace(t.title, t.description)).toBe("Zhangjiajie Grand Canyon, Hunan, China");
+  });
+});

@@ -12,10 +12,14 @@ import { MONTH_LONG, daysInclusive, todayIn } from "../time";
 import { isBucketList } from "../trip";
 import { COST_CATEGORIES, type CostCategory, type Trip } from "../types";
 import { btnGhost, input, label } from "./bits";
+import { go } from "./hooks";
+import { CountrySelect, CurrencySelect } from "./Pickers";
+import { countryByCode, currencyLabel } from "../countries";
+import { roughDestination } from "../trails";
 
 const card = "space-y-3 rounded-2xl border border-ink/10 bg-card/70 p-4";
 
-/** Trip info: destination, weather, visa note, money, packing and the route this trip is part of. */
+/** Trip info: destination, weather, visa note, money, packing and the trail this trip is on. */
 export default function TripInfo({ trip }: { trip: Trip }) {
   const bucket = isBucketList(trip);
   const [weather, setWeather] = useState<Weather | null>(null);
@@ -52,7 +56,11 @@ function Destination({ trip }: { trip: Trip }) {
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
-          const found = await searchPlaces(q);
+          const cc = trip.destination?.countryCode;
+          const c = countryByCode(cc);
+          let found = await searchPlaces(c ? `${q}, ${c.name}` : q);
+          if (found && c && found.some((h) => h.countryCode === c.code)) found = found.filter((h) => h.countryCode === c.code);
+          else if (found && c) found = await searchPlaces(q);
           setFailed(found === null);
           setHits(found);
           setBusy(false);
@@ -84,7 +92,60 @@ function Destination({ trip }: { trip: Trip }) {
         </ul>
       )}
       <p className="text-xs text-muted">Place search uses OpenStreetMap. Only the words you type are sent.</p>
+      <CountryDetails trip={trip} />
     </section>
+  );
+}
+
+function CountryDetails({ trip }: { trip: Trip }) {
+  const c = countryByCode(trip.destination?.countryCode);
+  if (!c) {
+    return (
+      <div>
+        <label className={label} htmlFor="ti-co">Country</label>
+        <CountrySelect
+          id="ti-co"
+          value={null}
+          onChange={(code) => {
+            const d = roughDestination(code, trip.destination?.name ?? "");
+            if (d) void patch("trips", trip.id, { destination: trip.destination ? { ...trip.destination, country: d.country, countryCode: d.countryCode } : d });
+          }}
+        />
+      </div>
+    );
+  }
+  const rows: [string, string | null][] = [
+    ["Capital", c.capital],
+    ["Region", c.region],
+    ["Languages", c.languages.join(", ") || null],
+    ["Currency", c.currency ? currencyLabel(c.currency) : null],
+    ["Calling code", c.calling],
+    ["Time zones", c.zones.length > 3 ? `${c.zones.length}, mostly ${c.zone}` : c.zones.join(", ")],
+  ];
+  return (
+    <div className="rounded-xl bg-cream/40 p-3 text-sm">
+      <p className="mb-1 font-medium">
+        {c.flag} {c.name}
+      </p>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+        {rows
+          .filter(([, v]) => v)
+          .map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="text-muted">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+      </dl>
+      {(c.currency && c.currency !== trip.currency) || c.zone !== trip.timeZone ? (
+        <button
+          className="mt-2 text-xs text-accent underline"
+          onClick={() => patch("trips", trip.id, { currency: c.currency ?? trip.currency, timeZone: c.zones.includes(trip.timeZone) ? trip.timeZone : c.zone })}
+        >
+          Use {c.name}&apos;s currency and time zone for this trip
+        </button>
+      ) : null}
+    </div>
   );
 }
 
@@ -260,7 +321,7 @@ function Money({ trip }: { trip: Trip }) {
           </p>
           <form onSubmit={addSpend} className="grid grid-cols-[1fr_5rem] gap-2">
             <input className={input} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount" aria-label="Amount spent" />
-            <input className={input} value={cur} maxLength={3} onChange={(e) => setCur(e.target.value.toUpperCase())} aria-label="Currency" />
+            <CurrencySelect value={cur} onChange={setCur} label="Currency" />
             <select className={input} value={cat} onChange={(e) => setCat(e.target.value as CostCategory)} aria-label="Kind of spending">
               {COST_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -365,15 +426,15 @@ function RouteCard({ trip }: { trip: Trip }) {
   const legs = mine ? routeTrips(data.trips, mine.id) : [];
   return (
     <section className={card}>
-      <p className="font-medium">Route</p>
-      <p className="text-sm text-muted">Link trips into one journey, like Lisbon, then Porto, then Seville.</p>
+      <p className="font-medium">Trail</p>
+      <p className="text-sm text-muted">Collect trips and bucket lists into one trail, like Lisbon, then Porto, then Seville.</p>
       <select
         className={input}
-        aria-label="Route"
+        aria-label="Trail"
         value={trip.routeId ?? ""}
         onChange={(e) => setTripRoute(trip.id, e.target.value || null)}
       >
-        <option value="">Not part of a route</option>
+        <option value="">Not on a trail</option>
         {data.routes.map((r) => (
           <option key={r.id} value={r.id}>
             {r.title}
@@ -390,7 +451,7 @@ function RouteCard({ trip }: { trip: Trip }) {
             setName("");
           }}
         >
-          <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="New route, like Iberia 2027" aria-label="New route name" />
+          <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="New trail, like Iberia someday" aria-label="New trail name" />
           <button className={btnGhost}>Start</button>
         </form>
       )}
@@ -410,7 +471,11 @@ function RouteCard({ trip }: { trip: Trip }) {
           ))}
         </ol>
       )}
-      {mine && legs.length === 1 && <p className="text-xs text-muted">Open another trip&apos;s info and pick {mine.title} to add it.</p>}
+      {mine && (
+        <button className={btnGhost} onClick={() => go(`trail/${mine.id}`)}>
+          Open {mine.title} to add places
+        </button>
+      )}
     </section>
   );
 }

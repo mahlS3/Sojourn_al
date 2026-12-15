@@ -6,6 +6,7 @@ import { db, patch } from "./db";
 import { findUrls, isShortMapsLink, linkKind, parseGoogleMapsUrl } from "./links";
 import { distanceMetres } from "./place-match";
 import { searchPlaces } from "./services";
+import { tidyPreviewText } from "./link-text";
 import { guessPlace } from "./text-ideas";
 import { addItem, addPlace } from "./trip";
 import type { Item, LinkPreview } from "./types";
@@ -75,8 +76,9 @@ async function enrich(item: Item, url: string, isMaps: boolean, useTitle: boolea
     }
     return;
   }
-  const p = await fetchPreview(url);
-  if (!p || p.failed) return;
+  const fetched = await fetchPreview(url);
+  if (!fetched || fetched.failed) return;
+  const p = { ...fetched, ...tidyPreviewText(fetched.title, fetched.description) };
   const current = await db().items.get(item.id);
   if (!current) return;
   await patch("items", item.id, {
@@ -96,11 +98,41 @@ export async function pinFromCaption(item: Item, title: string | null, descripti
   if (!guess) return null;
   const [current, trip] = await Promise.all([db().items.get(item.id), db().trips.get(item.tripId)]);
   if (!current || current.placeId) return null;
-  const hits = (await searchPlaces(guess)) ?? [];
   const dest = trip?.destination;
-  const hit = dest ? (hits.find((h) => distanceMetres(dest, h) < 300_000) ?? null) : (hits[0] ?? null);
+  const parts = guess.split(/\s*,\s*/);
+  const tries = [...new Set([guess, parts.length > 2 ? `${parts[0]}, ${parts.at(-1)}` : "", parts[0]].filter(Boolean))];
+  let hit = null;
+  for (const q of tries) {
+    const hits = (await searchPlaces(q)) ?? [];
+    // Near the trip, or anywhere in its country: a country's centre can be far
+    // from the place (China's middle is 700 km from Zhangjiajie).
+    hit = dest
+      ? (hits.find((h) => (dest.countryCode && h.countryCode === dest.countryCode) || distanceMetres(dest, h) < 300_000) ?? null)
+      : (hits[0] ?? null);
+    if (hit) break;
+  }
   if (!hit) return null;
   const pl = await addPlace(item.tripId, { name: hit.name, lat: hit.lat, lng: hit.lng, sourceUrl: url });
   await patch("items", item.id, { placeId: pl.id });
   return pl;
+}
+
+/**
+ * Saves made before captions were tidied kept emoji codes and the whole
+ * caption in the title. Tidies them once and tries to pin their place.
+ */
+export async function repairLinkTitles() {
+  const items = await db().items.toArray();
+  for (const it of items) {
+    const pv = it.preview;
+    if (!pv?.title || !(/&#|&amp;/.test(pv.title + (pv.description ?? "") + it.title) || / on (Instagram|TikTok)\s*:/.test(pv.title))) continue;
+    const tidy = tidyPreviewText(pv.title, pv.description);
+    const oldTitle = tidyPreviewText(it.title, null).title;
+    const titleWasPreview = it.title === pv.title.slice(0, 120) || it.title === pv.title;
+    await patch("items", it.id, {
+      preview: { ...pv, title: tidy.title, description: tidy.description },
+      title: (titleWasPreview ? tidy.title : oldTitle)?.slice(0, 120) ?? it.title,
+    });
+    if (!it.placeId && it.url) await pinFromCaption(it, tidy.title, tidy.description, it.url);
+  }
 }

@@ -1,3 +1,5 @@
+import { COUNTRIES } from "./countries";
+
 /**
  * Reading text people paste: a list of places from a blog post or caption, and
  * a place name hidden in a reel's caption ("📍 Belém Tower, Lisbon").
@@ -35,9 +37,21 @@ export function guessPlace(title: string | null, description: string | null): st
 }
 
 function clean(s: string) {
-  const out = s
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+  let out = s
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "")
     .replace(/\s+/g, " ")
+    // A caption runs on after the place: stop at a dash, a sentence end or "!".
+    .split(/\s[—–-]\s|[!?¡¿]|\.\s/)[0];
+  // "Zhangjiajie Grand Canyon, Hunan, China Forget ordinary sightseeing":
+  // stop right after the first country named after a comma.
+  for (const c of COUNTRIES) {
+    const at = out.search(new RegExp(`,\\s*${c.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`));
+    if (at >= 0) {
+      out = out.slice(0, at + out.slice(at).indexOf(c.name) + c.name.length);
+      break;
+    }
+  }
+  out = out
     .replace(/[\s,.;:!-]+$/, "")
     .trim();
   return out.length >= 2 ? out : null;
