@@ -136,3 +136,40 @@ export async function repairLinkTitles() {
     if (!it.placeId && it.url) await pinFromCaption(it, tidy.title, tidy.description, it.url);
   }
 }
+
+/**
+ * Adds imported saves to a bucket list as plain links straight away, then fills
+ * in their titles, pictures and places two at a time, so a few hundred posts
+ * don't all ask Instagram at once. Links already in the list are skipped.
+ */
+export async function importLinks(
+  tripId: string,
+  links: { url: string; who: string | null; source: "instagram" | "tiktok" }[],
+  onProgress?: (done: number, total: number) => void,
+): Promise<number> {
+  const have = new Set((await db().items.where("tripId").equals(tripId).toArray()).map((i) => i.url).filter(Boolean));
+  const fresh = links.filter((l) => !have.has(l.url));
+  const made: Item[] = [];
+  for (const l of fresh) {
+    const site = l.source === "instagram" ? "Instagram" : "TikTok";
+    made.push(
+      await addItem(tripId, null, {
+        title: l.who ? `${l.who} on ${site}` : `${site} save`,
+        type: "link",
+        url: l.url,
+        tags: ["imported"],
+      }),
+    );
+  }
+  let done = 0;
+  onProgress?.(0, made.length);
+  const queue = [...made];
+  const worker = async () => {
+    for (let it = queue.shift(); it; it = queue.shift()) {
+      await enrich(it, it.url ?? "", false, true).catch(() => {});
+      onProgress?.(++done, made.length);
+    }
+  };
+  void Promise.all([worker(), worker()]);
+  return made.length;
+}

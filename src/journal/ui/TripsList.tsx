@@ -1,7 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { BookOpen, Link2, MapPinned, Plus, Route, Settings } from "lucide-react";
+import { BookOpen, FileDown, Link2, MapPinned, Plus, Route, Settings } from "lucide-react";
 import { useState } from "react";
 import { db } from "../db";
 import { countryByCode, countryForZone } from "../countries";
@@ -167,6 +167,9 @@ export default function TripsList() {
         )}
         <button className={btnGhost} onClick={() => go("share")}>
           <Link2 size={16} /> Paste a link from Instagram or TikTok
+        </button>
+        <button className={btnGhost} onClick={() => go("import")}>
+          <FileDown size={16} /> Import all my saved posts
         </button>
         {!!trips?.length && (
           <button className={btnGhost} onClick={() => go("places")}>

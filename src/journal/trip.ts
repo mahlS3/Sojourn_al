@@ -111,6 +111,7 @@ export async function addItem(
     note: fields.note ?? "",
     url: fields.url ?? null,
     preview: fields.preview ?? null,
+    ...(fields.tags?.length ? { tags: fields.tags } : {}),
     createdBy: OWNER,
   });
 }
