@@ -127,7 +127,7 @@ export default async function PostPage({ params }: PageProps<"/journal/[slug]">)
             <p className="font-hand text-2xl text-[#F0A091]">free, forever</p>
             <p className="mt-1 font-serif text-2xl">Print a page and start yours</p>
             <p className="mt-2 text-cream/75">Day pages, trip reviews, sticker packs, and matcha, nightlife and nature sets. No sign-up.</p>
-            <Link href="/templates" className="mt-5 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-cream transition hover:bg-[#86261F]">
+            <Link href="/templates" className="mt-5 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-cream transition hover:bg-[#642521]">
               <DownloadSimpleIcon weight="bold" className="size-5" aria-hidden /> Get the free templates
             </Link>
           </div>

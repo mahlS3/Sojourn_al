@@ -48,7 +48,7 @@ export function Layout({ preview, unsubscribeUrl, children }: { preview: string;
           </Section>
           <Section style={{ backgroundColor: colors.red, padding: "10px 36px" }}>
             <Text style={{ fontFamily: serif, fontStyle: "italic", fontSize: "15px", color: colors.cream, margin: 0, letterSpacing: "0.5px" }}>
-              Vintage ✦ Minimalist ✦ Emo ✦ Anime ✦ Party animal
+              Vintage · Minimalist · Emo · Anime · Party animal
             </Text>
           </Section>
           <Img src={`${SITE_URL}/images/story/bangkok-sunrise.jpg`} alt="Sunrise over Bangkok" width="560" style={{ display: "block", width: "100%", height: "auto" }} />

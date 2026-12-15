@@ -18,9 +18,9 @@ function Download({ href, kind, slug, format }: { href: string; kind: string; sl
 }
 
 const overlay =
-  "absolute inset-0 flex items-center justify-center bg-navy/40 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:items-end [@media(hover:none)]:bg-gradient-to-t [@media(hover:none)]:from-navy/50 [@media(hover:none)]:to-transparent [@media(hover:none)]:pb-3";
+  "absolute inset-0 flex items-center justify-center bg-cream/80 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:items-end [@media(hover:none)]:bg-gradient-to-t [@media(hover:none)]:from-cream/90 [@media(hover:none)]:to-transparent [@media(hover:none)]:pb-3";
 const checker =
-  "bg-[linear-gradient(45deg,#14253d08_25%,transparent_25%,transparent_75%,#14253d08_75%),linear-gradient(45deg,#14253d08_25%,transparent_25%,transparent_75%,#14253d08_75%)] bg-white [background-position:0_0,10px_10px] [background-size:20px_20px]";
+  "bg-[linear-gradient(45deg,#14253d08_25%,transparent_25%,transparent_75%,#14253d08_75%),linear-gradient(45deg,#14253d08_25%,transparent_25%,transparent_75%,#14253d08_75%)] bg-cream/40 [background-position:0_0,10px_10px] [background-size:20px_20px]";
 
 export default function Library() {
   const [tab, setTab] = useState<Tab>("pages");
@@ -30,7 +30,7 @@ export default function Library() {
   const shownAssets = kind === "all" ? assets : assets.filter((a) => a.kind === kind);
 
   const pill = (on: boolean) =>
-    `rounded-full border px-4 py-2 text-sm transition ${on ? "border-navy bg-navy text-paper" : "border-ink/15 bg-white hover:border-accent/50"}`;
+    `rounded-full border px-4 py-2 text-sm transition ${on ? "border-navy bg-navy text-paper" : "border-ink/15 bg-white hover:bg-cream"}`;
   const label: Record<Tab, string> = {
     pages: `Pages (${pages.length})`,
     assets: `Stickers (${assets.length})`,
@@ -63,7 +63,7 @@ export default function Library() {
           <ul className="mt-8 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
             {shownPages.map((p) => (
               <li key={p.slug} className="group">
-                <div className="relative overflow-hidden rounded-lg bg-white shadow-md ring-1 ring-ink/5 transition group-hover:-translate-y-1 group-hover:shadow-xl">
+                <div className="relative overflow-hidden rounded-lg bg-cream shadow-md ring-1 ring-ink/5 transition group-hover:-translate-y-1 group-hover:shadow-xl">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.preview} alt={`${p.name} page`} loading="lazy" className={`block w-full ${p.square ? "aspect-[595/842] object-contain bg-[#4a2337]" : "aspect-[595/842] object-cover"}`} />
                   <div className={overlay}>

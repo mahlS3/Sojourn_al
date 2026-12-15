@@ -7,7 +7,7 @@ export default function Marquee() {
       {WORDS.map((w) => (
         <span key={w} className="flex items-center gap-6 px-6 font-serif text-2xl italic sm:text-3xl">
           {w}
-          <span className="text-cream/45 not-italic">✦</span>
+          <span aria-hidden className="inline-block size-1 rounded-full bg-cream/40 align-middle" />
         </span>
       ))}
     </div>

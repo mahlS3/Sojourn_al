@@ -2,16 +2,16 @@
 
 :root {
   /* Sojourn(al) palette: Vintage Navy Blue for words, Vintage Brick Red for the few moments that matter,
-     Parchment Cream for the pages. No other colours. */
-  --paper: #F3E6D0;
-  --card: #FAF3E6;
+     near-white pages (Mahlet found parchment too yellow). No other colours. */
+  --paper: #FDFCFA;
+  --card: #FFFFFF;
   --cream: #F3E6D0;
   --ink: #172B46;
   --navy: #172B46;
   --navy-deep: #0F1D31;
   --muted: #5F6575;
-  --accent: #9E302B;
-  --coral: #9E302B;
+  --accent: #7A2E2A;
+  --coral: #7A2E2A;
   --mustard: #CDB48A;
 }
 

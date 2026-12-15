@@ -11,7 +11,7 @@ export default function NotFound() {
           The best trips have a few of these. The page you were after isn&apos;t here, but the free pages are.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/" className="rounded-full bg-accent px-6 py-3 text-cream transition hover:bg-[#86261F]">Back to Sojournal</Link>
+          <Link href="/" className="rounded-full bg-accent px-6 py-3 text-cream transition hover:bg-[#642521]">Back to Sojournal</Link>
           <Link href="/templates" className="rounded-full px-6 py-3 ring-1 ring-ink/20 transition hover:ring-ink/50">Free templates</Link>
         </div>
       </main>

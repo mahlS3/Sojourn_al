@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CameraIcon, DownloadSimpleIcon, MapTrifoldIcon, PaintBrushIcon, SparkleIcon } from "@phosphor-icons/react/ssr";
+import { CameraIcon, DownloadSimpleIcon, MapTrifoldIcon, PaintBrushIcon, PaletteIcon } from "@phosphor-icons/react/ssr";
 import StoryCollage from "@/components/StoryCollage";
 import Reveal from "@/components/Reveal";
 import Hero from "@/components/Hero";
@@ -46,7 +46,7 @@ const COMING = [
   { icon: PaintBrushIcon, name: "Scrapbook editor", note: "Drag photos, stickers and notes onto a page, in any style." },
   { icon: CameraIcon, name: "Trip capture", note: "Save a moment on the go and sort it into a page later." },
   { icon: MapTrifoldIcon, name: "Trip planner", note: "Plans, bookings and document uploads, all with the trip." },
-  { icon: SparkleIcon, name: "New styles", note: "Comic, manga and more, picked by the people who use them." },
+  { icon: PaletteIcon, name: "New styles", note: "Comic, manga and more, picked by the people who use them." },
 ];
 
 export default function Home() {
@@ -63,7 +63,7 @@ export default function Home() {
       <StyleGallery />
 
       {/* Free templates: teaser, full library lives at /templates */}
-      <section id="templates" className="relative overflow-hidden border-y border-ink/10 bg-card">
+      <section id="templates" className="relative overflow-hidden border-y border-ink/10 bg-cream/50">
         <div className="relative mx-auto max-w-5xl px-6 py-24 text-center">
           <p className="font-hand text-2xl text-accent">free, forever</p>
           <h2 className="mt-1 font-serif text-4xl tracking-tight sm:text-5xl">Printable pages &amp; stickers</h2>
@@ -84,7 +84,7 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
-          <Link href="/templates" className="mt-14 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 text-cream shadow-lg shadow-ink/15 transition hover:-translate-y-0.5 hover:bg-[#86261F]">
+          <Link href="/templates" className="mt-14 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 text-cream shadow-lg shadow-ink/15 transition hover:-translate-y-0.5 hover:bg-[#642521]">
             <DownloadSimpleIcon weight="bold" className="size-5" aria-hidden /> Browse all pages &amp; assets
           </Link>
         </div>
