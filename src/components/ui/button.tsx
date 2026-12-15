@@ -5,11 +5,11 @@ import { cn } from "@/lib/utils";
 
 // shadcn/ui Button, in Sojournal's colours.
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-accent/40 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ink/20 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-accent text-cream shadow-lg shadow-accent/25 hover:-translate-y-0.5 hover:bg-[#86261F]",
+        default: "bg-accent text-cream shadow-lg shadow-ink/15 hover:-translate-y-0.5 hover:bg-[#86261F]",
         navy: "bg-navy text-cream shadow-lg shadow-navy/20 hover:-translate-y-0.5 hover:bg-navy-deep",
         outline: "border border-ink/15 bg-white text-ink hover:border-accent/50 hover:text-accent",
         ghost: "text-ink hover:bg-ink/5",

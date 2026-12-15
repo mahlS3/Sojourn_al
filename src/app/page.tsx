@@ -84,7 +84,7 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
-          <Link href="/templates" className="mt-14 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 text-cream shadow-lg shadow-accent/25 transition hover:-translate-y-0.5 hover:bg-[#86261F]">
+          <Link href="/templates" className="mt-14 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 text-cream shadow-lg shadow-ink/15 transition hover:-translate-y-0.5 hover:bg-[#86261F]">
             <DownloadSimpleIcon weight="bold" className="size-5" aria-hidden /> Browse all pages &amp; assets
           </Link>
         </div>

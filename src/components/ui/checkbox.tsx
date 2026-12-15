@@ -12,7 +12,7 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
       data-slot="checkbox"
       className={cn(
         "peer size-5 shrink-0 rounded-md border-2 border-ink/25 bg-white shadow-sm outline-none transition",
-        "hover:border-accent/60 focus-visible:ring-[3px] focus-visible:ring-accent/25",
+        "hover:border-accent/60 focus-visible:ring-[3px] focus-visible:ring-ink/15",
         "data-[state=checked]:border-accent data-[state=checked]:bg-accent data-[state=checked]:text-cream",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,
