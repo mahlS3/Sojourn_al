@@ -10,6 +10,7 @@ import {
   Special_Elite,
 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import HideOnApp from "@/components/HideOnApp";
 import SiteHeader from "@/components/SiteHeader";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -79,7 +80,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fonts} h-full antialiased`}>
       <body className="grain min-h-full overflow-x-clip font-sans">
-        <SiteHeader />
+        <HideOnApp>
+          <SiteHeader />
+        </HideOnApp>
         {children}
         <Analytics />
       </body>
