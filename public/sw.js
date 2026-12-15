@@ -83,3 +83,21 @@ async function receiveShare(req) {
   }
   return Response.redirect("/app#/share", 303);
 }
+
+// "You're near something you saved": tapping the nudge opens that idea in the app.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/app";
+  if (typeof url !== "string" || !url.startsWith("/app")) return;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ("focus" in c) {
+          c.navigate(url);
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
+});

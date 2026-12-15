@@ -4,6 +4,9 @@
  */
 import { db, patch } from "./db";
 import { findUrls, isShortMapsLink, linkKind, parseGoogleMapsUrl } from "./links";
+import { distanceMetres } from "./place-match";
+import { searchPlaces } from "./services";
+import { guessPlace } from "./text-ideas";
 import { addItem, addPlace } from "./trip";
 import type { Item, LinkPreview } from "./types";
 
@@ -80,4 +83,24 @@ async function enrich(item: Item, url: string, isMaps: boolean, useTitle: boolea
     preview: { url: p.url, title: p.title, description: p.description, image: p.image, siteName: p.siteName },
     ...(useTitle && p.title && current.title === item.title ? { title: p.title.slice(0, 120) } : {}),
   });
+  await pinFromCaption(item, p.title, p.description, url);
+}
+
+/**
+ * Reads a place out of a saved post's caption ("📍 Belém Tower, Lisbon") and
+ * pins it, preferring a match near the trip's destination. Nothing is pinned
+ * when the caption doesn't name a place.
+ */
+export async function pinFromCaption(item: Item, title: string | null, description: string | null, url: string) {
+  const guess = guessPlace(title, description);
+  if (!guess) return null;
+  const [current, trip] = await Promise.all([db().items.get(item.id), db().trips.get(item.tripId)]);
+  if (!current || current.placeId) return null;
+  const hits = await searchPlaces(guess);
+  const dest = trip?.destination;
+  const hit = dest ? (hits.find((h) => distanceMetres(dest, h) < 300_000) ?? null) : (hits[0] ?? null);
+  if (!hit) return null;
+  const pl = await addPlace(item.tripId, { name: hit.name, lat: hit.lat, lng: hit.lng, sourceUrl: url });
+  await patch("items", item.id, { placeId: pl.id });
+  return pl;
 }

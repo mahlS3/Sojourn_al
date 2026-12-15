@@ -16,6 +16,7 @@ import type {
   PinnedNote,
   Place,
   Review,
+  Route,
   SyncedTable,
   Trip,
 } from "./types";
@@ -30,6 +31,7 @@ export class JournalDB extends Dexie {
   media!: Table<Media, string>;
   mediaLinks!: Table<MediaLink, string>;
   pinnedNotes!: Table<PinnedNote, string>;
+  routes!: Table<Route, string>;
   blobs!: Table<BlobRow, string>;
   outbox!: Table<OutboxRow, number>;
   meta!: Table<MetaRow, string>;
@@ -49,6 +51,11 @@ export class JournalDB extends Dexie {
       blobs: "key, mediaId",
       outbox: "++seq, table, recordId",
       meta: "key",
+    });
+    // Phase 1.1: Routes link trips into one journey.
+    this.version(2).stores({
+      trips: "id, updatedAt, routeId",
+      routes: "id, updatedAt",
     });
   }
 }
@@ -78,6 +85,7 @@ type RowMap = {
   media: Media;
   mediaLinks: MediaLink;
   pinnedNotes: PinnedNote;
+  routes: Route;
 };
 type TableRow<T extends SyncedTable> = RowMap[T];
 type Meta = Pick<Base, "createdAt" | "updatedAt" | "version">;

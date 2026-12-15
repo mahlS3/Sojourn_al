@@ -1,11 +1,12 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { ExternalLink, ImagePlus, Plus, Trash2 } from "lucide-react";
+import { CalendarPlus, Check, ExternalLink, ImagePlus, Plus, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { capturePaste } from "../capture";
 import { db, patch, remove } from "../db";
 import { findUrls } from "../links";
+import { ideasFromText } from "../text-ideas";
 import { importPhotos } from "../media";
 import { addItem } from "../trip";
 import type { Item, ItemType, Trip } from "../types";
@@ -29,6 +30,9 @@ const KIND_OPTIONS: { type: ItemType; label: string }[] = [
   { type: "stay", label: "Place to stay" },
 ];
 
+/** Starting tags; people add their own too. */
+export const PRESET_TAGS = ["sights", "hidden gem", "food", "stays", "nightlife", "nature", "shopping", "rainy day"];
+
 const groupOf = (t: ItemType): ItemType | "saved" =>
   t === "place" || t === "food" || t === "activity" || t === "stay" ? t : "saved";
 
@@ -44,22 +48,54 @@ function useIdeas(tripId: string) {
 
 /** A trip with no dates yet: places, food and things to do, plus a rough day-by-day plan. */
 export default function BucketView({ trip }: { trip: Trip }) {
-  const items = useIdeas(trip.id);
+  const all = useIdeas(trip.id);
   const [mode, setMode] = useState<"kind" | "days">("kind");
-  if (!items) return null;
+  const [tag, setTag] = useState<string | null>(null);
+  if (!all) return null;
+  const allTags = [...new Set(all.flatMap((i) => i.tags ?? []))].sort();
+  const items = tag ? all.filter((i) => i.tags?.includes(tag)) : all;
+  const ticked = all.filter((i) => i.doneAt).length;
 
-  const maxDay = Math.max(0, ...items.map((i) => i.roughDay ?? 0));
+  const maxDay = Math.max(0, ...all.map((i) => i.roughDay ?? 0));
   const dayCount = Math.max(3, maxDay + 1);
 
   return (
     <div className="space-y-6">
+      <datalist id="sj-tags">
+        {PRESET_TAGS.map((t) => (
+          <option key={t} value={t} />
+        ))}
+      </datalist>
       <div>
         <p className="font-hand text-xl text-accent">bucket list</p>
         <h1 className="font-serif text-3xl">Plan {trip.title}</h1>
         <p className="text-sm text-muted">
           Collect links, places, food and things to do. Give it dates whenever the trip is real.
         </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button className={btnGhost} onClick={() => go(`t/${trip.id}/settings`)}>
+            <CalendarPlus size={16} /> Give it dates
+          </button>
+          <button className={btnGhost} onClick={() => go(`t/${trip.id}/info`)}>
+            Weather, budget and packing
+          </button>
+        </div>
+        {ticked > 0 && <p className="mt-2 text-sm text-muted">{ticked} ticked off so far.</p>}
       </div>
+
+      {allTags.length > 0 && (
+        <div className="no-scrollbar flex gap-1.5 overflow-x-auto" aria-label="Filter by tag">
+          {[null, ...allTags].map((t) => (
+            <button
+              key={t ?? "all"}
+              onClick={() => setTag(t)}
+              className={`shrink-0 rounded-full border px-3 py-1 text-sm ${tag === t ? "border-ink bg-ink text-paper" : "border-ink/15 bg-card/80"}`}
+            >
+              {t ?? "All"}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="inline-flex rounded-full border border-ink/15 bg-card p-1 text-sm" role="tablist">
         {(
@@ -137,9 +173,25 @@ export default function BucketView({ trip }: { trip: Trip }) {
 
 function IdeaCard({ trip, item, dayCount }: { trip: Trip; item: Item; dayCount: number }) {
   const img = item.preview?.image;
+  const [tagText, setTagText] = useState("");
+  const tags = item.tags ?? [];
+  const addTag = (raw: string) => {
+    const t = raw.trim().toLowerCase().slice(0, 30);
+    if (t && !tags.includes(t)) void patch("items", item.id, { tags: [...tags, t] });
+    setTagText("");
+  };
   return (
-    <li className="rounded-2xl border border-ink/10 bg-card p-3 transition hover:bg-cream/30">
+    <li className={`rounded-2xl border border-ink/10 bg-card p-3 transition hover:bg-cream/30 ${item.doneAt ? "opacity-75" : ""}`}>
       <div className="flex items-start gap-3">
+        <button
+          role="checkbox"
+          aria-checked={!!item.doneAt}
+          aria-label={item.doneAt ? `Ticked off: ${item.title}` : `Tick off ${item.title}`}
+          onClick={() => patch("items", item.id, { doneAt: item.doneAt ? null : Date.now() })}
+          className={`mt-4 grid h-6 w-6 shrink-0 place-items-center rounded-full border ${item.doneAt ? "border-ink bg-ink text-paper" : "border-ink/25"}`}
+        >
+          {item.doneAt && <Check size={14} />}
+        </button>
         <button className="shrink-0" onClick={() => go(`t/${trip.id}/i/${item.id}`)} aria-label={`Open ${item.title}`}>
           {img ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -149,7 +201,7 @@ function IdeaCard({ trip, item, dayCount }: { trip: Trip; item: Item; dayCount: 
           )}
         </button>
         <button className="min-w-0 flex-1 text-left" onClick={() => go(`t/${trip.id}/i/${item.id}`)}>
-          <span className="block font-medium leading-snug">{item.title}</span>
+          <span className={`block font-medium leading-snug ${item.doneAt ? "line-through decoration-ink/30" : ""}`}>{item.title}</span>
           {item.preview?.title && item.preview.title !== item.title && (
             <span className="line-clamp-2 block text-sm text-muted">{item.preview.title}</span>
           )}
@@ -201,6 +253,35 @@ function IdeaCard({ trip, item, dayCount }: { trip: Trip; item: Item; dayCount: 
           <Trash2 size={16} />
         </button>
       </div>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        {tags.map((t) => (
+          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-cream/70 px-2.5 py-0.5 text-xs">
+            {t}
+            <button aria-label={`Remove tag ${t}`} onClick={() => patch("items", item.id, { tags: tags.filter((x) => x !== t) })}>
+              <X size={12} />
+            </button>
+          </span>
+        ))}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            addTag(tagText);
+          }}
+        >
+          <input
+            list="sj-tags"
+            value={tagText}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (PRESET_TAGS.includes(v)) addTag(v);
+              else setTagText(v);
+            }}
+            placeholder="+ tag"
+            aria-label={`Add a tag to ${item.title}`}
+            className="w-24 rounded-full border border-dashed border-ink/20 bg-transparent px-2.5 py-0.5 text-xs outline-none focus:border-ink/40"
+          />
+        </form>
+      </div>
     </li>
   );
 }
@@ -220,9 +301,17 @@ function QuickAdd({ trip, type, placeholder }: { trip: Trip; type: ItemType; pla
       await addItem(trip.id, null, { title: t.slice(0, 120), note: t.length > 120 ? t : "", type, status: "idea" });
     }
   }
+  async function onPaste(e: React.ClipboardEvent<HTMLInputElement>) {
+    const pasted = e.clipboardData.getData("text");
+    const ideas = findUrls(pasted).length ? [] : ideasFromText(pasted);
+    if (ideas.length < 2) return;
+    e.preventDefault();
+    for (const t of ideas.slice(0, 50)) await addItem(trip.id, null, { title: t.slice(0, 120), type, status: "idea" });
+  }
   return (
     <form onSubmit={submit} className="flex items-center gap-2">
       <input
+        onPaste={onPaste}
         className="min-w-0 flex-1 rounded-full border border-dashed border-ink/20 bg-transparent px-4 py-2 text-sm outline-none focus:border-ink/40 focus:bg-card"
         value={text}
         onChange={(e) => setText(e.target.value)}

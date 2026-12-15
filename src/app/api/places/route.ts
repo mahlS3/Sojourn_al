@@ -1,0 +1,41 @@
+/**
+ * Place search for saves, bucket lists and the trip's destination. Uses Photon
+ * (OpenStreetMap data, free, no key). Only the search words are sent, never
+ * who is asking.
+ */
+import { cached, getJson } from "@/lib/cache";
+import { json } from "@/lib/session";
+
+type Feature = {
+  geometry?: { coordinates?: [number, number] };
+  properties?: Record<string, string | undefined>;
+};
+
+export async function GET(req: Request) {
+  const q = (new URL(req.url).searchParams.get("q") ?? "").trim().slice(0, 120);
+  if (q.length < 2) return json({ results: [] });
+  try {
+    const results = await cached(`places:${q.toLowerCase()}`, 7 * 86400_000, async () => {
+      const data = (await getJson(`https://photon.komoot.io/api/?limit=5&lang=en&q=${encodeURIComponent(q)}`)) as { features?: Feature[] };
+      return (data.features ?? [])
+        .filter((f) => f.geometry?.coordinates)
+        .map((f) => {
+          const p = f.properties ?? {};
+          const [lng, lat] = f.geometry!.coordinates!;
+          const area = [p.city ?? p.town ?? p.village, p.state, p.country].filter((x, i, a) => x && x !== p.name && a.indexOf(x) === i);
+          return {
+            name: p.name ?? area[0] ?? q,
+            area: area.join(", ") || null,
+            lat,
+            lng,
+            country: p.country ?? null,
+            countryCode: p.countrycode?.toUpperCase() ?? null,
+            kind: p.osm_value ?? null,
+          };
+        });
+    });
+    return json({ results, source: "OpenStreetMap via Photon" });
+  } catch {
+    return json({ results: [], error: "unavailable" }, 502);
+  }
+}

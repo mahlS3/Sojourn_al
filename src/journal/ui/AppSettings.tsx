@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { download, exportJson } from "../export";
 import { askForPersistentStorage } from "../trip";
+import { nudgeIsOn, nudgeSupported, turnNudgeOff, turnNudgeOn } from "../nudge";
 import AccountSection from "./AccountSection";
 import { btnGhost } from "./bits";
 import { go } from "./hooks";
@@ -30,6 +31,8 @@ export default function AppSettings() {
 
       <AccountSection />
 
+      <NearbyNudge />
+
       <section className="space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4">
         <p className="font-medium">Storage on this phone</p>
         <p className="text-sm text-muted">
@@ -55,5 +58,49 @@ export default function AppSettings() {
         </button>
       </section>
     </main>
+  );
+}
+
+function NearbyNudge() {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    nudgeIsOn().then(setOn);
+  }, []);
+  if (on === null) return null;
+  return (
+    <section className="space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4">
+      <p className="font-medium">Nudge me near saved places</p>
+      <p className="text-sm text-muted">
+        When you&apos;re within a few minutes&apos; walk of something you saved, Sojournal asks if you want to go. It needs your location and
+        notifications. Your location is only checked while the app is open, stays on this phone and is never saved or sent.
+      </p>
+      {!nudgeSupported() ? (
+        <p className="text-sm">This browser can&apos;t do this.</p>
+      ) : (
+        <button
+          className={btnGhost}
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            setMsg("");
+            if (on) {
+              await turnNudgeOff();
+              setOn(false);
+            } else {
+              const why = await turnNudgeOn();
+              if (why) setMsg(why);
+              else setOn(true);
+            }
+            setBusy(false);
+          }}
+        >
+          {on ? "Turn off" : "Turn on"}
+        </button>
+      )}
+      {on && <p className="text-sm">On. You can turn it off any time.</p>}
+      {msg && <p className="text-sm">{msg}</p>}
+    </section>
   );
 }

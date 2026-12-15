@@ -22,6 +22,29 @@ export type Trip = Base & {
   /** Phase 1.1: trips linked into one multi-city Route, in order. */
   routeId?: string | null;
   routeOrder?: number | null;
+  /** Phase 1.1 bucket-list extras. */
+  priority?: "someday" | "realistic" | null;
+  bestTime?: string;
+  /** Rough budget for the whole trip, in `currency`. */
+  budget?: number | null;
+  /** Off by default: log what you actually spend, converted to `currency`. */
+  trackSpending?: boolean;
+  /** The main place the trip is about, for weather and the map. */
+  destination?: TripDestination | null;
+  /** The traveller's own visa note, with the date they checked it. */
+  visaNote?: string;
+  visaCheckedOn?: string | null;
+  packing?: PackItem[];
+};
+
+export type TripDestination = { name: string; lat: number; lng: number; country: string | null; countryCode: string | null };
+
+export type PackItem = { id: string; label: string; done: boolean; why?: string };
+
+/** Trips linked into one multi-city journey, ordered by trip.routeOrder. */
+export type Route = Base & {
+  title: string;
+  note: string;
 };
 
 export type Day = Base & {
@@ -80,6 +103,10 @@ export type Item = Base & {
   createdBy: string;
   /** Bucket-list trips: a rough day number (1, 2, 3…) before there are dates. */
   roughDay?: number | null;
+  /** Phase 1.1: free tags such as "hidden gem" or "sights". */
+  tags?: string[];
+  /** Ticked off on or after the trip; the bucket list turns into the scrapbook. */
+  doneAt?: number | null;
 };
 
 export type Place = Base & {
@@ -113,7 +140,14 @@ export type Cost = Base & {
   actualAmount: number | null;
   currency: string;
   note: string;
+  /** Spending tracking: what one unit of `currency` was worth in the trip's currency when logged. */
+  rateToTrip?: number | null;
+  spentOn?: string | null; // YYYY-MM-DD
+  category?: CostCategory | null;
 };
+
+export const COST_CATEGORIES = ["stay", "food", "transport", "activities", "shopping", "other"] as const;
+export type CostCategory = (typeof COST_CATEGORIES)[number];
 
 export type MediaKind = "photo" | "screenshot" | "scan";
 
@@ -180,5 +214,6 @@ export const SYNCED_TABLES = [
   "media",
   "mediaLinks",
   "pinnedNotes",
+  "routes",
 ] as const;
 export type SyncedTable = (typeof SYNCED_TABLES)[number];

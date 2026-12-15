@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import AllPlacesMap from "./AllPlacesMap";
 import AppSettings from "./AppSettings";
 import PrivacyView from "./PrivacyView";
 import ShareView from "./ShareView";
@@ -8,6 +9,7 @@ import TripShell from "./TripShell";
 import TripsList from "./TripsList";
 import { useOnline, useRoute } from "./hooks";
 import { authClient } from "@/lib/auth-client";
+import { startNudgeWatch, stopNudgeWatch } from "../nudge";
 import { setSyncUser, startAutoSync } from "../sync";
 
 const noop = () => () => {};
@@ -26,6 +28,11 @@ export default function JournalApp() {
     if (known) void setSyncUser(userId);
   }, [known, userId]);
   useEffect(() => startAutoSync(), []);
+  // "You're near something you saved" only runs when the traveller turned it on.
+  useEffect(() => {
+    void startNudgeWatch();
+    return stopNudgeWatch;
+  }, []);
 
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
@@ -43,7 +50,7 @@ export default function JournalApp() {
           Offline. Everything still saves on this phone.
         </div>
       )}
-      {top === "t" ? <TripShell route={route} /> : top === "settings" ? <AppSettings /> : top === "privacy" ? <PrivacyView /> : top === "share" ? <ShareView /> : <TripsList />}
+      {top === "t" ? <TripShell route={route} /> : top === "settings" ? <AppSettings /> : top === "privacy" ? <PrivacyView /> : top === "share" ? <ShareView /> : top === "places" ? <AllPlacesMap /> : <TripsList />}
     </>
   );
 }

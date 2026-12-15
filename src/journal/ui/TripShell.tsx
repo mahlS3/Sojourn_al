@@ -1,7 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowLeft, CalendarDays, Images, Inbox, ListChecks, Map as MapIcon, NotebookPen, Plus } from "lucide-react";
+import { ArrowLeft, CalendarDays, Images, Inbox, Info, ListChecks, Map as MapIcon, NotebookPen, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { db } from "../db";
 import { prettyDate, todayIn } from "../time";
@@ -14,6 +14,7 @@ import InboxView from "./InboxView";
 import ItemDetail from "./ItemDetail";
 import MapView from "./MapView";
 import PinnedNoteView from "./PinnedNoteView";
+import TripInfo from "./TripInfo";
 import TripSettings from "./TripSettings";
 import UndatedView from "./UndatedView";
 import { go, useDays, useTrip } from "./hooks";
@@ -104,6 +105,13 @@ export default function TripShell({ route }: { route: string[] }) {
                 : `${prettyDate(trip.startDate, false)} – ${prettyDate(trip.endDate, false)} · ${trip.timeZone}`}
             </p>
           </button>
+          <button
+            className={`rounded-full p-2 hover:bg-ink/5 ${section === "info" ? "text-ink" : "text-muted"}`}
+            aria-label="Trip info: weather, visa, money, packing and route"
+            onClick={() => go(`t/${trip.id}/info`)}
+          >
+            <Info size={20} />
+          </button>
         </div>
         {section === "d" && (
           <DayStrip
@@ -135,6 +143,7 @@ export default function TripShell({ route }: { route: string[] }) {
         {section === "note" && <PinnedNoteView trip={trip} />}
         {section === "i" && arg && <ItemDetail trip={trip} itemId={arg} days={days} />}
         {section === "settings" && <TripSettings trip={trip} />}
+        {section === "info" && <TripInfo trip={trip} />}
       </main>
 
       <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 mx-auto flex max-w-md justify-end px-4 pb-[env(safe-area-inset-bottom)]">

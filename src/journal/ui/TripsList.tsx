@@ -1,7 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { BookOpen, Link2, Plus, Settings } from "lucide-react";
+import { BookOpen, Link2, MapPinned, Plus, Settings } from "lucide-react";
 import { useState } from "react";
 import { db } from "../db";
 import { createTrip, guessTimeZone, isBucketList, loadBangkokTestTrip } from "../trip";
@@ -44,8 +44,19 @@ export default function TripsList() {
         return ba - bb || b.startDate.localeCompare(a.startDate) || b.createdAt - a.createdAt;
       }),
   );
+  const routes = useLiveQuery(async () => new Map((await db().routes.toArray()).filter((r) => !r.deleted).map((r) => [r.id, r])));
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  function subtitle(t: NonNullable<typeof trips>[number]) {
+    const when = isBucketList(t)
+      ? `Bucket list${t.priority === "someday" ? " · someday" : t.priority === "realistic" ? " · realistic soon" : " · no dates yet"}`
+      : `${prettyDate(t.startDate, false)} – ${prettyDate(t.endDate, false)}`;
+    const r = t.routeId ? routes?.get(t.routeId) : undefined;
+    if (!r) return when;
+    const n = trips!.filter((x) => x.routeId === r.id).length;
+    return `${when} · ${r.title}, stop ${t.routeOrder ?? "?"} of ${n}`;
+  }
 
   async function loadTest() {
     setBusy(true);
@@ -93,9 +104,7 @@ export default function TripsList() {
                 )}
                 <div className="min-w-0">
                   <p className="truncate font-serif text-2xl">{t.title}</p>
-                  <p className="text-sm text-muted">
-                    {isBucketList(t) ? "Bucket list · no dates yet" : `${prettyDate(t.startDate, false)} – ${prettyDate(t.endDate, false)}`}
-                  </p>
+                  <p className="text-sm text-muted">{subtitle(t)}</p>
                 </div>
               </button>
             </li>
@@ -110,6 +119,11 @@ export default function TripsList() {
         <button className={btnGhost} onClick={() => go("share")}>
           <Link2 size={16} /> Paste a link from Instagram or TikTok
         </button>
+        {!!trips?.length && (
+          <button className={btnGhost} onClick={() => go("places")}>
+            <MapPinned size={16} /> Map of everything I saved
+          </button>
+        )}
         {!trips?.some((t) => t.title === "Bangkok" && t.startDate === "2026-12-01") && (
           <button className={btnGhost} onClick={loadTest} disabled={busy}>
             <BookOpen size={16} /> {busy ? "Loading…" : "Load the Bangkok test trip"}
