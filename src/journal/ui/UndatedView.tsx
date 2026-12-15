@@ -96,13 +96,13 @@ export default function UndatedView({ trip, days }: { trip: Trip; days: Day[] })
                 draggable
                 onDragStart={(e) => e.dataTransfer.setData("text/plain", JSON.stringify(on ? [...picked] : [m.id]))}
                 onClick={() => toggle(m.id)}
-                className={`relative overflow-hidden rounded-md ${on ? "ring-4 ring-accent" : ""}`}
+                className={`relative overflow-hidden rounded-md ${on ? "ring-4 ring-ink" : ""}`}
                 aria-pressed={on}
                 aria-label={m.fileName}
               >
                 <Thumb mediaId={m.id} className="aspect-square w-full" />
                 {on && (
-                  <span className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-accent text-white">
+                  <span className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-ink text-white">
                     <Check size={14} />
                   </span>
                 )}

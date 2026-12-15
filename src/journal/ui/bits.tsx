@@ -49,7 +49,7 @@ export const btn =
 export const btnPrimary = `${btn} bg-ink text-paper hover:bg-ink/90`;
 export const btnGhost = `${btn} border border-ink/15 bg-card/70 hover:bg-card`;
 export const input =
-  "w-full rounded-xl border border-ink/15 bg-card px-3 py-2.5 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
+  "w-full rounded-xl border border-ink/15 bg-card px-3 py-2.5 text-base outline-none focus:border-ink/40 focus:ring-2 focus:ring-ink/10";
 export const label = "mb-1 block text-xs font-semibold uppercase tracking-wide text-muted";
 
 export const STATUS_LABEL: Record<ItemStatus, string> = {

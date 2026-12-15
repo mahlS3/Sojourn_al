@@ -134,7 +134,7 @@ function RangeSheet({
   return (
     <Sheet open onClose={onClose} title="When are you going?">
       <p className="-mt-2 mb-3 font-hand text-xl text-accent">
-        {e === null ? "now tap your last day" : "tap your first day"}
+        {e === null ? "now tap your last day" : "tap any day to start again"}
       </p>
 
       <div className="rounded-2xl border border-ink/10 bg-card p-3 shadow-[0_1px_0_rgba(23,43,70,0.06)]">
@@ -191,7 +191,7 @@ function RangeSheet({
               >
                 {wash && (
                   <span
-                    className={`absolute inset-y-1 bg-accent/10 ${leftCap ? "left-1 rounded-l-full" : "left-0"} ${rightCap ? "right-1 rounded-r-full" : "right-0"}`}
+                    className={`absolute inset-y-1 bg-ink/[0.07] ${leftCap ? "left-1 rounded-l-full" : "left-0"} ${rightCap ? "right-1 rounded-r-full" : "right-0"}`}
                   />
                 )}
                 {end && (

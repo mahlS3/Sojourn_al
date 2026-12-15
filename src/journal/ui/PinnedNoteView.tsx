@@ -45,7 +45,7 @@ export default function PinnedNoteView({ trip }: { trip: Trip }) {
         <p className="text-sm text-muted">Food phrases, emergency numbers, the hotel address. It works with no signal.</p>
       </div>
       <textarea
-        className="min-h-[50vh] w-full rounded-2xl border border-ink/15 bg-card p-4 font-mono text-[15px] leading-relaxed outline-none focus:border-accent"
+        className="min-h-[50vh] w-full rounded-2xl border border-ink/15 bg-card p-4 font-mono text-[15px] leading-relaxed outline-none focus:border-ink/50"
         defaultValue={note?.body ?? ""}
         key={note?.id ?? "new"}
         onBlur={async (e) => {

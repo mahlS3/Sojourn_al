@@ -269,7 +269,7 @@ export default function DayView({
         </label>
         <input
           id="three"
-          className="w-full border-b border-ink/20 bg-transparent py-2 font-serif text-xl italic outline-none focus:border-accent"
+          className="w-full border-b border-ink/20 bg-transparent py-2 font-serif text-xl italic outline-none focus:border-ink/50"
           value={day.threeWords}
           onChange={(e) => patch("days", day.id, { threeWords: e.target.value })}
           placeholder="stranded, salty, laughing"
