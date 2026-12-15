@@ -4,7 +4,7 @@ import { ClipboardPaste, ImagePlus, Link2, PenLine } from "lucide-react";
 import { useRef, useState } from "react";
 import { capturePaste } from "../capture";
 import { importPhotos, type ImportSummary } from "../media";
-import { addItem } from "../trip";
+import { addItem, isBucketList } from "../trip";
 import type { Day, Trip } from "../types";
 import { Sheet, btnGhost, btnPrimary, input } from "./bits";
 
@@ -27,6 +27,7 @@ export default function CaptureSheet({
   const [summary, setSummary] = useState<ImportSummary | null>(null);
   const [homeClock, setHomeClock] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const bucket = isBucketList(trip);
 
   function close() {
     setMode("menu");
@@ -95,12 +96,14 @@ export default function CaptureSheet({
       {mode === "menu" && (
         <div className="space-y-3">
           <button className={`${btnPrimary} w-full py-4 text-base`} onClick={() => fileRef.current?.click()} disabled={!!busy}>
-            <ImagePlus size={20} /> {busy ?? "Photos from your camera roll"}
+            <ImagePlus size={20} /> {busy ?? (bucket ? "Screenshots and pictures" : "Photos from your camera roll")}
           </button>
-          <label className="flex items-center gap-2 px-1 text-sm text-muted">
-            <input type="checkbox" checked={homeClock} onChange={(e) => setHomeClock(e.target.checked)} />
-            My phone stayed on home time{trip.homeTimeZone ? ` (${trip.homeTimeZone})` : ""}
-          </label>
+          {!bucket && (
+            <label className="flex items-center gap-2 px-1 text-sm text-muted">
+              <input type="checkbox" checked={homeClock} onChange={(e) => setHomeClock(e.target.checked)} />
+              My phone stayed on home time{trip.homeTimeZone ? ` (${trip.homeTimeZone})` : ""}
+            </label>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <button className={`${btnGhost} py-4`} onClick={() => setMode("paste")}>
               <Link2 size={18} /> Paste a link
@@ -110,7 +113,9 @@ export default function CaptureSheet({
             </button>
           </div>
           <p className="px-1 text-xs text-muted">
-            Photos are placed by the time they were taken. Links go to the inbox{day ? ", notes go on this day" : ""}.
+            {bucket
+              ? "Pictures go to Saves. Links and notes go to the plan, where you can sort them."
+              : `Photos are placed by the time they were taken. Links go to the inbox${day ? ", notes go on this day" : ""}.`}
           </p>
         </div>
       )}
@@ -129,7 +134,7 @@ export default function CaptureSheet({
               <ClipboardPaste size={16} /> Paste
             </button>
             <button type="submit" className={`${btnPrimary} flex-1`}>
-              Save to inbox
+              {bucket ? "Save to the plan" : "Save to inbox"}
             </button>
           </div>
         </form>
@@ -141,7 +146,7 @@ export default function CaptureSheet({
             className={`${input} min-h-32`}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="What just happened?"
+            placeholder={bucket ? "A place, a dish, something to do…" : "What just happened?"}
             autoFocus
           />
           <button type="submit" className={`${btnPrimary} w-full`}>

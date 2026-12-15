@@ -77,7 +77,7 @@ export const TYPE_EMOJI: Record<ItemType, string> = {
   food: "🍜",
   stay: "🛏️",
   transport: "🚆",
-  activity: "✨",
+  activity: "🧭",
   booking: "🎟️",
   note: "✏️",
   link: "🔗",

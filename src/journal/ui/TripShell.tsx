@@ -1,10 +1,12 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowLeft, CalendarDays, Images, Inbox, Map as MapIcon, NotebookPen, Plus } from "lucide-react";
+import { ArrowLeft, CalendarDays, Images, Inbox, ListChecks, Map as MapIcon, NotebookPen, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { db } from "../db";
 import { prettyDate, todayIn } from "../time";
+import { isBucketList } from "../trip";
+import BucketView, { SavesView } from "./BucketView";
 import CaptureSheet from "./CaptureSheet";
 import DayStrip from "./DayStrip";
 import DayView from "./DayView";
@@ -42,7 +44,9 @@ export default function TripShell({ route }: { route: string[] }) {
 
   // Pick a day when the trip opens: today if the trip is on, else day one.
   useEffect(() => {
-    if (!trip || section || !days.length) return;
+    if (!trip || section) return;
+    if (isBucketList(trip)) return go(`t/${trip.id}/plan`, true);
+    if (!days.length) return;
     const today = todayIn(trip.timeZone);
     const d = days.find((x) => x.date === today) ?? days[0];
     go(`t/${trip.id}/d/${d.date}`, true);
@@ -69,7 +73,15 @@ export default function TripShell({ route }: { route: string[] }) {
   const day = currentDate ? days.find((d) => d.date === currentDate) : undefined;
   const dayIndex = day ? days.indexOf(day) : -1;
 
-  const tabs = [
+  const bucket = isBucketList(trip);
+  const tabs = bucket
+    ? [
+        { key: "plan", label: "Plan", icon: ListChecks, path: `t/${trip.id}/plan`, n: undefined as number | undefined },
+        { key: "saves", label: "Saves", icon: Images, path: `t/${trip.id}/saves`, n: undefined },
+        { key: "map", label: "Map", icon: MapIcon, path: `t/${trip.id}/map`, n: undefined },
+        { key: "note", label: "Note", icon: NotebookPen, path: `t/${trip.id}/note`, n: undefined },
+      ]
+    : [
     { key: "d", label: "Days", icon: CalendarDays, path: `t/${trip.id}/d/${currentDate ?? days[0]?.date ?? ""}` },
     { key: "inbox", label: "Inbox", icon: Inbox, path: `t/${trip.id}/inbox`, n: counts?.inbox },
     { key: "undated", label: "Undated", icon: Images, path: `t/${trip.id}/undated`, n: counts?.undated },
@@ -87,7 +99,9 @@ export default function TripShell({ route }: { route: string[] }) {
           <button className="min-w-0 flex-1 text-left" onClick={() => go(`t/${trip.id}/settings`)}>
             <p className="truncate font-serif text-xl leading-tight">{trip.title}</p>
             <p className="text-xs text-muted">
-              {prettyDate(trip.startDate, false)} – {prettyDate(trip.endDate, false)} · {trip.timeZone}
+              {bucket
+                ? "Bucket list · no dates yet"
+                : `${prettyDate(trip.startDate, false)} – ${prettyDate(trip.endDate, false)} · ${trip.timeZone}`}
             </p>
           </button>
         </div>
@@ -113,6 +127,8 @@ export default function TripShell({ route }: { route: string[] }) {
             onNext={dayIndex < days.length - 1 ? () => go(`t/${trip.id}/d/${days[dayIndex + 1].date}`, true) : undefined}
           />
         )}
+        {section === "plan" && <BucketView trip={trip} />}
+        {section === "saves" && <SavesView trip={trip} />}
         {section === "inbox" && <InboxView trip={trip} days={days} />}
         {section === "undated" && <UndatedView trip={trip} days={days} />}
         {section === "map" && <MapView trip={trip} />}
@@ -132,9 +148,9 @@ export default function TripShell({ route }: { route: string[] }) {
       </div>
 
       <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-ink/10 bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-        <ul className="grid grid-cols-5">
+        <ul className={`grid ${bucket ? "grid-cols-4" : "grid-cols-5"}`}>
           {tabs.map((t) => {
-            const active = section === t.key || (t.key === "d" && section === "i");
+            const active = section === t.key || (section === "i" && t.key === (bucket ? "plan" : "d"));
             const Icon = t.icon;
             return (
               <li key={t.key}>

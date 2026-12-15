@@ -231,7 +231,7 @@ export function resolveCaptureTime(input: CaptureInput): CaptureResult {
   // 4 and 5: undated, with the file's own date as a suggestion when it fits the trip
   if (input.lastModified && input.lastModified > 0) {
     const r = fromInstant(input.lastModified, trip, "file_date", null, true);
-    if (r.date && r.date >= addDays(trip.startDate, -1) && r.date <= addDays(trip.endDate, 1)) {
+    if (r.date && input.trip.startDate && input.trip.endDate && r.date >= addDays(trip.startDate, -1) && r.date <= addDays(trip.endDate, 1)) {
       return { ...UNDATED, suggestion: r.local };
     }
   }

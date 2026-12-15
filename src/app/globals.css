@@ -7,6 +7,8 @@
   --ink: #172b46;
   --muted: #5f6575;
   --accent: #7a2e2a;
+  /* Beige, used only as a small accent: hovers and soft fills */
+  --cream: #f3e6d0;
 }
 
 @theme inline {
@@ -15,6 +17,7 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-card: var(--card);
+  --color-cream: var(--cream);
   --font-sans: var(--font-inter);
   --font-serif: var(--font-fraunces);
   --font-hand: var(--font-caveat);

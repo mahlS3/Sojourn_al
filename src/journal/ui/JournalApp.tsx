@@ -2,10 +2,13 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import AppSettings from "./AppSettings";
+import PrivacyView from "./PrivacyView";
 import ShareView from "./ShareView";
 import TripShell from "./TripShell";
 import TripsList from "./TripsList";
 import { useOnline, useRoute } from "./hooks";
+import { authClient } from "@/lib/auth-client";
+import { setSyncUser, startAutoSync } from "../sync";
 
 const noop = () => () => {};
 
@@ -14,6 +17,15 @@ export default function JournalApp() {
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   const route = useRoute();
   const online = useOnline();
+
+  // Online backup runs in the background once someone is signed in.
+  const session = authClient.useSession();
+  const userId = session.data?.user?.id ?? null;
+  const known = !session.isPending && !session.error; // offline: keep the last known account
+  useEffect(() => {
+    if (known) void setSyncUser(userId);
+  }, [known, userId]);
+  useEffect(() => startAutoSync(), []);
 
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
@@ -31,7 +43,7 @@ export default function JournalApp() {
           Offline. Everything still saves on this phone.
         </div>
       )}
-      {top === "t" ? <TripShell route={route} /> : top === "settings" ? <AppSettings /> : top === "share" ? <ShareView /> : <TripsList />}
+      {top === "t" ? <TripShell route={route} /> : top === "settings" ? <AppSettings /> : top === "privacy" ? <PrivacyView /> : top === "share" ? <ShareView /> : <TripsList />}
     </>
   );
 }

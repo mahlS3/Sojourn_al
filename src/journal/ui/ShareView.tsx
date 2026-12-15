@@ -1,13 +1,49 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
+import { ClipboardPaste } from "lucide-react";
 import { useEffect, useState } from "react";
-import { capturePaste } from "../capture";
+import { capturePaste, fetchPreview } from "../capture";
 import { db } from "../db";
+import { findUrls, linkKind } from "../links";
 import { importPhotos } from "../media";
 import { todayIn } from "../time";
+import { createTrip, guessTimeZone, isBucketList } from "../trip";
+import type { LinkPreview } from "../types";
 import { btnGhost, btnPrimary, input, label } from "./bits";
 import { go } from "./hooks";
+
+const KIND_NAME = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", google_maps: "Google Maps", web: "Link" } as const;
+
+/** A card for the shared link: the post's own picture and title when the site gives them, else the plain link. */
+function LinkCard({ url }: { url: string }) {
+  const [p, setP] = useState<(LinkPreview & { failed?: boolean }) | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    fetchPreview(url).then((r) => live && setP(r));
+    return () => {
+      live = false;
+    };
+  }, [url]);
+  const kind = KIND_NAME[linkKind(url)];
+  const ok = p && !p.failed;
+  return (
+    <div className="flex gap-3 rounded-2xl border border-ink/10 bg-card p-3">
+      {ok && p.image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={p.image} alt="" referrerPolicy="no-referrer" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
+      ) : (
+        <div className="grid h-20 w-20 shrink-0 place-items-center rounded-lg bg-cream/60 text-xs font-semibold text-muted">{kind}</div>
+      )}
+      <div className="min-w-0 text-sm">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted">{ok && p.siteName ? p.siteName : kind}</p>
+        <p className="line-clamp-2 font-medium">{p === undefined ? "Loading the preview…" : ok && p.title ? p.title : "Saved as a link"}</p>
+        {ok && p.description && <p className="line-clamp-2 text-muted">{p.description}</p>}
+        <p className="mt-1 truncate text-xs text-muted">{url}</p>
+      </div>
+    </div>
+  );
+}
 
 const SHARED = "sojournal-shared";
 
@@ -36,12 +72,18 @@ async function readShared(): Promise<Pending> {
   return out;
 }
 
-/** Android "Share to Sojournal" lands here. */
+/** Android "Share to Sojournal" lands here, and so does "Paste a link" on the trips page. */
 export default function ShareView() {
   const [pending, setPending] = useState<Pending | null>(null);
   const [tripId, setTripId] = useState("");
   const [busy, setBusy] = useState(false);
-  const trips = useLiveQuery(async () => (await db().trips.toArray()).filter((t) => !t.deleted).sort((a, b) => b.startDate.localeCompare(a.startDate)));
+  const [typed, setTyped] = useState("");
+  const [newName, setNewName] = useState("");
+  const trips = useLiveQuery(async () =>
+    (await db().trips.toArray())
+      .filter((t) => !t.deleted)
+      .sort((a, b) => b.startDate.localeCompare(a.startDate) || b.createdAt - a.createdAt),
+  );
 
   useEffect(() => {
     readShared().then(setPending);
@@ -49,10 +91,13 @@ export default function ShareView() {
 
   const current =
     trips?.find((t) => {
+      if (isBucketList(t)) return false;
       const today = todayIn(t.timeZone);
       return t.startDate <= today && today <= t.endDate;
     }) ?? trips?.[0];
   const chosen = tripId || current?.id || "";
+  const text = [pending?.text ?? "", typed].filter((x) => x.trim()).join("\n");
+  const urls = findUrls(text);
 
   async function clear() {
     if ("caches" in window && pending) {
@@ -62,48 +107,114 @@ export default function ShareView() {
   }
 
   async function add() {
-    const trip = trips?.find((t) => t.id === chosen);
-    if (!trip || !pending) return;
+    if (!pending) return;
     setBusy(true);
     try {
+      let trip = chosen === "new" ? null : trips?.find((t) => t.id === chosen);
+      if (chosen === "new") {
+        if (!newName.trim()) return;
+        const here = guessTimeZone();
+        trip = await createTrip({ title: newName, startDate: "", endDate: "", timeZone: here, homeTimeZone: here });
+      }
+      if (!trip) return;
       if (pending.files.length) await importPhotos(trip, pending.files);
-      if (pending.text.trim()) await capturePaste(trip.id, null, pending.text);
+      if (text.trim()) await capturePaste(trip.id, null, text);
       await clear();
-      go(`t/${trip.id}/${pending.text.trim() && !pending.files.length ? "inbox" : ""}`, true);
+      const bucket = isBucketList(trip);
+      const where = bucket ? (text.trim() ? "plan" : "saves") : text.trim() && !pending.files.length ? "inbox" : "";
+      go(`t/${trip.id}/${where}`, true);
     } finally {
       setBusy(false);
     }
   }
 
+  async function pasteFromClipboard() {
+    try {
+      const t = await navigator.clipboard.readText();
+      if (t) setTyped((prev) => (prev ? prev + "\n" : "") + t);
+    } catch {
+      /* permission denied: the user can paste by hand */
+    }
+  }
+
   if (!pending || !trips) return null;
-  const empty = !pending.files.length && !pending.text.trim();
+  const sharedSomething = pending.files.length > 0 || !!pending.text.trim();
+  const empty = !pending.files.length && !text.trim();
 
   return (
     <main className="mx-auto min-h-dvh max-w-md space-y-5 px-5 pt-8">
       <h1 className="font-serif text-3xl">Add to a trip</h1>
-      {empty ? (
-        <p className="text-muted">Nothing came through with that share.</p>
-      ) : (
-        <div className="rounded-2xl border border-ink/10 bg-card/80 p-4 text-sm">
-          {pending.files.length > 0 && <p>{pending.files.length} photo{pending.files.length > 1 ? "s" : ""}</p>}
-          {pending.text && <p className="mt-1 break-words text-muted">{pending.text}</p>}
+      {!sharedSomething && (
+        <div className="space-y-2">
+          <label className={label} htmlFor="pastebox">Paste a link</label>
+          <textarea
+            id="pastebox"
+            className={`${input} min-h-24`}
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder="Copy the link from Instagram, TikTok or anywhere, then paste it here"
+          />
+          <button type="button" className={btnGhost} onClick={pasteFromClipboard}>
+            <ClipboardPaste size={16} /> Paste
+          </button>
         </div>
       )}
-      {trips.length === 0 ? (
-        <p className="text-muted">Start a trip first, then share again.</p>
-      ) : (
-        !empty && (
-          <div>
-            <label className={label} htmlFor="sharetrip">Trip</label>
-            <select id="sharetrip" className={input} value={chosen} onChange={(e) => setTripId(e.target.value)}>
-              {trips.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.title}
-                </option>
-              ))}
-            </select>
-          </div>
-        )
+      {(urls.length > 0 || pending.files.length > 0) && (
+        <div className="space-y-2">
+          {urls.map((u) => (
+            <LinkCard key={u} url={u} />
+          ))}
+          {pending.files.length > 0 && (
+            <p className="rounded-2xl border border-ink/10 bg-card p-3 text-sm">
+              {pending.files.length} picture{pending.files.length > 1 ? "s" : ""}
+            </p>
+          )}
+        </div>
+      )}
+      {sharedSomething && !urls.length && pending.text.trim() && (
+        <p className="rounded-2xl border border-ink/10 bg-card p-3 text-sm break-words text-muted">{pending.text}</p>
+      )}
+      {!empty && (
+        <div className="space-y-2">
+          <span className={label}>Which trip?</span>
+          <ul className="space-y-2" role="radiogroup" aria-label="Which trip?">
+            {[...trips.filter(isBucketList), ...trips.filter((t) => !isBucketList(t))].map((t) => (
+              <li key={t.id}>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={chosen === t.id}
+                  onClick={() => setTripId(t.id)}
+                  className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left ${chosen === t.id ? "border-ink bg-card" : "border-ink/15 bg-card hover:bg-cream/40"}`}
+                >
+                  <span className="font-medium">{t.title}</span>
+                  <span className="text-xs text-muted">{isBucketList(t) ? "Bucket list" : "Trip"}</span>
+                </button>
+              </li>
+            ))}
+            <li>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={chosen === "new"}
+                onClick={() => setTripId("new")}
+                className={`w-full rounded-xl border border-dashed px-4 py-3 text-left ${chosen === "new" ? "border-ink bg-card" : "border-ink/20 hover:bg-cream/40"}`}
+              >
+                <span className="font-medium">New bucket list</span>
+              </button>
+              {chosen === "new" && (
+                <input
+                  className={`${input} mt-2`}
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="Where? e.g. Lisbon"
+                  aria-label="Name of the new bucket list"
+                  autoFocus
+                />
+              )}
+            </li>
+          </ul>
+        </div>
       )}
       <div className="flex gap-3">
         <button
@@ -115,8 +226,8 @@ export default function ShareView() {
         >
           Cancel
         </button>
-        {!empty && trips.length > 0 && (
-          <button className={`${btnPrimary} flex-1`} onClick={add} disabled={busy}>
+        {!empty && (
+          <button className={`${btnPrimary} flex-1`} onClick={add} disabled={busy || !chosen || (chosen === "new" && !newName.trim())}>
             {busy ? "Adding…" : "Add"}
           </button>
         )}

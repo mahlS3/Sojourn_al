@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { db, patch, remove } from "../db";
 import { download, exportJson } from "../export";
-import { syncDays } from "../trip";
+import { isBucketList, setTripDates, syncDays } from "../trip";
+import { addDays, todayIn } from "../time";
 import type { Trip } from "../types";
 import { btnGhost, btnPrimary, input, label } from "./bits";
 import DateRangeField from "./DateRangeField";
@@ -11,9 +12,11 @@ import { go } from "./hooks";
 import { allZones } from "./TripsList";
 
 export default function TripSettings({ trip }: { trip: Trip }) {
+  const bucket = isBucketList(trip);
   const [title, setTitle] = useState(trip.title);
-  const [start, setStart] = useState(trip.startDate);
-  const [end, setEnd] = useState(trip.endDate);
+  const [addingDates, setAddingDates] = useState(false);
+  const [start, setStart] = useState(trip.startDate || todayIn(trip.timeZone));
+  const [end, setEnd] = useState(trip.endDate || addDays(todayIn(trip.timeZone), 6));
   const [tz, setTz] = useState(trip.timeZone);
   const [home, setHome] = useState(trip.homeTimeZone ?? trip.timeZone);
   const [currency, setCurrency] = useState(trip.currency);
@@ -22,16 +25,23 @@ export default function TripSettings({ trip }: { trip: Trip }) {
 
   async function saveIt(e: React.FormEvent) {
     e.preventDefault();
-    if (end < start) return setMsg("The end date is before the start date.");
+    const withDates = !bucket || addingDates;
+    if (withDates && end < start) return setMsg("The end date is before the start date.");
     const next = await patch("trips", trip.id, {
       title: title.trim() || trip.title,
-      startDate: start,
-      endDate: end,
+      ...(bucket ? {} : { startDate: start, endDate: end }),
       timeZone: tz,
       homeTimeZone: home,
       currency,
     });
     if (!next) return;
+    if (bucket) {
+      if (!addingDates) return setMsg("Saved.");
+      // The bucket list becomes a real trip: ideas with a rough day move onto those days.
+      await setTripDates(next, start, end);
+      setMsg("Saved. The trip has dates now, and ideas with a rough day are on those days.");
+      return go(`t/${trip.id}`, true);
+    }
     await syncDays(next);
     // Days that fell outside the new dates: drop the empty ones, keep any with things on them.
     const d = db();
@@ -56,14 +66,23 @@ export default function TripSettings({ trip }: { trip: Trip }) {
         <label className={label} htmlFor="st">Name</label>
         <input id="st" className={input} value={title} onChange={(e) => setTitle(e.target.value)} />
       </div>
-      <DateRangeField
-        start={start}
-        end={end}
-        onChange={(a, b) => {
-          setStart(a);
-          setEnd(b);
-        }}
-      />
+      {bucket && !addingDates ? (
+        <div className="rounded-2xl border border-ink/10 bg-card p-4">
+          <p className="text-sm">This is a bucket list, with no dates yet.</p>
+          <button type="button" className={`${btnGhost} mt-3`} onClick={() => setAddingDates(true)}>
+            Add dates
+          </button>
+        </div>
+      ) : (
+        <DateRangeField
+          start={start}
+          end={end}
+          onChange={(a, b) => {
+            setStart(a);
+            setEnd(b);
+          }}
+        />
+      )}
       <div>
         <label className={label} htmlFor="sz">Time zone there</label>
         <select id="sz" className={input} value={tz} onChange={(e) => setTz(e.target.value)}>

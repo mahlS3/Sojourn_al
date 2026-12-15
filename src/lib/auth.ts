@@ -1,14 +1,19 @@
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
-import { getDb } from "./db";
+import { pool } from "./pg";
 
 /**
- * Better Auth, set up but not used by any page yet.
- * Create its tables once with: npx @better-auth/cli migrate
- * Sign-in pages come later, when the editor and trip capture open.
+ * Accounts, on the same Supabase Postgres as the live site.
+ * Production sets BETTER_AUTH_URL. Previews don't, so there the address is read from each
+ * request, limited to this deployment's own Vercel hosts (and localhost for development).
  */
+const hosts = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, "localhost:3000", "127.0.0.1:3000"].filter(
+  (h): h is string => !!h,
+);
+
 export const auth = betterAuth({
-  database: getDb(),
-  emailAndPassword: { enabled: true },
+  database: pool,
+  baseURL: process.env.BETTER_AUTH_URL ?? { allowedHosts: hosts },
+  emailAndPassword: { enabled: true, minPasswordLength: 8 },
   plugins: [nextCookies()],
 });

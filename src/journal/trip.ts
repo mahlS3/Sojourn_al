@@ -1,4 +1,4 @@
-import { db, save, uuid } from "./db";
+import { db, patch, save, uuid } from "./db";
 import { datesBetween } from "./time";
 import type { Item, ItemStatus, ItemType, Trip } from "./types";
 
@@ -30,8 +30,35 @@ export async function createTrip(input: {
   return trip;
 }
 
+/** A trip saved with no dates yet: a place to collect saves and ideas for "someday". */
+export function isBucketList(trip: Pick<Trip, "startDate" | "endDate">): boolean {
+  return !trip.startDate || !trip.endDate;
+}
+
+/**
+ * Gives a bucket-list trip its dates (or changes a dated trip's dates).
+ * Ideas with a rough day number move onto that day of the real trip.
+ */
+export async function setTripDates(trip: Trip, start: string, end: string): Promise<Trip | null> {
+  const next = await patch("trips", trip.id, { startDate: start, endDate: end });
+  if (!next) return null;
+  await syncDays(next);
+  const days = (await db().days.where("tripId").equals(trip.id).toArray())
+    .filter((d) => !d.deleted && d.date >= start && d.date <= end)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const items = (await db().items.where("tripId").equals(trip.id).toArray()).filter(
+    (i) => !i.deleted && !i.dayId && i.roughDay,
+  );
+  for (const it of items) {
+    const day = days[(it.roughDay ?? 0) - 1];
+    if (day) await patch("items", it.id, { dayId: day.id, status: it.status === "idea" ? "planned" : it.status });
+  }
+  return next;
+}
+
 /** Makes sure there is one Day per date of the trip (after creating or editing dates). */
 export async function syncDays(trip: Trip) {
+  if (isBucketList(trip)) return;
   const existing = await db().days.where("tripId").equals(trip.id).toArray();
   const have = new Set(existing.filter((d) => !d.deleted).map((d) => d.date));
   for (const date of datesBetween(trip.startDate, trip.endDate)) {

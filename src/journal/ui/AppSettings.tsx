@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { download, exportJson } from "../export";
 import { askForPersistentStorage } from "../trip";
+import AccountSection from "./AccountSection";
 import { btnGhost } from "./bits";
 import { go } from "./hooks";
 
@@ -27,6 +28,8 @@ export default function AppSettings() {
       </button>
       <h1 className="font-serif text-3xl">Settings</h1>
 
+      <AccountSection />
+
       <section className="space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4">
         <p className="font-medium">Storage on this phone</p>
         <p className="text-sm text-muted">
@@ -45,11 +48,8 @@ export default function AppSettings() {
       </section>
 
       <section className="space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4">
-        <p className="font-medium">Backup</p>
-        <p className="text-sm text-muted">
-          Everything lives on this phone for now. Online backup and sign-in come next. Until then, you can download a copy of your notes,
-          plans and reviews (not the photo files).
-        </p>
+        <p className="font-medium">A copy you keep</p>
+        <p className="text-sm text-muted">Download your notes, plans and reviews as a file (not the photo files), whether or not you sign in.</p>
         <button className={btnGhost} onClick={async () => download(await exportJson(), "sojournal-backup.json")}>
           Download all trips as a file
         </button>

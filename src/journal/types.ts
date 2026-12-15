@@ -11,13 +11,17 @@ export type Base = {
 
 export type Trip = Base & {
   title: string;
-  startDate: string; // YYYY-MM-DD
+  /** YYYY-MM-DD, or "" for a bucket-list trip that has no dates yet. */
+  startDate: string;
   endDate: string;
   timeZone: string; // IANA zone where the trip happens
   homeTimeZone: string | null;
   currency: string; // e.g. THB
   coverMediaId: string | null;
   visibility: "private";
+  /** Phase 1.1: trips linked into one multi-city Route, in order. */
+  routeId?: string | null;
+  routeOrder?: number | null;
 };
 
 export type Day = Base & {
@@ -74,6 +78,8 @@ export type Item = Base & {
   url: string | null;
   preview: LinkPreview | null;
   createdBy: string;
+  /** Bucket-list trips: a rough day number (1, 2, 3…) before there are dates. */
+  roughDay?: number | null;
 };
 
 export type Place = Base & {

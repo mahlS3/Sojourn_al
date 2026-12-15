@@ -1,10 +1,10 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { BookOpen, Plus, Settings } from "lucide-react";
+import { BookOpen, Link2, Plus, Settings } from "lucide-react";
 import { useState } from "react";
 import { db } from "../db";
-import { createTrip, guessTimeZone, loadBangkokTestTrip } from "../trip";
+import { createTrip, guessTimeZone, isBucketList, loadBangkokTestTrip } from "../trip";
 import { prettyDate, todayIn, addDays } from "../time";
 import { Sheet, Thumb, btnGhost, btnPrimary, input, label } from "./bits";
 import DateRangeField from "./DateRangeField";
@@ -34,8 +34,15 @@ export function allZones(): string[] {
 }
 
 export default function TripsList() {
+  // Dated trips newest first, then bucket-list trips (no dates yet) newest first.
   const trips = useLiveQuery(async () =>
-    (await db().trips.toArray()).filter((t) => !t.deleted).sort((a, b) => b.startDate.localeCompare(a.startDate)),
+    (await db().trips.toArray())
+      .filter((t) => !t.deleted)
+      .sort((a, b) => {
+        const ba = isBucketList(a) ? 1 : 0;
+        const bb = isBucketList(b) ? 1 : 0;
+        return ba - bb || b.startDate.localeCompare(a.startDate) || b.createdAt - a.createdAt;
+      }),
   );
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -87,7 +94,7 @@ export default function TripsList() {
                 <div className="min-w-0">
                   <p className="truncate font-serif text-2xl">{t.title}</p>
                   <p className="text-sm text-muted">
-                    {prettyDate(t.startDate, false)} – {prettyDate(t.endDate, false)}
+                    {isBucketList(t) ? "Bucket list · no dates yet" : `${prettyDate(t.startDate, false)} – ${prettyDate(t.endDate, false)}`}
                   </p>
                 </div>
               </button>
@@ -99,6 +106,9 @@ export default function TripsList() {
       <div className="mt-8 flex flex-col gap-3">
         <button className={btnPrimary} onClick={() => setOpen(true)}>
           <Plus size={18} /> New trip
+        </button>
+        <button className={btnGhost} onClick={() => go("share")}>
+          <Link2 size={16} /> Paste a link from Instagram or TikTok
         </button>
         {!trips?.some((t) => t.title === "Bangkok" && t.startDate === "2026-12-01") && (
           <button className={btnGhost} onClick={loadTest} disabled={busy}>
@@ -121,14 +131,22 @@ function NewTripSheet({ open, onClose }: { open: boolean; onClose: () => void })
   const [tz, setTz] = useState(here);
   const [home, setHome] = useState(here);
   const [currency, setCurrency] = useState("USD");
+  const [dated, setDated] = useState(true);
   const [err, setErr] = useState("");
   const zones = allZones();
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return setErr("Give the trip a name.");
-    if (end < start) return setErr("The end date is before the start date.");
-    const t = await createTrip({ title, startDate: start, endDate: end, timeZone: tz, homeTimeZone: home, currency });
+    if (dated && end < start) return setErr("The end date is before the start date.");
+    const t = await createTrip({
+      title,
+      startDate: dated ? start : "",
+      endDate: dated ? end : "",
+      timeZone: tz,
+      homeTimeZone: home,
+      currency,
+    });
     onClose();
     go(`t/${t.id}`);
   }
@@ -140,14 +158,40 @@ function NewTripSheet({ open, onClose }: { open: boolean; onClose: () => void })
           <label className={label} htmlFor="tt">Where to?</label>
           <input id="tt" className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Lisbon" autoFocus />
         </div>
-        <DateRangeField
-          start={start}
-          end={end}
-          onChange={(a, b) => {
-            setStart(a);
-            setEnd(b);
-          }}
-        />
+        <div>
+          <span className={label}>When</span>
+          <div className="grid grid-cols-2 gap-1 rounded-full border border-ink/15 bg-card p-1 text-sm" role="radiogroup" aria-label="When">
+            {(
+              [
+                [true, "I have dates"],
+                [false, "Bucket list, no dates"],
+              ] as const
+            ).map(([v, l]) => (
+              <button
+                key={l}
+                type="button"
+                role="radio"
+                aria-checked={dated === v}
+                onClick={() => setDated(v)}
+                className={`rounded-full px-3 py-1.5 ${dated === v ? "bg-ink text-paper" : "text-muted hover:bg-cream/60"}`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
+        {dated ? (
+          <DateRangeField
+            start={start}
+            end={end}
+            onChange={(a, b) => {
+              setStart(a);
+              setEnd(b);
+            }}
+          />
+        ) : (
+          <p className="text-sm text-muted">Save links, places, food and things to do now. Add dates whenever the trip is real.</p>
+        )}
         <div>
           <label className={label} htmlFor="tz">Time zone there</label>
           <select id="tz" className={input} value={tz} onChange={(e) => setTz(e.target.value)}>
@@ -178,7 +222,7 @@ function NewTripSheet({ open, onClose }: { open: boolean; onClose: () => void })
         </div>
         {err && <p className="text-sm text-accent">{err}</p>}
         <button className={`${btnPrimary} w-full`} type="submit">
-          Start the trip
+          {dated ? "Start the trip" : "Start the bucket list"}
         </button>
       </form>
     </Sheet>
