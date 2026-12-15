@@ -173,6 +173,22 @@ export default function BucketView({ trip }: { trip: Trip }) {
 
 function IdeaCard({ trip, item, dayCount }: { trip: Trip; item: Item; dayCount: number }) {
   const img = item.preview?.image;
+  const ownPic = useLiveQuery(
+    async () => (await db().mediaLinks.where("targetId").equals(item.id).toArray()).find((l) => !l.deleted)?.mediaId ?? null,
+    [item.id],
+  );
+  const picRef = useRef<HTMLInputElement>(null);
+  const [addingPic, setAddingPic] = useState(false);
+  async function addPics(files: FileList | null) {
+    if (!files?.length) return;
+    setAddingPic(true);
+    try {
+      await importPhotos(trip, Array.from(files), { itemId: item.id, fallbackDayId: item.dayId });
+    } finally {
+      setAddingPic(false);
+      if (picRef.current) picRef.current.value = "";
+    }
+  }
   const [tagText, setTagText] = useState("");
   const tags = item.tags ?? [];
   const addTag = (raw: string) => {
@@ -193,7 +209,9 @@ function IdeaCard({ trip, item, dayCount }: { trip: Trip; item: Item; dayCount: 
           {item.doneAt && <Check size={14} />}
         </button>
         <button className="shrink-0" onClick={() => go(`t/${trip.id}/i/${item.id}`)} aria-label={`Open ${item.title}`}>
-          {img ? (
+          {ownPic ? (
+            <Thumb mediaId={ownPic} className="h-14 w-14 rounded-lg" />
+          ) : img ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={img} alt="" referrerPolicy="no-referrer" className="h-14 w-14 rounded-lg object-cover" />
           ) : (
@@ -245,6 +263,15 @@ function IdeaCard({ trip, item, dayCount }: { trip: Trip; item: Item; dayCount: 
             </option>
           ))}
         </select>
+        <button
+          className="rounded-full p-1.5 text-muted hover:bg-cream"
+          aria-label={`Add pictures to ${item.title}`}
+          onClick={() => picRef.current?.click()}
+          disabled={addingPic}
+        >
+          <ImagePlus size={16} className={addingPic ? "animate-pulse" : ""} />
+        </button>
+        <input ref={picRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => addPics(e.target.files)} />
         <button
           className="rounded-full p-1.5 text-muted hover:bg-cream"
           aria-label={`Remove ${item.title}`}

@@ -1,15 +1,16 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { ExternalLink, ImagePlus, MapPin, Star, Trash2 } from "lucide-react";
+import { ExternalLink, ImagePlus, MapPin, Pencil, Search, Star, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { db, patch, remove, save, uuid } from "../db";
 import { googleMapsLinkFor, parseGoogleMapsUrl } from "../links";
 import { importPhotos } from "../media";
 import { prettyDate } from "../time";
+import { searchPlaces, type PlaceHit } from "../services";
 import { addPlace, OWNER } from "../trip";
-import { ITEM_STATUSES, ITEM_TYPES, type Day, type Item, type Trip, type Verdict } from "../types";
-import { STATUS_LABEL, TYPE_LABEL, Thumb, btnGhost, input, label } from "./bits";
+import { ITEM_STATUSES, type Day, type Item, type Trip, type Verdict } from "../types";
+import { KIND_LABEL, STATUS_LABEL, Thumb, btnGhost, input, label } from "./bits";
 import { go } from "./hooks";
 
 export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId: string; days: Day[] }) {
@@ -27,6 +28,8 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
   const fileRef = useRef<HTMLInputElement>(null);
   const [adding, setAdding] = useState(false);
   const [placeInput, setPlaceInput] = useState("");
+  const [hits, setHits] = useState<PlaceHit[] | null>(null);
+  const [searching, setSearching] = useState(false);
 
   if (data === undefined) return null;
   if (data === null) return <p className="text-muted">This item was deleted.</p>;
@@ -67,6 +70,32 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
       });
   }
 
+  async function findPlace() {
+    const v = placeInput.trim();
+    if (!v) return;
+    if (/^https?:\/\//.test(v)) return savePlace();
+    setSearching(true);
+    try {
+      const dest = trip.destination;
+      const country = dest?.countryCode;
+      let found = (await searchPlaces(dest?.country && !v.toLowerCase().includes(dest.country.toLowerCase()) ? `${v}, ${dest.country}` : v)) ?? [];
+      if (!found.length) found = (await searchPlaces(v)) ?? [];
+      if (country) found = [...found.filter((h) => h.countryCode === country), ...found.filter((h) => h.countryCode !== country)];
+      setHits(found.slice(0, 5));
+    } finally {
+      setSearching(false);
+    }
+  }
+
+  async function pickHit(h: PlaceHit | null) {
+    const name = h ? h.name : placeInput.trim();
+    if (!name) return;
+    const p = await addPlace(trip.id, { name, lat: h?.lat ?? null, lng: h?.lng ?? null });
+    await set({ placeId: p.id });
+    setPlaceInput("");
+    setHits(null);
+  }
+
   async function savePlace() {
     const v = placeInput.trim();
     if (!v) return;
@@ -101,30 +130,76 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
         ← Back
       </button>
 
-      <input
-        className="w-full bg-transparent font-serif text-3xl leading-tight outline-none"
-        value={item.title}
-        onChange={(e) => set({ title: e.target.value })}
-        aria-label="Title"
-      />
+      <label className="flex items-start gap-2">
+        <textarea
+          className="min-w-0 flex-1 resize-none bg-transparent font-serif text-3xl leading-tight outline-none [field-sizing:content] focus:underline focus:decoration-ink/20"
+          rows={1}
+          value={item.title}
+          onChange={(e) => set({ title: e.target.value.replace(/\n/g, " ") })}
+          aria-label="Name"
+          placeholder="Give it a name"
+        />
+        <Pencil size={18} className="mt-3 shrink-0 text-muted" aria-hidden />
+      </label>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className={label} htmlFor="ity">Type</label>
-          <select id="ity" className={input} value={item.type} onChange={(e) => set({ type: e.target.value as Item["type"] })}>
-            {ITEM_TYPES.map((t) => (
-              <option key={t} value={t}>{TYPE_LABEL[t]}</option>
-            ))}
-          </select>
+      <div>
+        <p className={label}>What is it?</p>
+        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="What is it?">
+          {KIND_LABEL.map(([t, l]) => (
+            <button
+              key={t}
+              role="radio"
+              aria-checked={item.type === t}
+              onClick={() => set({ type: t })}
+              className={`rounded-full border px-3 py-1.5 text-sm ${item.type === t ? "border-ink bg-ink text-paper" : "border-ink/15 bg-card/80"}`}
+            >
+              {l}
+            </button>
+          ))}
         </div>
-        <div>
-          <label className={label} htmlFor="ist">Status</label>
-          <select id="ist" className={input} value={item.status} onChange={(e) => set({ status: e.target.value as Item["status"] })}>
-            {ITEM_STATUSES.map((s) => (
-              <option key={s} value={s}>{STATUS_LABEL[s]}</option>
-            ))}
-          </select>
+      </div>
+
+      <div>
+        <label className={label} htmlFor="ist">Status</label>
+        <select id="ist" className={input} value={item.status} onChange={(e) => set({ status: e.target.value as Item["status"] })}>
+          {ITEM_STATUSES.map((s) => (
+            <option key={s} value={s}>{STATUS_LABEL[s]}</option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <div className="mb-2 flex items-center justify-between">
+          <p className={label}>Pictures</p>
+          <button className="inline-flex items-center gap-1 text-sm text-accent" onClick={() => fileRef.current?.click()} disabled={adding}>
+            <ImagePlus size={16} /> {adding ? "Adding…" : "Add pictures"}
+          </button>
+          <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => addPhotos(e.target.files)} />
         </div>
+        {media.length ? (
+          <div className="grid grid-cols-3 gap-1.5">
+            {media.map((m) => (
+              <div key={m.id} className="relative">
+                <Thumb mediaId={m.id} className="aspect-square w-full rounded-md" />
+                <button
+                  aria-label={m.starred ? "Unstar" : "Star"}
+                  className="absolute right-1 top-1 rounded-full bg-black/30 p-1 text-white"
+                  onClick={() => patch("media", m.id, { starred: !m.starred })}
+                >
+                  <Star size={12} fill={m.starred ? "currentColor" : "none"} />
+                </button>
+                <button
+                  className="absolute bottom-1 left-1 rounded bg-black/40 px-1.5 text-[10px] text-white"
+                  onClick={() => patch("trips", trip.id, { coverMediaId: m.id })}
+                >
+                  {trip.coverMediaId === m.id ? "Cover" : "Make cover"}
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted">No pictures of your own on this yet.</p>
+        )}
       </div>
 
       <div>
@@ -180,27 +255,60 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
         {place ? (
           <div className="flex items-center gap-2 rounded-xl border border-ink/10 bg-card/80 p-3">
             <MapPin size={18} className="shrink-0 text-accent" />
-            <span className="min-w-0 flex-1 truncate">{place.name}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate">{place.name}</span>
+              {item.url && place.sourceUrl === item.url && (
+                <span className="block text-xs text-muted">Read from the post&apos;s caption. Wrong? Tap Change.</span>
+              )}
+            </span>
             {mapsLink && (
               <a href={mapsLink} target="_blank" rel="noreferrer" className="text-sm text-accent underline">
                 Directions
               </a>
             )}
             <button className="text-sm text-muted" onClick={() => set({ placeId: null })}>
-              Remove
+              Change
             </button>
           </div>
         ) : (
-          <div className="flex gap-2">
-            <input
-              className={input}
-              placeholder="Place name or Google Maps link"
-              value={placeInput}
-              onChange={(e) => setPlaceInput(e.target.value)}
-            />
-            <button className={btnGhost} onClick={savePlace}>
-              Set
-            </button>
+          <div className="space-y-2">
+            <form
+              className="flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void findPlace();
+              }}
+            >
+              <input
+                className={input}
+                placeholder="Search a place, or paste a Google Maps link"
+                value={placeInput}
+                onChange={(e) => {
+                  setPlaceInput(e.target.value);
+                  setHits(null);
+                }}
+              />
+              <button className={btnGhost} type="submit" disabled={searching} aria-label="Search">
+                <Search size={16} />
+              </button>
+            </form>
+            {hits && (
+              <ul className="overflow-hidden rounded-xl border border-ink/10 bg-card">
+                {hits.map((h, i) => (
+                  <li key={i} className="border-b border-ink/5 last:border-0">
+                    <button className="w-full px-3 py-2 text-left" onClick={() => pickHit(h)}>
+                      <span className="block text-sm">{h.name}</span>
+                      <span className="block text-xs text-muted">{[h.area, h.country].filter(Boolean).join(", ")}</span>
+                    </button>
+                  </li>
+                ))}
+                <li>
+                  <button className="w-full px-3 py-2 text-left text-sm text-muted" onClick={() => pickHit(null)}>
+                    {hits.length ? "None of these, just use the name" : "Nothing found, just use the name"}
+                  </button>
+                </li>
+              </ul>
+            )}
           </div>
         )}
       </div>
@@ -218,6 +326,12 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
           <ExternalLink size={16} className="shrink-0 text-muted" />
         </a>
       )}
+      {item.preview?.description && (
+        <details className="rounded-xl border border-ink/10 bg-card/60 p-3 text-sm">
+          <summary className="cursor-pointer text-muted">The post&apos;s caption</summary>
+          <p className="mt-2 whitespace-pre-line">{item.preview.description}</p>
+        </details>
+      )}
 
       <div>
         <label className={label} htmlFor="inote">Note</label>
@@ -233,40 +347,6 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
           <label className={label} htmlFor="ica">Actual ({trip.currency})</label>
           <input id="ica" inputMode="decimal" className={input} defaultValue={cost?.actualAmount ?? ""} onBlur={(e) => setCost("actualAmount", e.target.value)} />
         </div>
-      </div>
-
-      <div>
-        <div className="mb-2 flex items-center justify-between">
-          <p className={label}>Photos</p>
-          <button className="inline-flex items-center gap-1 text-sm text-accent" onClick={() => fileRef.current?.click()} disabled={adding}>
-            <ImagePlus size={16} /> {adding ? "Adding…" : "Add"}
-          </button>
-          <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => addPhotos(e.target.files)} />
-        </div>
-        {media.length ? (
-          <div className="grid grid-cols-3 gap-1.5">
-            {media.map((m) => (
-              <div key={m.id} className="relative">
-                <Thumb mediaId={m.id} className="aspect-square w-full rounded-md" />
-                <button
-                  aria-label={m.starred ? "Unstar" : "Star"}
-                  className="absolute right-1 top-1 rounded-full bg-black/30 p-1 text-white"
-                  onClick={() => patch("media", m.id, { starred: !m.starred })}
-                >
-                  <Star size={12} fill={m.starred ? "currentColor" : "none"} />
-                </button>
-                <button
-                  className="absolute bottom-1 left-1 rounded bg-black/40 px-1.5 text-[10px] text-white"
-                  onClick={() => patch("trips", trip.id, { coverMediaId: m.id })}
-                >
-                  {trip.coverMediaId === m.id ? "Cover" : "Make cover"}
-                </button>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-muted">No photos on this yet.</p>
-        )}
       </div>
 
       {reviewable && (

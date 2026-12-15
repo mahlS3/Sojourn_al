@@ -72,6 +72,18 @@ export const TYPE_LABEL: Record<ItemType, string> = {
   link: "Link",
 };
 
+/** Friendly names for "what is it?", in the order people pick them. */
+export const KIND_LABEL: [ItemType, string][] = [
+  ["activity", "Thing to do"],
+  ["food", "Food"],
+  ["place", "Place to go"],
+  ["stay", "Stay"],
+  ["transport", "Getting there"],
+  ["booking", "Booking"],
+  ["note", "Note"],
+  ["link", "Just saved"],
+];
+
 export const TYPE_EMOJI: Record<ItemType, string> = {
   place: "📍",
   food: "🍜",
