@@ -10,6 +10,7 @@ import {
   Special_Elite,
 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { Suspense } from "react";
 import HideOnApp from "@/components/HideOnApp";
 import SiteHeader from "@/components/SiteHeader";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
@@ -80,9 +81,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fonts} h-full antialiased`}>
       <body className="grain min-h-full overflow-x-clip font-sans">
-        <HideOnApp>
-          <SiteHeader />
-        </HideOnApp>
+        <Suspense fallback={null}>
+          <HideOnApp>
+            <SiteHeader />
+          </HideOnApp>
+        </Suspense>
         {children}
         <Analytics />
       </body>

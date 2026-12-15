@@ -12,6 +12,7 @@ import { Sheet, Thumb, btnGhost, btnPrimary, input, label } from "./bits";
 import DateRangeField from "./DateRangeField";
 import { CountrySelect, CurrencySelect, ZoneSelect } from "./Pickers";
 import { go } from "./hooks";
+import { authClient } from "@/lib/auth-client";
 
 export const COMMON_ZONES = [
   "Asia/Bangkok",
@@ -49,6 +50,7 @@ export default function TripsList() {
   );
   const routes = useLiveQuery(async () => new Map((await db().routes.toArray()).filter((r) => !r.deleted).map((r) => [r.id, r])));
   const [open, setOpen] = useState(false);
+  const [startDated, setStartDated] = useState(true);
   const [busy, setBusy] = useState(false);
   const [naming, setNaming] = useState(false);
   const [trailName, setTrailName] = useState("");
@@ -88,10 +90,16 @@ export default function TripsList() {
       </header>
 
       {trips === undefined ? null : trips.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-ink/20 bg-card/60 p-6 text-center">
-          <p className="font-serif text-2xl">No trips yet</p>
-          <p className="mt-2 text-muted">Start one for where you&apos;re going, or load the Bangkok test trip to try things out.</p>
-        </div>
+        <Welcome
+          onBucket={() => {
+            setStartDated(false);
+            setOpen(true);
+          }}
+          onTrip={() => {
+            setStartDated(true);
+            setOpen(true);
+          }}
+        />
       ) : (
         <ul className="space-y-4">
           {trips.map((t, i) => (
@@ -143,7 +151,13 @@ export default function TripsList() {
       )}
 
       <div className="mt-8 flex flex-col gap-3">
-        <button className={btnPrimary} onClick={() => setOpen(true)}>
+        <button
+          className={btnPrimary}
+          onClick={() => {
+            setStartDated(true);
+            setOpen(true);
+          }}
+        >
           <Plus size={18} /> New trip
         </button>
         {naming ? (
@@ -183,12 +197,61 @@ export default function TripsList() {
         )}
       </div>
 
-      <NewTripSheet open={open} onClose={() => setOpen(false)} />
+      <NewTripSheet key={`${open}-${startDated}`} open={open} onClose={() => setOpen(false)} startDated={startDated} />
     </main>
   );
 }
 
-function NewTripSheet({ open, onClose, trailId }: { open: boolean; onClose: () => void; trailId?: string | null }) {
+const STEPS = [
+  { emoji: "💭", h: "Bucket list", p: "Save places from Instagram, TikTok or anywhere, before you have dates." },
+  { emoji: "🧭", h: "Trail", p: "Link a few places into one route, like Tokyo then Kyoto then Seoul." },
+  { emoji: "🗓️", h: "Trip", p: "Give it dates and it becomes a day-by-day plan with bookings, documents and a budget." },
+  { emoji: "📖", h: "Journal", p: "While you travel, photos and three words a day turn it into a journal. It works with no signal." },
+];
+
+/** First visit: how the pieces fit, an account for backup and sharing, and a first thing to do. */
+function Welcome({ onBucket, onTrip }: { onBucket: () => void; onTrip: () => void }) {
+  const session = authClient.useSession();
+  return (
+    <section className="space-y-5">
+      <div>
+        <p className="font-serif text-2xl">Welcome</p>
+        <p className="text-muted">Sojournal goes with a trip from the first idea to the last photo.</p>
+      </div>
+      <ol className="space-y-3">
+        {STEPS.map((s, i) => (
+          <li key={s.h} className="flex gap-3 rounded-2xl border border-ink/10 bg-card/70 p-3">
+            <span aria-hidden className="text-2xl">{s.emoji}</span>
+            <span>
+              <span className="font-medium">
+                {i + 1}. {s.h}
+              </span>
+              <span className="block text-sm text-muted">{s.p}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="grid gap-2">
+        <button className={btnPrimary} onClick={onBucket}>
+          Start a bucket list
+        </button>
+        <button className={btnGhost} onClick={onTrip}>
+          I have dates: plan a trip
+        </button>
+      </div>
+      {!session.isPending && !session.data?.user && (
+        <p className="rounded-2xl bg-cream/70 p-3 text-sm">
+          Everything saves on this phone without an account. A free account backs it up and lets you share trips.{" "}
+          <button className="underline" onClick={() => go("settings")}>
+            Create one
+          </button>
+        </p>
+      )}
+    </section>
+  );
+}
+
+function NewTripSheet({ open, onClose, trailId, startDated = true }: { open: boolean; onClose: () => void; trailId?: string | null; startDated?: boolean }) {
   const here = guessTimeZone();
   const today = todayIn(here);
   const [country, setCountry] = useState<string | null>(null);
@@ -198,7 +261,7 @@ function NewTripSheet({ open, onClose, trailId }: { open: boolean; onClose: () =
   const [tz, setTz] = useState(here);
   const [home, setHome] = useState(here);
   const [currency, setCurrency] = useState(countryForZone(here)?.currency ?? "USD");
-  const [dated, setDated] = useState(true);
+  const [dated, setDated] = useState(startDated);
   const [trail, setTrail] = useState<string>(trailId ?? "");
   const [trailName, setTrailName] = useState("");
   const [err, setErr] = useState("");

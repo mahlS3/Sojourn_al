@@ -2,6 +2,7 @@ import "server-only";
 import { Resend } from "resend";
 import WelcomeEmail from "@/emails/WelcomeEmail";
 import LaunchEmail from "@/emails/LaunchEmail";
+import ResetPasswordEmail from "@/emails/ResetPasswordEmail";
 import { oneClickUnsubscribeUrl, unsubscribeUrl } from "@/lib/unsubscribe";
 
 /**
@@ -49,4 +50,27 @@ export function sendWelcomeEmail(to: string) {
 /** For launch day. Nothing calls this yet. */
 export function sendLaunchEmail(to: string) {
   return send(to, "Sojournal is open", LaunchEmail);
+}
+
+/** Account email: no list footer or unsubscribe link, since it's not marketing. */
+export async function sendPasswordResetEmail(to: string, url: string) {
+  const c = client();
+  if (!c) {
+    console.warn("password reset asked for, but email isn't set up (RESEND_API_KEY and EMAIL_FROM)");
+    return { skipped: true as const };
+  }
+  try {
+    const { data, error } = await c.resend.emails.send({
+      from: c.from,
+      to,
+      subject: "Reset your Sojournal password",
+      react: ResetPasswordEmail({ url }),
+      replyTo: c.replyTo,
+    });
+    if (error) console.error("email failed", "reset password", error.message);
+    return { id: data?.id, error: error?.message };
+  } catch (err) {
+    console.error("email failed", "reset password", err);
+    return { error: String(err) };
+  }
 }

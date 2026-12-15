@@ -4,6 +4,8 @@
  * Stored in the "routes" table (trip.routeId / trip.routeOrder), which kept its first name.
  */
 import { countryByCode } from "./countries";
+import { distanceMetres } from "./place-match";
+import { daysInclusive } from "./time";
 import { patch } from "./db";
 import { createRoute, setTripRoute } from "./routes";
 import { searchPlaces } from "./services";
@@ -62,3 +64,25 @@ export async function startTrip(input: {
   return trip;
 }
 
+
+/** Words for the gap between two dated places on a trail. */
+export function gapWords(gap: number | null): string | null {
+  if (gap == null) return null;
+  if (gap === -1) return "same day";
+  if (gap === 0) return "next day";
+  if (gap > 0) return `${gap} free day${gap > 1 ? "s" : ""} between`;
+  const n = -gap - 1;
+  return `dates overlap by ${n} day${n > 1 ? "s" : ""}`;
+}
+
+/**
+ * What lies between two places on a trail: how far apart they are, and for dated trips
+ * whether there are free days between them or the dates overlap.
+ */
+export function legBetween(a: Trip, b: Trip): { km: number | null; gapDays: number | null } {
+  const km =
+    a.destination && b.destination ? Math.round(distanceMetres(a.destination, b.destination) / 1000) : null;
+  // -1 = b starts the day a ends; 0 = the next day; above 0 = free days between; below -1 = the dates overlap.
+  const gapDays = a.endDate && b.startDate ? daysInclusive(a.endDate, b.startDate) - 2 : null;
+  return { km, gapDays };
+}

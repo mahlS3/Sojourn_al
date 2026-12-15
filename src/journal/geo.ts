@@ -56,3 +56,26 @@ export function orderByNearness<T extends { lat: number; lng: number }>(stops: T
   }
   return out;
 }
+
+/**
+ * Stops that sit close together, so a day can be planned area by area. Two stops share a
+ * group when a chain of stops each within `withinM` links them. Groups of one are left out.
+ * Each group comes in a sensible walking order, with the rough distance to walk it.
+ */
+export function groupNearby<T extends { lat: number; lng: number }>(stops: T[], withinM = 1200): { stops: T[]; walkM: number }[] {
+  const parent = stops.map((_, i) => i);
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  for (let i = 0; i < stops.length; i++)
+    for (let j = i + 1; j < stops.length; j++) if (distanceMetres(stops[i], stops[j]) <= withinM) parent[find(i)] = find(j);
+  const groups = new Map<number, T[]>();
+  stops.forEach((s, i) => groups.set(find(i), [...(groups.get(find(i)) ?? []), s]));
+  return [...groups.values()]
+    .filter((g) => g.length > 1)
+    .map((g) => {
+      const ordered = orderByNearness(g);
+      let walkM = 0;
+      for (let i = 1; i < ordered.length; i++) walkM += distanceMetres(ordered[i - 1], ordered[i]);
+      return { stops: ordered, walkM: Math.round(walkM) };
+    })
+    .sort((a, b) => b.stops.length - a.stops.length);
+}

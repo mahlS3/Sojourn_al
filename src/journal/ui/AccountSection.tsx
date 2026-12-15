@@ -98,6 +98,34 @@ export default function AccountSection() {
   );
 }
 
+function ForgotPassword({ email }: { email: string }) {
+  const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
+  if (state === "sent")
+    return <p className="text-sm text-muted">If there&apos;s an account for {email.trim()}, a link to choose a new password is on its way. It works for an hour.</p>;
+  return (
+    <p className="text-sm">
+      <button
+        type="button"
+        className="underline"
+        disabled={state === "busy"}
+        onClick={async () => {
+          if (!/.+@.+\..+/.test(email.trim())) return setState("error");
+          setState("busy");
+          try {
+            await authClient.requestPasswordReset({ email: email.trim(), redirectTo: `${location.origin}/app/reset-password` });
+            setState("sent");
+          } catch {
+            setState("error");
+          }
+        }}
+      >
+        {state === "busy" ? "Sending…" : "Forgot your password?"}
+      </button>
+      {state === "error" && <span className="text-accent"> Type your email above first, then tap this again.</span>}
+    </p>
+  );
+}
+
 function SignInForm() {
   const [mode, setMode] = useState<"in" | "up">("up");
   const [name, setName] = useState("");
@@ -198,6 +226,7 @@ function SignInForm() {
         <button className={`${btnPrimary} w-full`} type="submit" disabled={busy}>
           {busy ? "One moment…" : mode === "up" ? "Create account and back up" : "Sign in and restore"}
         </button>
+        {mode === "in" && <ForgotPassword email={email} />}
         <p className="text-xs text-muted">
           See{" "}
           <button type="button" className="underline" onClick={() => go("privacy")}>

@@ -5,7 +5,9 @@ import { ArrowDown, ArrowLeft, ArrowUp, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { countryByCode } from "../countries";
 import { db, patch } from "../db";
-import { moveInTrail, setTripTrail, startTrip, trailSpan, trailStops } from "../trails";
+import { gapWords, legBetween, moveInTrail, setTripTrail, startTrip, trailSpan, trailStops } from "../trails";
+import TrailMap from "./TrailMap";
+import { Fragment } from "react";
 import { prettyDate } from "../time";
 import { isBucketList } from "../trip";
 import { btnGhost, btnPrimary, input, label } from "./bits";
@@ -67,11 +69,21 @@ export default function TrailView({ id }: { id: string }) {
         </p>
       </div>
 
+      {stops.length > 0 && <TrailMap stops={stops} />}
+
       <ol className="space-y-2">
         {stops.map((t, i) => {
           const c = countryByCode(t.destination?.countryCode);
+          const leg = i > 0 ? legBetween(stops[i - 1], t) : null;
+          const legText = leg ? [leg.km != null ? `about ${leg.km.toLocaleString()} km` : null, gapWords(leg.gapDays)].filter(Boolean).join(" · ") : "";
           return (
-            <li key={t.id} className="flex items-center gap-2 rounded-2xl border border-ink/10 bg-card/80 p-3">
+            <Fragment key={t.id}>
+            {legText && (
+              <li aria-hidden={false} className={`ml-6 border-l-2 border-dashed border-ink/20 py-1 pl-3 text-xs ${leg!.gapDays != null && leg!.gapDays < -1 ? "text-accent" : "text-muted"}`}>
+                {legText}
+              </li>
+            )}
+            <li className="flex items-center gap-2 rounded-2xl border border-ink/10 bg-card/80 p-3">
               <span className="w-5 text-sm text-muted">{i + 1}.</span>
               <button className="min-w-0 flex-1 text-left" onClick={() => go(`t/${t.id}`)}>
                 <p className="truncate font-serif text-xl">
@@ -93,6 +105,7 @@ export default function TrailView({ id }: { id: string }) {
                 <X size={14} />
               </button>
             </li>
+            </Fragment>
           );
         })}
       </ol>

@@ -14,7 +14,9 @@ import TripsList from "./TripsList";
 import { useOnline, useRoute } from "./hooks";
 import { authClient } from "@/lib/auth-client";
 import { startNudgeWatch, stopNudgeWatch } from "../nudge";
-import { setSyncUser, startAutoSync } from "../sync";
+import { readSyncState, setSyncUser, startAutoSync } from "../sync";
+import { db } from "../db";
+import { useLiveQuery } from "dexie-react-hooks";
 
 const noop = () => () => {};
 
@@ -28,6 +30,8 @@ export default function JournalApp() {
   const session = authClient.useSession();
   const userId = session.data?.user?.id ?? null;
   const known = !session.isPending && !session.error; // offline: keep the last known account
+  // Changes made with no signal, waiting to back up (only counted when there's an account to back up to).
+  const waiting = useLiveQuery(async () => ((await readSyncState()).userId ? db().outbox.count() : 0), []) ?? 0;
   useEffect(() => {
     if (known) void setSyncUser(userId);
   }, [known, userId]);
@@ -54,7 +58,7 @@ export default function JournalApp() {
     <>
       {!online && (
         <div className="fixed left-1/2 top-2 z-[60] -translate-x-1/2 rounded-full bg-ink px-3 py-1 text-xs text-paper shadow">
-          Offline. Everything still saves on this phone.
+          Offline. Everything still saves on this phone{waiting ? `, and ${waiting} change${waiting > 1 ? "s" : ""} will back up when you're back online` : ""}.
         </div>
       )}
       {top === "t" ? <TripShell route={route} /> : top === "settings" ? <AppSettings /> : top === "privacy" ? <PrivacyView /> : top === "share" ? <ShareView /> : top === "places" ? <AllPlacesMap /> : top === "trail" && route[1] ? <TrailView id={route[1]} /> : top === "import" ? <ImportView /> : top === "join" && route[1] ? <JoinView token={route[1]} /> : <TripsList />}

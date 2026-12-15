@@ -8,6 +8,7 @@ import { drawShareCard, shareCard } from "../share-card";
 import { prettyDate, timeOf } from "../time";
 import { addItem, OWNER } from "../trip";
 import type { Cost, Day, Item, Media, Place, Review, Trip } from "../types";
+import { groupNearby } from "../geo";
 import { Sheet, StatusPill, Thumb, TYPE_EMOJI, btnGhost, btnPrimary, input, money } from "./bits";
 import { go, usePlaces } from "./hooks";
 
@@ -93,6 +94,14 @@ export default function DayView({
       media: media.sort((a, b) => (a.capturedLocal ?? "").localeCompare(b.capturedLocal ?? "")),
     });
   entries.sort(byTime);
+
+  // Stops near each other, so the day can go area by area.
+  const located = items
+    .filter((i) => i.status !== "skipped" && i.placeId)
+    .map((i) => ({ item: i, place: places.get(i.placeId!) }))
+    .filter((x) => x.place && x.place.lat != null && x.place.lng != null)
+    .map((x) => ({ item: x.item, name: x.place!.name, lat: x.place!.lat!, lng: x.place!.lng! }));
+  const nearby = groupNearby(located);
 
   const planned = costs.reduce((s, c) => s + (c.plannedAmount ?? 0), 0);
   const spent = costs.reduce((s, c) => s + (c.actualAmount ?? 0), 0);
@@ -275,6 +284,21 @@ export default function DayView({
           placeholder="stranded, salty, laughing"
         />
       </section>
+
+      {nearby.length > 0 && located.length > 2 && (
+        <section className="mt-6 space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4" aria-label="Close together">
+          <p className="font-medium">Close together</p>
+          <p className="text-sm text-muted">These stops are near each other, so you can do them in one go, in this order.</p>
+          {nearby.map((g, n) => (
+            <p key={n} className="text-sm">
+              {g.stops.map((s) => s.item.title).join(" → ")}
+              <span className="text-muted">
+                {" "}· about {g.walkM < 1000 ? `${Math.round(g.walkM / 50) * 50} m` : `${(g.walkM / 1000).toFixed(1)} km`} on foot
+              </span>
+            </p>
+          ))}
+        </section>
+      )}
 
       <button className={`${btnGhost} mt-6 w-full`} onClick={share} disabled={sharing}>
         <Share2 size={16} /> {sharing ? "Making the card…" : "Share this day"}

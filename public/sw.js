@@ -1,8 +1,9 @@
 /* Sojournal service worker: keeps the app opening with no signal, and receives Android shares. */
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `sojournal-shell-${VERSION}`;
 const STATIC = `sojournal-static-${VERSION}`;
 const SHARED = "sojournal-shared";
+const DATA = "sojournal-data";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -17,7 +18,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("sojournal-") && ![SHELL, STATIC, SHARED].includes(k)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("sojournal-") && ![SHELL, STATIC, SHARED, DATA].includes(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -38,13 +39,29 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) {
+          if (res.ok && url.pathname === "/app") {
             const copy = res.clone();
             caches.open(SHELL).then((c) => c.put("/app", copy));
           }
           return res;
         })
         .catch(() => caches.match("/app", { cacheName: SHELL, ignoreSearch: true })),
+    );
+    return;
+  }
+
+  // Weather and exchange rates: fresh when there's a signal, the last answer when there isn't.
+  if (url.pathname === "/api/weather" || url.pathname === "/api/fx") {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(DATA).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(async () => (await caches.match(req, { cacheName: DATA })) ?? Response.error()),
     );
     return;
   }
