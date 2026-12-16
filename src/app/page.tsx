@@ -12,6 +12,9 @@ const STORY_PHOTOS = [
   { src: "/images/story/bangkok-3.jpg", alt: "A Thai pavilion by a pond in a park", w: 1400, h: 1050, cls: "-rotate-1" },
 ];
 
+const KIT_URL = "https://mshiferaw.gumroad.com/l/iuxgwd?utm_source=website";
+const SHOP_URL = "https://mshiferaw.gumroad.com/?utm_source=website";
+
 const TEMPLATES = [
   { file: "trip-at-a-glance", name: "Trip at a glance", note: "Where, when, who, and one moment to keep." },
   { file: "daily-page", name: "Today", note: "One page a day, two photo boxes and room to ramble." },
@@ -107,6 +110,23 @@ export default function Home() {
               </a>
             ))}
           </div>
+
+          <div className="mt-12 flex flex-col items-start gap-4 rounded-2xl border border-ink/10 bg-paper p-7 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-serif text-2xl">Want the whole scrapbook?</p>
+              <p className="mt-1 text-sm text-muted">
+                The full kit: Canva template, printable pages, stickers and a start-here guide.
+              </p>
+            </div>
+            <a
+              href={KIT_URL}
+              target="_blank"
+              rel="noopener"
+              className="shrink-0 rounded-full bg-ink px-6 py-3 text-sm font-medium text-paper transition hover:opacity-85"
+            >
+              Get the full kit — $6
+            </a>
+          </div>
         </div>
       </section>
 
@@ -137,6 +157,9 @@ export default function Home() {
 
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-10 text-sm text-muted">
         <span className="font-serif text-base text-ink">Sojournal</span>
+        <a href={SHOP_URL} target="_blank" rel="noopener" className="underline-offset-4 hover:text-ink hover:underline">
+          Shop
+        </a>
         <span>Made in pursuit of small moments.</span>
       </footer>
 
