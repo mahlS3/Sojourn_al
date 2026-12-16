@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Logo from "./Logo";
-import { GUMROAD_STORE } from "@/lib/site";
+import { fromWebsite, GUMROAD_STORE } from "@/lib/site";
 
 /** The footer on every page: the wordmark and the few links people look for. */
 export default function SiteFooter() {
@@ -16,7 +16,7 @@ export default function SiteFooter() {
           <Link href="/#styles" className="hover:text-cream">Styles</Link>
           <Link href="/templates" className="hover:text-cream">Free templates</Link>
           <Link href="/journal" className="hover:text-cream">Journal</Link>
-          <a href={GUMROAD_STORE} className="hover:text-cream" rel="noopener">Shop on Gumroad</a>
+          <a href={fromWebsite(GUMROAD_STORE)} className="hover:text-cream" rel="noopener">Shop on Gumroad</a>
           <Link href="/privacy" className="hover:text-cream">Privacy</Link>
         </nav>
       </div>

@@ -11,7 +11,7 @@ import Image from "next/image";
 import SiteFooter from "@/components/SiteFooter";
 import JsonLd from "@/components/JsonLd";
 import type { Metadata } from "next";
-import { GUMROAD_STORE, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+import { fromWebsite, GUMROAD_KIT, GUMROAD_STORE, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -87,6 +87,10 @@ export default function Home() {
           <Link href="/templates" className="mt-14 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 text-cream shadow-lg shadow-ink/15 transition hover:-translate-y-0.5 hover:bg-[#642521]">
             <DownloadSimpleIcon weight="bold" className="size-5" aria-hidden /> Browse all pages &amp; assets
           </Link>
+          <p className="mt-8 text-sm text-muted">Want the whole scrapbook, with Canva template, stickers and a start-here guide?</p>
+          <a href={fromWebsite(GUMROAD_KIT)} rel="noopener" className="mt-3 inline-flex items-center gap-2 rounded-full border border-ink/25 bg-white px-7 py-3 font-medium transition hover:-translate-y-0.5 hover:shadow-md">
+            Get the full kit &mdash; $6
+          </a>
         </div>
       </section>
 

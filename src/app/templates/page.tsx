@@ -5,7 +5,7 @@ import Library from "@/components/Library";
 import SiteFooter from "@/components/SiteFooter";
 import JsonLd from "@/components/JsonLd";
 import { pages, packs } from "@/content/library";
-import { GUMROAD_PRODUCTS, SITE_NAME, SITE_URL } from "@/lib/site";
+import { fromWebsite, GUMROAD_PRODUCTS, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Free printable travel journal templates & stickers",
@@ -70,7 +70,7 @@ export default function TemplatesPage() {
           <p className="mt-2 max-w-xl text-ink/75">The same pages, bundled for GoodNotes, Canva or print. The full kit is $6, and the samples are pay what you like, or nothing.</p>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {GUMROAD_PRODUCTS.map((g) => (
-              <a key={g.url} href={g.url} rel="noopener" className="group flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-ink/10 transition hover:-translate-y-0.5 hover:shadow-md">
+              <a key={g.url} href={fromWebsite(g.url)} rel="noopener" className="group flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-ink/10 transition hover:-translate-y-0.5 hover:shadow-md">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={g.image} alt={`${g.name} on Gumroad`} loading="lazy" className="size-20 shrink-0 rounded-lg object-cover" />
                 <span>

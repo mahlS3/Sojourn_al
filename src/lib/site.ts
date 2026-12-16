@@ -14,6 +14,10 @@ export const SITE_DESCRIPTION =
 
 /** The Sojournal shop on Gumroad, and the listings that are published there. */
 export const GUMROAD_STORE = "https://sojournalstudio.gumroad.com";
+export const GUMROAD_KIT = "https://sojournalstudio.gumroad.com/l/iuxgwd";
+
+/** Tags a Gumroad link users click, so their views and sales show as "website" in Gumroad analytics. */
+export const fromWebsite = (url: string) => `${url}?utm_source=website`;
 
 export const GUMROAD_PRODUCTS = [
   {
