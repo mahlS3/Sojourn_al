@@ -154,6 +154,14 @@ const kitPages: TemplatePage[] = [
     ["05-checker-photo", "Checker photo"],
     ["06-start-here", "Start here"],
   ]),
+  ...kit("film", "Film roll", "#1c1a18", [
+    ["01-cover", "Film cover"],
+    ["02-black-frames", "After hours"],
+    ["03-kraft-film-strips", "Kraft film strips"],
+    ["04-four-frames", "Four frames"],
+    ["05-film-reel", "On reel"],
+    ["06-start-here", "Start here"],
+  ]),
 ];
 
 export const pages: TemplatePage[] = [...kitPages, ...canvaPages, ...vibePages, ...generatedPages];
