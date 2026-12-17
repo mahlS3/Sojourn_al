@@ -79,3 +79,31 @@ export function groupNearby<T extends { lat: number; lng: number }>(stops: T[], 
     })
     .sort((a, b) => b.stops.length - a.stops.length);
 }
+
+/**
+ * The leg between two stops, from straight-line distance with a detour allowance
+ * (streets are rarely straight). On foot under 2 km, otherwise by car or taxi.
+ */
+export function legBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const metres = distanceMetres(a, b) * 1.3;
+  const walk = metres < 2000;
+  const minutes = Math.max(1, Math.round(walk ? metres / 75 : metres / 400 + 5));
+  const dist = metres < 1000 ? `${Math.max(50, Math.round(metres / 50) * 50)} m` : `${(metres / 1000).toFixed(1)} km`;
+  const time = minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60 ? `${minutes % 60} min` : ""}`.trim();
+  return { metres: Math.round(metres), minutes, walk, label: `${dist} · about ${time} ${walk ? "on foot" : "by car"}` };
+}
+
+/**
+ * Google Maps directions through the day's stops, in the order given.
+ * Google takes up to nine stops between the first and the last.
+ */
+export function googleMapsRoute(stops: { lat: number; lng: number }[], walking: boolean): string | null {
+  if (stops.length < 2) return null;
+  const ll = (s: { lat: number; lng: number }) => `${s.lat.toFixed(6)},${s.lng.toFixed(6)}`;
+  const first = stops[0];
+  const last = stops[stops.length - 1];
+  const middle = stops.slice(1, -1).slice(0, 9);
+  const q = new URLSearchParams({ api: "1", origin: ll(first), destination: ll(last), travelmode: walking ? "walking" : "driving" });
+  if (middle.length) q.set("waypoints", middle.map(ll).join("|"));
+  return `https://www.google.com/maps/dir/?${q.toString()}`;
+}

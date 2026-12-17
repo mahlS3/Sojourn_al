@@ -1,14 +1,14 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { AlertTriangle, Check, ChevronLeft, ChevronRight, Clock, Lock, LockOpen, Share2, Star } from "lucide-react";
-import { useRef, useState } from "react";
+import { AlertTriangle, Check, ChevronLeft, ChevronRight, Clock, Lock, LockOpen, Map as MapIcon, Share2, Star } from "lucide-react";
+import { Fragment, useRef, useState } from "react";
 import { db, patch, save, uuid } from "../db";
 import { drawShareCard, shareCard } from "../share-card";
 import { prettyDate, timeOf } from "../time";
 import { addItem, OWNER } from "../trip";
 import type { Cost, Day, Item, Media, Place, Review, Trip } from "../types";
-import { groupNearby } from "../geo";
+import { googleMapsRoute, groupNearby, legBetween } from "../geo";
 import { Sheet, StatusPill, Thumb, TYPE_EMOJI, btnGhost, btnPrimary, input, money } from "./bits";
 import { go, usePlaces } from "./hooks";
 
@@ -102,6 +102,24 @@ export default function DayView({
     .filter((x) => x.place && x.place.lat != null && x.place.lng != null)
     .map((x) => ({ item: x.item, name: x.place!.name, lat: x.place!.lat!, lng: x.place!.lng! }));
   const nearby = groupNearby(located);
+
+  // The day's route in timeline order, for the leg lines and Google Maps.
+  const spotOf = (item: Item) => {
+    if (item.status === "skipped" || !item.placeId) return null;
+    const p = places.get(item.placeId);
+    return p && p.lat != null && p.lng != null ? { lat: p.lat, lng: p.lng } : null;
+  };
+  const routeStops = entries.flatMap((e) => (e.kind === "item" ? [spotOf(e.item)].filter((x) => x !== null) : []));
+  const allShort = routeStops.every((s, i) => i === 0 || legBetween(routeStops[i - 1], s).walk);
+  const mapsUrl = googleMapsRoute(routeStops, allShort);
+  const legs = new Map<string, string>();
+  let prevSpot: { lat: number; lng: number } | null = null;
+  for (const e of entries) {
+    if (e.kind !== "item") continue;
+    const here = spotOf(e.item);
+    if (here && prevSpot) legs.set(e.item.id, legBetween(prevSpot, here).label);
+    if (here) prevSpot = here;
+  }
 
   const planned = costs.reduce((s, c) => s + (c.plannedAmount ?? 0), 0);
   const spent = costs.reduce((s, c) => s + (c.actualAmount ?? 0), 0);
@@ -213,8 +231,11 @@ export default function DayView({
         <ol className="relative space-y-3 border-l border-dashed border-ink/20 pl-4">
           {entries.map((e, idx) =>
             e.kind === "item" ? (
+              <Fragment key={e.item.id}>
+              {legs.has(e.item.id) && (
+                <li className="relative -my-1 pl-1 text-xs text-muted">↓ {legs.get(e.item.id)}</li>
+              )}
               <ItemRow
-                key={e.item.id}
                 trip={trip}
                 item={e.item}
                 place={e.item.placeId ? places.get(e.item.placeId) : undefined}
@@ -222,6 +243,7 @@ export default function DayView({
                 review={reviews.get(e.item.id)}
                 cost={costs.find((c) => c.itemId === e.item.id)}
               />
+              </Fragment>
             ) : (
               <li key={`p${idx}`} className="relative">
                 <span className="absolute -left-[22px] top-2 h-2.5 w-2.5 rounded-full border border-ink/30 bg-paper" />
@@ -235,6 +257,17 @@ export default function DayView({
             ),
           )}
         </ol>
+      )}
+
+      {mapsUrl && (
+        <a
+          href={mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${btnGhost} mt-4 w-full`}
+        >
+          <MapIcon size={16} /> Open today&apos;s route in Google Maps
+        </a>
       )}
 
       <form onSubmit={quickAdd} className="mt-6 flex gap-2">
