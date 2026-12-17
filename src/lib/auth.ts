@@ -5,16 +5,25 @@ import { sendPasswordResetEmail } from "./email";
 
 /**
  * Accounts, on the same Supabase Postgres as the live site.
- * Production sets BETTER_AUTH_URL. Previews don't, so there the address is read from each
- * request, limited to this deployment's own Vercel hosts (and localhost for development).
+ * The site answers on more than one address (sojourn-al-studio.vercel.app and the older
+ * sojournal-six.vercel.app), so the address is read from each request, limited to the
+ * live addresses, this deployment's own Vercel hosts, and localhost for development.
  */
-const hosts = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, "localhost:3000", "127.0.0.1:3000"].filter(
-  (h): h is string => !!h,
-);
+const hostOf = (u?: string) => (u ? u.replace(/^https?:\/\//, "").replace(/\/.*$/, "") : undefined);
+const hosts = [
+  "sojourn-al-studio.vercel.app",
+  "sojournal-six.vercel.app",
+  hostOf(process.env.BETTER_AUTH_URL),
+  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  process.env.VERCEL_URL,
+  process.env.VERCEL_BRANCH_URL,
+  "localhost:3000",
+  "127.0.0.1:3000",
+].filter((h): h is string => !!h);
 
 export const auth = betterAuth({
   database: pool,
-  baseURL: process.env.BETTER_AUTH_URL ?? { allowedHosts: hosts },
+  baseURL: { allowedHosts: hosts },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
