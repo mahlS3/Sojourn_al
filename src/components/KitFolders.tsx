@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { track } from "@vercel/analytics";
 import { ArrowLeft, ArrowRight, DownloadSimple, X } from "@phosphor-icons/react";
@@ -18,6 +18,19 @@ type Kit = { name: string; pages: TemplatePage[]; color: (typeof FOLDERS)[number
 
 const ease = [0.7, 0, 0.2, 1] as const;
 
+/** True on desktop-width screens. Phones get stacked horizontal folders, desktops tall vertical ones. */
+function useWide() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia("(min-width: 768px)");
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia("(min-width: 768px)").matches,
+    () => false,
+  );
+}
+
 export default function KitFolders({ pages }: { pages: TemplatePage[] }) {
   const kits: Kit[] = [...new Set(pages.map((p) => p.group))].map((name, i) => ({
     name,
@@ -27,17 +40,61 @@ export default function KitFolders({ pages }: { pages: TemplatePage[] }) {
   const [open, setOpen] = useState<string | null>(null);
   const kit = kits.find((k) => k.name === open) ?? null;
 
+  const wide = useWide();
+  const openKit = (name: string) => {
+    setOpen(name);
+    track("open_kit", { kit: name });
+  };
+
   return (
     <>
+      {wide ? (
+        <ul aria-label="Kits" className="flex items-end pr-8 pt-6">
+          {kits.map((k, i) => (
+            <li key={k.name} className="relative min-w-0 flex-1 -ml-5 first:ml-0" style={{ zIndex: kits.length - i }}>
+              <motion.button
+                layoutId={`folder-${k.name}`}
+                onClick={() => openKit(k.name)}
+                whileHover={{ y: -22 }}
+                transition={{ duration: 0.5, ease }}
+                className="group relative block h-[min(76vh,700px)] w-full rounded-l-sm rounded-tr-xl text-left shadow-[10px_0_24px_rgba(29,18,14,0.28)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#A4BCD4]"
+                style={{ background: k.color.bg, color: k.color.fg }}
+                aria-label={`Open the ${k.name} kit, ${k.pages.length} pages`}
+              >
+                {/* the tab that sticks out on the right, lower for each folder */}
+                <span
+                  aria-hidden
+                  className="absolute -right-7 top-[var(--tab)] flex h-36 w-7 items-center justify-center rounded-r-xl text-[10px] uppercase tracking-[0.25em] [writing-mode:vertical-rl]"
+                  style={{ background: k.color.bg, "--tab": `${6 + (i % 5) * 11}%` } as CSSProperties}
+                >
+                  Kit_{String(i + 1).padStart(2, "0")} //
+                </span>
+                <span className="absolute bottom-[56%] left-4 top-5 overflow-hidden whitespace-nowrap font-serif text-3xl leading-none [writing-mode:vertical-rl] rotate-180 lg:text-4xl">
+                  {k.name}
+                </span>
+                {k.pages[0] && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={k.pages[0].preview}
+                    alt=""
+                    loading="lazy"
+                    className="absolute left-3 top-[46%] h-[calc(54%-3.5rem)] w-[calc(100%-1.5rem)] rounded-sm object-cover opacity-90 shadow-md transition duration-700 group-hover:opacity-100"
+                  />
+                )}
+                <span className="absolute bottom-5 left-4 text-[10px] uppercase tracking-[0.25em] opacity-75">
+                  File_{String(i + 1).padStart(2, "0")} · {k.pages.length}p
+                </span>
+              </motion.button>
+            </li>
+          ))}
+        </ul>
+      ) : (
       <ul aria-label="Kits" className="relative pb-6">
         {kits.map((k, i) => (
           <li key={k.name} className="relative -mt-14 first:mt-0" style={{ zIndex: i }}>
             <motion.button
               layoutId={`folder-${k.name}`}
-              onClick={() => {
-                setOpen(k.name);
-                track("open_kit", { kit: k.name });
-              }}
+              onClick={() => openKit(k.name)}
               whileHover={{ y: -18 }}
               transition={{ duration: 0.5, ease }}
               className="group relative block w-full text-left focus-visible:outline-none"
@@ -76,6 +133,7 @@ export default function KitFolders({ pages }: { pages: TemplatePage[] }) {
           </li>
         ))}
       </ul>
+      )}
 
       <AnimatePresence>{kit && <KitView key={kit.name} kit={kit} onClose={() => setOpen(null)} />}</AnimatePresence>
     </>
