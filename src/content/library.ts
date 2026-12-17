@@ -138,7 +138,7 @@ const kit = (id: string, group: string, swatch: string, items: [string, string][
   }));
 
 const kitPages: TemplatePage[] = [
-  ...kit("mocha", "Mocha kit", "#6b4a35", [
+  ...kit("mocha", "Mocha diary", "#6b4a35", [
     ["01-cover", "Mocha cover"],
     ["02-cafe-grid", "Cafe grid"],
     ["03-see-good", "See good"],
@@ -146,7 +146,7 @@ const kitPages: TemplatePage[] = [
     ["05-menu-board", "Menu board"],
     ["06-start-here", "Start here"],
   ]),
-  ...kit("matcha", "Matcha kit", "#4b6b4a", [
+  ...kit("matcha", "Matcha diary", "#4b6b4a", [
     ["01-cover", "Checker cover"],
     ["02-affirmation", "Affirmation poster"],
     ["03-grid-collage", "Grid collage"],
