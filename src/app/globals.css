@@ -88,3 +88,17 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Numbered stops on the app's day route map */
+.leaflet-tooltip.route-num {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  color: #fff;
+  font-weight: 600;
+  font-size: 12px;
+}
+.leaflet-tooltip.route-num::before {
+  display: none;
+}
