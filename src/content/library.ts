@@ -162,6 +162,18 @@ const kitPages: TemplatePage[] = [
     ["05-film-reel", "On reel"],
     ["06-start-here", "Start here"],
   ]),
+  ...kit("bangkok", "Bangkok", "#243220", [
+    ["01-cover", "Bangkok cover"],
+    ["02-strips", "Through my phone"],
+    ["03-green-hour", "Green hour"],
+    ["04-slow", "Slow"],
+    ["05-currently-playing", "Currently playing"],
+    ["06-three-stacked", "In-between hours"],
+    ["07-in-the-moment", "In the moment"],
+    ["08-start-here", "Start here"],
+    ["09-cafe-days", "Cafe days"],
+    ["10-day-2", "Day 2 itinerary"],
+  ]),
 ];
 
 export const pages: TemplatePage[] = [...kitPages, ...canvaPages, ...vibePages, ...generatedPages];
