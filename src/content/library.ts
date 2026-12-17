@@ -125,7 +125,38 @@ const generatedPages: TemplatePage[] = themes.flatMap((t) =>
   })),
 );
 
-export const pages: TemplatePage[] = [...canvaPages, ...vibePages, ...generatedPages];
+/** Free kits designed in Canva, exported page by page as 1080x1350 PNGs. */
+const kit = (id: string, group: string, swatch: string, items: [string, string][]): TemplatePage[] =>
+  items.map(([file, name]) => ({
+    slug: `kit-${id}-${file}`,
+    name,
+    group,
+    swatch,
+    preview: `/templates/kits/${id}/${file}.png`,
+    file: `/templates/kits/${id}/${file}.png`,
+    format: "PNG",
+  }));
+
+const kitPages: TemplatePage[] = [
+  ...kit("mocha", "Mocha kit", "#6b4a35", [
+    ["01-cover", "Mocha cover"],
+    ["02-cafe-grid", "Cafe grid"],
+    ["03-see-good", "See good"],
+    ["04-sepia-bloom", "Sepia bloom"],
+    ["05-menu-board", "Menu board"],
+    ["06-start-here", "Start here"],
+  ]),
+  ...kit("matcha", "Matcha kit", "#4b6b4a", [
+    ["01-cover", "Checker cover"],
+    ["02-affirmation", "Affirmation poster"],
+    ["03-grid-collage", "Grid collage"],
+    ["04-now-spinning", "Now spinning"],
+    ["05-checker-photo", "Checker photo"],
+    ["06-start-here", "Start here"],
+  ]),
+];
+
+export const pages: TemplatePage[] = [...kitPages, ...canvaPages, ...vibePages, ...generatedPages];
 
 /** Filter chips: one per group, in the order the pages list them. */
 export const groups = [...new Map(pages.map((p) => [p.group, p.swatch])).entries()].map(([name, swatch]) => ({ name, swatch }));
