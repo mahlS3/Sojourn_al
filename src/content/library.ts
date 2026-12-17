@@ -156,10 +156,10 @@ const kitPages: TemplatePage[] = [
   ]),
   ...kit("film", "Film roll", "#1c1a18", [
     ["01-cover", "Film cover"],
-    ["02-black-frames", "After hours"],
-    ["03-kraft-film-strips", "Kraft film strips"],
-    ["04-four-frames", "Four frames"],
-    ["05-film-reel", "On reel"],
+    ["02-black-frames", "Contact sheet"],
+    ["03-kraft-film-strips", "Slides from the trip"],
+    ["04-four-frames", "Souvenirs on 35mm"],
+    ["05-film-reel", "After hours"],
     ["06-start-here", "Start here"],
   ]),
   ...kit("bangkok", "Bangkok", "#243220", [
