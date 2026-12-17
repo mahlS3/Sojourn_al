@@ -80,3 +80,11 @@ body {
   .blob, .marquee { animation: none; }
 }
 
+
+/* Journal app */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

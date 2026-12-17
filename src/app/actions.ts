@@ -20,6 +20,11 @@ export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promis
     return { ok: false, message: "Tick the box so we know it's okay to email you." };
   }
 
+  // Previews share the live database, so they never write to the real waitlist or send the welcome.
+  if (process.env.VERCEL_ENV === "preview") {
+    return { ok: false, message: "This is a test copy of the site, so nothing was saved. Join on the live site instead." };
+  }
+
   try {
     await ensureSchema();
     const { rowCount } = await pool.query(

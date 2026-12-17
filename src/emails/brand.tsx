@@ -34,7 +34,18 @@ export const styles = {
 };
 
 /** The shared frame: warm paper, the wordmark, a red ribbon and a navy footer. */
-export function Layout({ preview, unsubscribeUrl, children }: { preview: string; unsubscribeUrl?: string; children: ReactNode }) {
+export function Layout({
+  preview,
+  unsubscribeUrl,
+  footer,
+  children,
+}: {
+  preview: string;
+  unsubscribeUrl?: string;
+  /** Replaces the waitlist footer, for account emails like a password reset. */
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <Html lang="en">
       <Head />
@@ -55,6 +66,9 @@ export function Layout({ preview, unsubscribeUrl, children }: { preview: string;
           <Section style={{ padding: "32px 36px 12px" }}>{children}</Section>
           <Hr style={{ borderColor: colors.cream, margin: "8px 36px" }} />
           <Section style={{ backgroundColor: colors.navy, padding: "22px 36px" }}>
+            {footer ? (
+              <Text style={{ ...styles.small, color: colors.cream }}>{footer}</Text>
+            ) : (
             <Text style={{ ...styles.small, color: colors.cream }}>
               Made in pursuit of small moments. You&apos;re getting this because you dropped your email in at{" "}
               <Link href={SITE_URL} style={{ color: colors.coral }}>Sojournal</Link>.{" "}
@@ -66,6 +80,7 @@ export function Layout({ preview, unsubscribeUrl, children }: { preview: string;
               {" "}any time, or read how we look after your email in our{" "}
               <Link href={`${SITE_URL}/privacy`} style={{ color: colors.coral }}>privacy note</Link>.
             </Text>
+            )}
           </Section>
         </Container>
       </Body>

@@ -25,3 +25,15 @@ Other scripts: `npm run build`, `npm start`, `npm run lint`, `npm run templates`
 - `pdf-lib` (dev): generates the free templates
 
 The waitlist and Better Auth share one Postgres database: Supabase in production (connected through Vercel, which sets `POSTGRES_URL`), any Postgres locally. Missing tables are created on first use, with row level security switched on so Supabase's public REST API can't read them.
+
+## The journal app (Phase 1)
+
+The app lives at `/app`. It is local-first: everything is saved on the phone in IndexedDB (Dexie) and works with no signal.
+
+- `src/journal/`: data model, on-device store with a sync outbox, photo import, place matching, link capture, routes, money, packing and the nearby nudge.
+- `src/journal/ui/`: the screens. One page (`/app`) with hash routes, so a single cached copy opens every screen offline.
+- `public/sw.js`: service worker. Keeps `/app` for offline use and receives Android "Share to Sojournal".
+- `src/app/api/`: link previews, sign-in (Better Auth), online backup (`sync`), and free services for place search (`places`), weather (`weather`) and exchange rates (`fx`).
+- `npm test` runs the journal tests.
+
+Load "the Bangkok test trip" from the trips screen to try it.

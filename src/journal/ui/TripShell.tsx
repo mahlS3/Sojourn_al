@@ -1,0 +1,228 @@
+"use client";
+
+import { useLiveQuery } from "dexie-react-hooks";
+import { ArrowLeft, BookOpen, CalendarDays, Compass, Ticket, Wallet, Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { db } from "../db";
+import { prettyDate, todayIn } from "../time";
+import { isBucketList } from "../trip";
+import BookingsView from "./BookingsView";
+import BucketView, { SavesView } from "./BucketView";
+import BudgetView from "./BudgetView";
+import CaptureSheet from "./CaptureSheet";
+import DayStrip from "./DayStrip";
+import DayView from "./DayView";
+import InboxView from "./InboxView";
+import ItemDetail from "./ItemDetail";
+import JournalView from "./JournalView";
+import MapView from "./MapView";
+import PinnedNoteView from "./PinnedNoteView";
+import TripInfo from "./TripInfo";
+import TripSettings from "./TripSettings";
+import { go, useDays, useTrip } from "./hooks";
+
+export default function TripShell({ route }: { route: string[] }) {
+  const [, tripId, section, arg] = route;
+  const trip = useTrip(tripId);
+  const days = useDays(tripId);
+  const [captureOpen, setCaptureOpen] = useState(false);
+  const stripRef = useRef<HTMLDivElement>(null);
+
+  const counts = useLiveQuery(async () => {
+    if (!tripId) return { inbox: 0, undated: 0, filled: new Set<string>() };
+    const [items, media] = await Promise.all([
+      db().items.where("tripId").equals(tripId).toArray(),
+      db().media.where("tripId").equals(tripId).toArray(),
+    ]);
+    return {
+      inbox: items.filter((i) => !i.deleted && !i.dayId).length,
+      undated: media.filter((m) => !m.deleted && !m.dayId && !m.deviceOnly).length,
+      filled: new Set(
+        [...items.filter((i) => !i.deleted), ...media.filter((m) => !m.deleted && !m.deviceOnly)]
+          .map((x) => x.dayId)
+          .filter((x): x is string => !!x),
+      ),
+    };
+  }, [tripId]);
+
+  // Pick a day when the trip opens: today if the trip is on, else day one.
+  useEffect(() => {
+    if (!trip || section) return;
+    if (isBucketList(trip)) return go(`t/${trip.id}/plan`, true);
+    if (!days.length) return;
+    const today = todayIn(trip.timeZone);
+    const d = days.find((x) => x.date === today) ?? days[0];
+    go(`t/${trip.id}/d/${d.date}`, true);
+  }, [trip, days, section]);
+
+  const currentDate = section === "d" ? arg : null;
+  useEffect(() => {
+    if (!currentDate || !stripRef.current) return;
+    const el = stripRef.current.querySelector<HTMLElement>(`[data-date="${currentDate}"]`);
+    el?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  }, [currentDate]);
+
+  if (trip === undefined) return null;
+  if (trip === null)
+    return (
+      <main className="mx-auto max-w-md p-8 text-center">
+        <p className="font-serif text-2xl">This trip isn&apos;t on this device.</p>
+        <button className="mt-4 underline" onClick={() => go("")}>
+          Back to trips
+        </button>
+      </main>
+    );
+
+  const day = currentDate ? days.find((d) => d.date === currentDate) : undefined;
+  const dayIndex = day ? days.indexOf(day) : -1;
+
+  const bucket = isBucketList(trip);
+  const planPath = bucket ? `t/${trip.id}/plan` : `t/${trip.id}/d/${currentDate ?? days[0]?.date ?? ""}`;
+  // Five tabs for every trip. Older links (info, note, saves, undated) land on the tab they belong to.
+  const TAB_OF: Record<string, string> = {
+    overview: "overview",
+    info: "overview",
+    note: "overview",
+    settings: "overview",
+    d: "plan",
+    plan: "plan",
+    inbox: "plan",
+    map: "plan",
+    i: "plan",
+    bookings: "bookings",
+    budget: "budget",
+    journal: "journal",
+    saves: "journal",
+    undated: "journal",
+  };
+  const tab = TAB_OF[section ?? ""] ?? "plan";
+  const tabs = [
+    { key: "overview", label: "Overview", icon: Compass, path: `t/${trip.id}/overview`, n: undefined as number | undefined },
+    { key: "plan", label: "Plan", icon: CalendarDays, path: planPath, n: bucket ? undefined : counts?.inbox },
+    { key: "bookings", label: "Bookings", icon: Ticket, path: `t/${trip.id}/bookings`, n: undefined },
+    { key: "budget", label: "Budget", icon: Wallet, path: `t/${trip.id}/budget`, n: undefined },
+    { key: "journal", label: "Journal", icon: BookOpen, path: `t/${trip.id}/journal`, n: bucket ? undefined : counts?.undated },
+  ];
+  const subTabs =
+    tab === "plan" && section !== "i"
+      ? bucket
+        ? [
+            { key: "plan", label: "Ideas", path: `t/${trip.id}/plan` },
+            { key: "map", label: "Map", path: `t/${trip.id}/map` },
+          ]
+        : [
+            { key: "d", label: "Days", path: planPath },
+            { key: "inbox", label: counts?.inbox ? `Ideas (${counts.inbox})` : "Ideas", path: `t/${trip.id}/inbox` },
+            { key: "map", label: "Map", path: `t/${trip.id}/map` },
+          ]
+      : null;
+
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col">
+      <header className="sticky top-0 z-30 border-b border-ink/10 bg-paper/95 backdrop-blur">
+        <div className="flex items-center gap-2 px-3 pt-3">
+          <button className="rounded-full p-2 hover:bg-ink/5" aria-label="All trips" onClick={() => go("")}>
+            <ArrowLeft size={20} />
+          </button>
+          <button className="min-w-0 flex-1 text-left" onClick={() => go(`t/${trip.id}/settings`)}>
+            <p className="truncate font-serif text-xl leading-tight">{trip.title}</p>
+            <p className="text-xs text-muted">
+              {bucket
+                ? "Bucket list · no dates yet"
+                : `${prettyDate(trip.startDate, false)} – ${prettyDate(trip.endDate, false)} · ${trip.timeZone}`}
+            </p>
+          </button>
+        </div>
+        {subTabs && (
+          <div className="flex gap-1 px-4 pb-2 pt-2" role="tablist" aria-label="Plan views">
+            {subTabs.map((t) => (
+              <button
+                key={t.key}
+                role="tab"
+                aria-selected={section === t.key}
+                onClick={() => go(t.path, true)}
+                className={`rounded-full px-3 py-1 text-sm ${section === t.key ? "bg-ink text-paper" : "text-muted hover:bg-ink/5"}`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        )}
+        {section === "d" && (
+          <DayStrip
+            stripRef={stripRef}
+            days={days}
+            current={currentDate}
+            today={todayIn(trip.timeZone)}
+            filled={counts?.filled}
+            onPick={(d) => go(`t/${trip.id}/d/${d.date}`, true)}
+          />
+        )}
+      </header>
+
+      <main className="flex-1 px-4 pb-44 pt-4">
+        {section === "d" && day && (
+          <DayView
+            trip={trip}
+            day={day}
+            dayNumber={dayIndex + 1}
+            onPrev={dayIndex > 0 ? () => go(`t/${trip.id}/d/${days[dayIndex - 1].date}`, true) : undefined}
+            onNext={dayIndex < days.length - 1 ? () => go(`t/${trip.id}/d/${days[dayIndex + 1].date}`, true) : undefined}
+          />
+        )}
+        {section === "plan" && <BucketView trip={trip} />}
+        {tab === "journal" && (bucket ? <SavesView trip={trip} /> : <JournalView trip={trip} days={days} />)}
+        {section === "inbox" && <InboxView trip={trip} days={days} />}
+        {section === "bookings" && <BookingsView trip={trip} />}
+        {section === "budget" && <BudgetView trip={trip} />}
+        {section === "map" && <MapView trip={trip} />}
+        {section === "note" && <PinnedNoteView trip={trip} />}
+        {section === "i" && arg && <ItemDetail trip={trip} itemId={arg} days={days} />}
+        {section === "settings" && <TripSettings trip={trip} />}
+        {(section === "info" || section === "overview") && <TripInfo trip={trip} />}
+      </main>
+
+      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 mx-auto flex max-w-md justify-end px-4 pb-[env(safe-area-inset-bottom)]">
+        <button
+          onClick={() => setCaptureOpen(true)}
+          aria-label="Add photos, a link or a note"
+          className="pointer-events-auto grid h-14 w-14 place-items-center rounded-full bg-ink text-paper shadow-[0_10px_24px_-8px_rgba(23,43,70,0.55)] transition active:scale-95"
+        >
+          <Plus size={28} />
+        </button>
+      </div>
+
+      <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-ink/10 bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <ul className="grid grid-cols-5">
+          {tabs.map((t) => {
+            const active = tab === t.key;
+            const Icon = t.icon;
+            return (
+              <li key={t.key}>
+                <button
+                  onClick={() => go(t.path)}
+                  className={`relative flex w-full flex-col items-center gap-0.5 py-2.5 text-[11px] ${active ? "text-ink" : "text-muted"}`}
+                >
+                  <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />
+                  {t.label}
+                  {!!t.n && (
+                    <span className="absolute right-3 top-1.5 min-w-4 rounded-full bg-accent px-1 text-[10px] font-semibold text-white">
+                      {t.n}
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <CaptureSheet
+        open={captureOpen}
+        onClose={() => setCaptureOpen(false)}
+        trip={trip}
+        day={section === "d" ? day ?? null : null}
+      />
+    </div>
+  );
+}
