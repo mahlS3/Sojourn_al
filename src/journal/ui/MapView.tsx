@@ -107,13 +107,14 @@ export default function MapView({ trip }: { trip: Trip }) {
   useEffect(() => {
     const lib = L.current;
     if (!ready || !lib || !map.current || !layer.current) return;
-    layer.current.clearLayers();
+    const group = layer.current;
+    group.clearLayers();
     if (dayId) {
       const stops = route ?? [];
       if (stops.length > 1)
         lib
           .polyline(stops.map((p) => [p.lat, p.lng] as [number, number]), { color: "#172b46", weight: 3, opacity: 0.8, dashArray: "6 6" })
-          .addTo(layer.current);
+          .addTo(group);
       stops.forEach((p, n) => {
         const leg = n > 0 ? legBetween(stops[n - 1], p).label : "";
         lib
@@ -122,7 +123,7 @@ export default function MapView({ trip }: { trip: Trip }) {
           .bindPopup(
             `<strong>${n + 1}. ${esc(p.name)}</strong>${p.time ? ` · ${esc(p.time)}` : ""}${leg ? `<br/>${esc(leg)} from the stop before` : ""}<br/><a href="#/t/${trip.id}/i/${p.itemId}">Open</a>`,
           )
-          .addTo(layer.current);
+          .addTo(group);
       });
       if (stops.length) map.current.fitBounds(lib.latLngBounds(stops.map((p) => [p.lat, p.lng])), { padding: [40, 40], maxZoom: 16 });
       return;
@@ -138,7 +139,7 @@ export default function MapView({ trip }: { trip: Trip }) {
       lib
         .circleMarker([p.lat, p.lng], { radius: 9, color: "#fff", weight: 2, fillColor: color, fillOpacity: 0.95 })
         .bindPopup(`<strong>${esc(p.name)}</strong><br/>${links}`)
-        .addTo(layer.current);
+        .addTo(group);
     }
     if (shown.length) map.current.fitBounds(lib.latLngBounds(shown.map((p) => [p.lat, p.lng])), { padding: [30, 30], maxZoom: 15 });
   }, [shown, ready, trip.id, dayId, route]);
