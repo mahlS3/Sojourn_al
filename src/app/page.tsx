@@ -5,7 +5,8 @@ import Reveal from "@/components/Reveal";
 import Hero from "@/components/Hero";
 import StyleGallery from "@/components/StyleGallery";
 import Marquee from "@/components/Marquee";
-import { featured } from "@/content/library";
+import { pages as templatePages } from "@/content/library";
+import KitFolders from "@/components/KitFolders";
 import { posts } from "@/content/journal";
 import Image from "next/image";
 import SiteFooter from "@/components/SiteFooter";
@@ -40,7 +41,6 @@ const STRUCTURED_DATA = {
   ],
 };
 
-const TILT = ["-rotate-6 translate-y-3", "-rotate-2", "rotate-2", "rotate-6 translate-y-3"];
 
 const COMING = [
   { icon: PaintBrushIcon, name: "Scrapbook editor", note: "Drag photos, stickers and notes onto a page, in any style." },
@@ -70,19 +70,8 @@ export default function Home() {
           <p className="mx-auto mt-4 max-w-lg text-lg text-muted">
             The My trip in review kit, sticker packs and Bangkok cut-outs. Print them, stick them in a notebook, decorate them however you like.
           </p>
-          <div className="mx-auto mt-14 flex max-w-4xl justify-center -space-x-6 sm:-space-x-10">
-            {featured.map((p, i) => (
-              <Reveal key={p.slug} delay={i * 0.12} from={{ x: (1.5 - i) * 140, y: 40, rotate: 0, scale: 0.85 }} className="w-1/4 shrink-0">
-              <Link
-                href="/templates"
-                aria-label={`Browse templates: ${p.name}`}
-                className={`${TILT[i]} block transition duration-300 hover:z-10 hover:-translate-y-3 hover:rotate-0 hover:scale-105`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.preview} alt={`${p.name}, a free printable travel journal page`} loading="lazy" className="block aspect-[595/842] w-full rounded-md bg-white object-cover shadow-xl ring-1 ring-black/10" />
-              </Link>
-              </Reveal>
-            ))}
+          <div className="mt-14 text-left">
+            <KitFolders pages={templatePages} />
           </div>
           <Link href="/templates" className="mt-14 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 text-cream shadow-lg shadow-ink/15 transition hover:-translate-y-0.5 hover:bg-[#642521]">
             <DownloadSimpleIcon weight="bold" className="size-5" aria-hidden /> Browse all pages &amp; assets
