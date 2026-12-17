@@ -4,6 +4,7 @@ import { track } from "@vercel/analytics";
 import { DownloadSimple, FileZip } from "@phosphor-icons/react";
 import { assetKinds, assets, groups, packs, pages } from "@/content/library";
 import { Button } from "@/components/ui/button";
+import KitFolders from "@/components/KitFolders";
 
 type Tab = "pages" | "assets" | "packs";
 
@@ -26,6 +27,7 @@ export default function Library() {
   const [tab, setTab] = useState<Tab>("pages");
   const [group, setGroup] = useState("all");
   const [kind, setKind] = useState("all");
+  const [view, setView] = useState<"folders" | "grid">("folders");
   const shownPages = group === "all" ? pages : pages.filter((p) => p.group === group);
   const shownAssets = kind === "all" ? assets : assets.filter((a) => a.kind === kind);
 
@@ -49,6 +51,17 @@ export default function Library() {
       </div>
 
       {tab === "pages" && (
+        <div className="mt-6 flex gap-2" aria-label="View">
+          <button onClick={() => setView("folders")} className={pill(view === "folders")}>Kits</button>
+          <button onClick={() => setView("grid")} className={pill(view === "grid")}>Every page</button>
+        </div>
+      )}
+
+      {tab === "pages" && view === "folders" && (
+        <div className="mt-10"><KitFolders pages={pages} /></div>
+      )}
+
+      {tab === "pages" && view === "grid" && (
         <>
           {groups.length > 1 && (
             <div className="mt-6 flex flex-wrap gap-2" aria-label="Filter">
