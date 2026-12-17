@@ -76,7 +76,7 @@ export default function TripsList() {
   }
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-5 pb-28 pt-8">
+    <main className="mx-auto min-h-dvh max-w-md px-5 pb-28 pt-8 lg:max-w-4xl lg:pt-12">
       <header className="mb-8 flex items-start justify-between">
         <div>
           <p className="font-hand text-2xl text-accent">your trips</p>
@@ -101,7 +101,7 @@ export default function TripsList() {
           }}
         />
       ) : (
-        <ul className="space-y-4">
+        <ul className="space-y-4 sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0 lg:grid-cols-3">
           {trips.map((t, i) => (
             <li key={t.id}>
               <button
@@ -150,7 +150,7 @@ export default function TripsList() {
         </section>
       )}
 
-      <div className="mt-8 flex flex-col gap-3">
+      <div className="mt-8 flex flex-col gap-3 sm:grid sm:grid-cols-2">
         <button
           className={btnPrimary}
           onClick={() => {

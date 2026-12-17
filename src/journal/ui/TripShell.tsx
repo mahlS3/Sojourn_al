@@ -118,9 +118,54 @@ export default function TripShell({ route }: { route: string[] }) {
       : null;
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col">
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col lg:max-w-6xl lg:flex-row lg:gap-10 lg:px-6">
+      {/* Desktop: the trip and its five tabs sit in a sidebar instead of the bottom bar. */}
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:gap-1 lg:py-6">
+        <button className="mb-3 flex items-center gap-1.5 self-start rounded-full px-2 py-1 text-sm text-muted hover:bg-ink/5" onClick={() => go("")}>
+          <ArrowLeft size={16} /> All trips
+        </button>
+        <button className="mb-5 px-2 text-left" onClick={() => go(`t/${trip.id}/settings`)}>
+          <p className="font-serif text-3xl leading-tight tracking-tight">{trip.title}</p>
+          <p className="mt-1 text-sm text-muted">
+            {bucket ? "Bucket list · no dates yet" : `${prettyDate(trip.startDate, false)} – ${prettyDate(trip.endDate, false)}`}
+          </p>
+        </button>
+        <nav aria-label="Trip">
+          <ul className="space-y-0.5">
+            {tabs.map((t) => {
+              const active = tab === t.key;
+              const Icon = t.icon;
+              return (
+                <li key={t.key}>
+                  <button
+                    onClick={() => go(t.path)}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] transition ${active ? "bg-ink text-paper" : "text-ink/80 hover:bg-ink/5"}`}
+                  >
+                    <Icon size={18} strokeWidth={active ? 2.2 : 1.8} />
+                    <span className="flex-1">{t.label}</span>
+                    {!!t.n && (
+                      <span className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold ${active ? "bg-paper text-ink" : "bg-accent text-white"}`}>
+                        {t.n}
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        <button
+          onClick={() => setCaptureOpen(true)}
+          className="mt-6 flex items-center justify-center gap-2 rounded-full bg-ink px-4 py-3 text-sm font-medium text-paper shadow-sm transition hover:opacity-90"
+        >
+          <Plus size={18} /> Add photos, a link or a note
+        </button>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col lg:max-w-2xl">
       <header className="sticky top-0 z-30 border-b border-ink/10 bg-paper/95 backdrop-blur">
-        <div className="flex items-center gap-2 px-3 pt-3">
+        <div className="flex items-center gap-2 px-3 pt-3 lg:hidden">
           <button className="rounded-full p-2 hover:bg-ink/5" aria-label="All trips" onClick={() => go("")}>
             <ArrowLeft size={20} />
           </button>
@@ -134,7 +179,7 @@ export default function TripShell({ route }: { route: string[] }) {
           </button>
         </div>
         {subTabs && (
-          <div className="flex gap-1 px-4 pb-2 pt-2" role="tablist" aria-label="Plan views">
+          <div className="flex gap-1 px-4 pb-2 pt-2 lg:px-0 lg:pt-5" role="tablist" aria-label="Plan views">
             {subTabs.map((t) => (
               <button
                 key={t.key}
@@ -160,7 +205,7 @@ export default function TripShell({ route }: { route: string[] }) {
         )}
       </header>
 
-      <main className="flex-1 px-4 pb-44 pt-4">
+      <main className="flex-1 px-4 pb-44 pt-4 lg:px-0 lg:pb-16 lg:pt-6">
         {section === "d" && day && (
           <DayView
             trip={trip}
@@ -181,8 +226,9 @@ export default function TripShell({ route }: { route: string[] }) {
         {section === "settings" && <TripSettings trip={trip} />}
         {(section === "info" || section === "overview") && <TripInfo trip={trip} />}
       </main>
+      </div>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 mx-auto flex max-w-md justify-end px-4 pb-[env(safe-area-inset-bottom)]">
+      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 mx-auto flex max-w-md lg:hidden justify-end px-4 pb-[env(safe-area-inset-bottom)]">
         <button
           onClick={() => setCaptureOpen(true)}
           aria-label="Add photos, a link or a note"
@@ -192,7 +238,7 @@ export default function TripShell({ route }: { route: string[] }) {
         </button>
       </div>
 
-      <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-ink/10 bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+      <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 lg:hidden border-t border-ink/10 bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <ul className="grid grid-cols-5">
           {tabs.map((t) => {
             const active = tab === t.key;
