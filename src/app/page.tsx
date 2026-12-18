@@ -42,10 +42,13 @@ const STRUCTURED_DATA = {
 };
 
 
+const IN_APP = [
+  { icon: MapTrifoldIcon, name: "Trip planner", note: "A day-by-day plan with bookings, a budget and the route on a map." },
+  { icon: CameraIcon, name: "Trip capture", note: "Save photos, links and notes on the go, even with no signal." },
+];
+
 const COMING = [
   { icon: PaintBrushIcon, name: "Scrapbook editor", note: "Drag photos, stickers and notes onto a page, in any style." },
-  { icon: CameraIcon, name: "Trip capture", note: "Save a moment on the go and sort it into a page later." },
-  { icon: MapTrifoldIcon, name: "Trip planner", note: "Plans, bookings and document uploads, all with the trip." },
   { icon: PaletteIcon, name: "New styles", note: "Comic, manga and more, picked by the people who use them." },
 ];
 
@@ -105,14 +108,36 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Coming soon */}
+      {/* The app, and what's coming */}
       <section id="coming-soon" className="bg-navy text-cream">
         <div className="mx-auto max-w-6xl px-6 py-24">
-          <p className="font-hand text-2xl text-[#F0A091]">coming soon</p>
-          <h2 className="mt-1 font-serif text-4xl tracking-tight sm:text-5xl">
-            The rest of the journal
-          </h2>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <p className="font-hand text-2xl text-[#F0A091]">in the app now</p>
+          <div className="mt-1 flex flex-wrap items-end justify-between gap-4">
+            <h2 className="font-serif text-4xl tracking-tight sm:text-5xl">Plan the trip, keep the trip</h2>
+            <Link
+              href="/app"
+              className="rounded-full bg-cream px-5 py-2.5 text-sm font-medium text-navy transition hover:bg-white"
+            >
+              Open the app, free
+            </Link>
+          </div>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2">
+            {IN_APP.map(({ icon: Icon, name, note }, i) => (
+              <Reveal key={name} delay={i * 0.1} from={{ y: 40, rotate: i % 2 ? 3 : -3 }}>
+              <Link
+                href="/app"
+                className="block h-full rounded-2xl border border-cream/25 bg-white/[0.06] p-6 transition hover:-translate-y-1 hover:border-cream/50"
+              >
+                <Icon weight="duotone" className="size-9 text-cream" aria-hidden />
+                <p className="mt-4 font-medium">{name}</p>
+                <p className="mt-1 text-sm text-cream/65">{note}</p>
+              </Link>
+              </Reveal>
+            ))}
+          </div>
+
+          <p className="mt-16 font-hand text-2xl text-[#F0A091]">coming soon</p>
+          <div className="mt-4 grid gap-5 sm:grid-cols-2">
             {COMING.map(({ icon: Icon, name, note }, i) => (
               <Reveal key={name} delay={i * 0.1} from={{ y: 40, rotate: i % 2 ? 3 : -3 }}>
               <div className="h-full rounded-2xl border border-cream/15 bg-white/[0.03] p-6 transition hover:-translate-y-1 hover:border-cream/40">
