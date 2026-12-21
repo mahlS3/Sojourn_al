@@ -64,7 +64,7 @@ the two files when they are stale. Only those two are committed; the rest of `gr
 ## Shipping
 - Hosting: Vercel project `sojournal` (prj_PxTlkOdgkChhcHQ3r3Ga7ybLWTl9), team solo-ventures
   (team_FgQccL2wvp8UUh0d1PGlHM9B). Main address sojournal-studio.vercel.app.
-  The older sojourn-al-studio.vercel.app and sojournal-six.vercel.app forward to it (308, Vercel domain settings).
+  The older sojourn-al-studio.vercel.app and sojournal-six.vercel.app forward to it (308, `redirects()` in `next.config.ts`).
 - App work happens on branch `claude/project-thread-69fa6e`. Kits work happens on
   `claude/project-thread-p764z2`. Both deploy to production, so before any production deploy:
   1. `git fetch origin && git merge origin/claude/project-thread-p764z2` (and the other way round for kits work).
