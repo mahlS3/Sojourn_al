@@ -5,12 +5,14 @@ import { sendPasswordResetEmail } from "./email";
 
 /**
  * Accounts, on the same Supabase Postgres as the live site.
- * The site answers on more than one address (sojourn-al-studio.vercel.app and the older
- * sojournal-six.vercel.app), so the address is read from each request, limited to the
+ * The main address is sojournal-studio.vercel.app. The older sojourn-al-studio.vercel.app and
+ * sojournal-six.vercel.app forward to it, but stay listed in case one is reached directly. The
+ * address is read from each request, limited to the
  * live addresses, this deployment's own Vercel hosts, and localhost for development.
  */
 const hostOf = (u?: string) => (u ? u.replace(/^https?:\/\//, "").replace(/\/.*$/, "") : undefined);
 const hosts = [
+  "sojournal-studio.vercel.app",
   "sojourn-al-studio.vercel.app",
   "sojournal-six.vercel.app",
   hostOf(process.env.BETTER_AUTH_URL),

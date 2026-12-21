@@ -3,7 +3,7 @@
  * Set NEXT_PUBLIC_SITE_URL in Vercel when Sojournal moves to its own domain;
  * every canonical link, the sitemap and the link previews follow it.
  */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://sojournal-six.vercel.app").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://sojournal-studio.vercel.app").replace(/\/$/, "");
 
 export const SITE_NAME = "Sojournal";
 

@@ -54,8 +54,8 @@ the two files when they are stale. Only those two are committed; the rest of `gr
   - `sync.ts` pushes to the server for signed-in users; everything works signed out and offline.
   - `public/sw.js` service worker.
 - `src/app/api/` server routes: auth (Better Auth), sync, share, group, places, link-preview, fx, weather.
-- `src/lib/` server code: `auth.ts` (Better Auth, email and password; `allowedHosts` covers both live
-  addresses), `pg.ts`/`db.ts`/`schema.ts` (Supabase Postgres; `ensureSchema()` creates tables with
+- `src/lib/` server code: `auth.ts` (Better Auth, email and password; `allowedHosts` covers the main
+  address and the two older ones), `pg.ts`/`db.ts`/`schema.ts` (Supabase Postgres; `ensureSchema()` creates tables with
   IF NOT EXISTS and row level security), `storage.ts` (Supabase Storage bucket `sojournal-media`).
 - `src/components/` site components (header, kit folders, hero, waitlist).
 - `src/content/` kit library and blog posts. `scripts/` generators for templates and covers.
@@ -63,7 +63,8 @@ the two files when they are stale. Only those two are committed; the rest of `gr
 
 ## Shipping
 - Hosting: Vercel project `sojournal` (prj_PxTlkOdgkChhcHQ3r3Ga7ybLWTl9), team solo-ventures
-  (team_FgQccL2wvp8UUh0d1PGlHM9B). Live at sojourn-al-studio.vercel.app and sojournal-six.vercel.app.
+  (team_FgQccL2wvp8UUh0d1PGlHM9B). Main address sojournal-studio.vercel.app.
+  The older sojourn-al-studio.vercel.app and sojournal-six.vercel.app forward to it (308, Vercel domain settings).
 - App work happens on branch `claude/project-thread-69fa6e`. Kits work happens on
   `claude/project-thread-p764z2`. Both deploy to production, so before any production deploy:
   1. `git fetch origin && git merge origin/claude/project-thread-p764z2` (and the other way round for kits work).
