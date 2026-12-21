@@ -5,12 +5,12 @@ import { useLayoutEffect, useRef } from "react";
 
 // Free Unsplash photos (Unsplash License), loaded from Unsplash's image server.
 const PHOTOS = [
+  { id: "photo-1621011563377-38ae7ac65701", alt: "A lone figure on a beach at sunset", by: "Sanket Deorukhkar" },
   { id: "photo-1761465064020-dbb7cf562748", alt: "A market set up along train tracks", by: "Jean Carlo Emer" },
   { id: "photo-1603477849227-705c424d1d80", alt: "A palm tree on a white sand beach", by: "Ittemaldiviano" },
   { id: "photo-1488646953014-85cb44e25828", alt: "A camera, a book and a bag laid out for a trip", by: "Annie Spratt" },
   { id: "photo-1759310347910-091a3f3c26e6", alt: "A winding road through a green forest toward a mountain", by: "Mathias Reding" },
   { id: "photo-1603270504031-4344a08b28b6", alt: "A waterfall seen through a train window", by: "Abby Rurenko" },
-  { id: "photo-1516546453174-5e1098a4b4af", alt: "Glasses resting on a paper map", by: "oxana v" },
 ];
 const src = (id: string) => `https://images.unsplash.com/${id}?w=480&q=70&auto=format&fit=crop`;
 
