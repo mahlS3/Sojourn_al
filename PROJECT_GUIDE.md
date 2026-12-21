@@ -2,6 +2,11 @@
 
 Read this first, then the code map, before opening files. Keep it short and current.
 
+## How to write code here
+Follow `docs/ponytail.md` (Ponytail coding rules): the smallest change that fully solves the task,
+reuse what the codebase already has, no new dependency for a few lines, and never cut validation,
+error handling that prevents data loss, security or accessibility.
+
 ## What this is
 - Sojournal: a free travel planning app (bucket list -> trail -> dated trip -> journal) plus a
   marketing site with free printable scrapbook kits.

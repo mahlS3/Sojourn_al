@@ -18,4 +18,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # Project guide
 
-Read `PROJECT_GUIDE.md` first: layout, the code map in `graphify-out/`, the deploy routine and decisions so far.
+Read `PROJECT_GUIDE.md` first: layout, the code map in `graphify-out/`, the deploy routine and decisions so far. Write code by `docs/ponytail.md`.
