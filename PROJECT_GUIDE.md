@@ -65,9 +65,12 @@ the two files when they are stale. Only those two are committed; the rest of `gr
 - Hosting: Vercel project `sojournal` (prj_PxTlkOdgkChhcHQ3r3Ga7ybLWTl9), team solo-ventures
   (team_FgQccL2wvp8UUh0d1PGlHM9B). Main address sojournal-studio.vercel.app.
   The older sojourn-al-studio.vercel.app and sojournal-six.vercel.app forward to it (308, `redirects()` in `next.config.ts`).
-- App work happens on branch `claude/project-thread-69fa6e`. Kits work happens on
-  `claude/project-thread-p764z2`. Both deploy to production, so before any production deploy:
-  1. `git fetch origin && git merge origin/claude/project-thread-p764z2` (and the other way round for kits work).
+- App work happens on branch `claude/project-thread-69fa6e`, kits work on `claude/project-thread-p764z2`,
+  and the address move on `claude/project-thread-hs0mb4`. All of them deploy to production, so before any
+  production deploy:
+  1. `git fetch origin`, then merge the other two branches into yours (for app work:
+     `git merge origin/claude/project-thread-p764z2 origin/claude/project-thread-hs0mb4`), or the
+     kits, the new address and its redirects are lost.
   2. Push. The push builds a preview; it sits behind Vercel login, so open it with a share link.
   3. Check the preview at phone (500 px) and desktop (1400 px) widths with "Load the Bangkok test trip".
   4. Deploy production from that exact commit, then check `/app` and `/api/auth/get-session` (200 "null").
@@ -79,6 +82,7 @@ the two files when they are stale. Only those two are committed; the rest of `gr
 ## Decisions so far
 - Everything stays free: no paid services or domains.
 - Don't touch the waitlist data. Don't send anything to anyone from the app work.
+- Main address: sojournal-studio.vercel.app (Mahlet's choice, 21 Dec).
 - Landing page: "in the app now" lists the trip planner and capture with an Open the app button;
   scrapbook editor and new styles stay "coming soon".
 - Map tab: kept for now. Whether to keep a full map or lean on Google Maps hand-offs is an open
