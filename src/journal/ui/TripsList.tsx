@@ -12,6 +12,7 @@ import { Sheet, Thumb, btnGhost, btnPrimary, input, label } from "./bits";
 import DateRangeField from "./DateRangeField";
 import { CountrySelect, CurrencySelect, ZoneSelect } from "./Pickers";
 import WelcomeStack from "./WelcomeStack";
+import WelcomeTimeline from "./WelcomeTimeline";
 import { go } from "./hooks";
 import { authClient } from "@/lib/auth-client";
 
@@ -229,6 +230,10 @@ function Welcome({ onBucket, onTrip }: { onBucket: () => void; onTrip: () => voi
           </button>
         </p>
       )}
+      <div className="pt-6">
+        <p className="font-hand text-2xl text-accent">what&apos;s inside</p>
+        <WelcomeTimeline />
+      </div>
     </section>
   );
 }
