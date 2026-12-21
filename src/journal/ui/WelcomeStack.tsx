@@ -47,16 +47,16 @@ export default function WelcomeStack() {
   }, []);
 
   return (
-    <figure>
+    <figure className="w-full">
       <div ref={box} className="grid grid-cols-3 gap-2">
         {PHOTOS.map((p) => (
-          <div key={p.id} data-photo className="aspect-[3/4] overflow-hidden rounded-xl bg-ink/5 shadow-md ring-4 ring-white">
+          <div key={p.id} data-photo className="aspect-[3/4] overflow-hidden rounded-xl bg-white/5 shadow-2xl shadow-black/50">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={src(p.id)} alt={p.alt} className="h-full w-full object-cover" loading="eager" />
           </div>
         ))}
       </div>
-      <figcaption className="mt-3 text-[11px] text-muted">
+      <figcaption className="mt-3 text-[11px] text-cream/40">
         Photos on{" "}
         <a className="underline" href="https://unsplash.com" target="_blank" rel="noopener noreferrer">
           Unsplash

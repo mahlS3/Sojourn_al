@@ -77,6 +77,21 @@ export default function TripsList() {
     }
   }
 
+  if (trips?.length === 0)
+    return (
+      <>
+        <Welcome
+          onStart={() => {
+            setStartDated(false);
+            setOpen(true);
+          }}
+          onSample={loadTest}
+          busy={busy}
+        />
+        <NewTripSheet key={`${open}-${startDated}`} open={open} onClose={() => setOpen(false)} startDated={startDated} />
+      </>
+    );
+
   return (
     <main className="mx-auto min-h-dvh max-w-md px-5 pb-28 pt-8 lg:max-w-4xl lg:pt-12">
       <header className="mb-8 flex items-start justify-between">
@@ -91,18 +106,7 @@ export default function TripsList() {
         </button>
       </header>
 
-      {trips === undefined ? null : trips.length === 0 ? (
-        <Welcome
-          onBucket={() => {
-            setStartDated(false);
-            setOpen(true);
-          }}
-          onTrip={() => {
-            setStartDated(true);
-            setOpen(true);
-          }}
-        />
-      ) : (
+      {trips === undefined ? null : (
         <ul className="space-y-4 sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0 lg:grid-cols-3">
           {trips.map((t, i) => (
             <li key={t.id}>
@@ -204,37 +208,39 @@ export default function TripsList() {
   );
 }
 
-/** First visit: a warm photo intro, a first thing to do, and a short nudge to keep things backed up. */
-function Welcome({ onBucket, onTrip }: { onBucket: () => void; onTrip: () => void }) {
+/** First visit: a dark hero where the photos stack up, one button, then what's inside on scroll. */
+function Welcome({ onStart, onSample, busy }: { onStart: () => void; onSample: () => void; busy: boolean }) {
   const session = authClient.useSession();
   return (
-    <section className="space-y-6">
-      <WelcomeStack />
-      <div>
-        <p className="font-serif text-3xl tracking-tight">Where to next?</p>
-        <p className="text-muted">Plan it here, then keep it as a journal.</p>
-      </div>
-      <div className="grid gap-2">
-        <button className={btnPrimary} onClick={onBucket}>
-          Start a bucket list
-        </button>
-        <button className={btnGhost} onClick={onTrip}>
-          I have dates: plan a trip
-        </button>
-      </div>
-      {!session.isPending && !session.data?.user && (
-        <p className="text-sm text-muted">
-          Want it saved everywhere?{" "}
-          <button className="text-ink underline" onClick={() => go("settings")}>
-            Create a free account
+    <main className="min-h-dvh bg-navy-deep text-cream">
+      <header className="mx-auto flex max-w-3xl items-center justify-between px-5 pt-6">
+        <span className="font-serif text-2xl tracking-tight">
+          sojourn<span className="text-cream/50">(al)</span>
+        </span>
+        {!session.isPending && !session.data?.user && (
+          <button className="text-sm text-cream/70 underline-offset-4 hover:underline" onClick={() => go("settings")}>
+            Sign in
           </button>
-        </p>
-      )}
-      <div className="pt-6">
-        <p className="font-hand text-2xl text-accent">what&apos;s inside</p>
+        )}
+      </header>
+      <section className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-md flex-col items-center justify-center gap-8 px-5 pb-10 text-center">
+        <p className="font-serif text-4xl tracking-tight sm:text-5xl">Where to next?</p>
+        <WelcomeStack />
+        <button
+          className="rounded-full bg-cream px-8 py-3 font-medium text-navy-deep transition hover:bg-white"
+          onClick={onStart}
+        >
+          Start your first trip
+        </button>
+      </section>
+      <section className="mx-auto max-w-md px-5 pb-24">
+        <p className="font-hand text-2xl text-[#F0A091]">what&apos;s inside</p>
         <WelcomeTimeline />
-      </div>
-    </section>
+        <button className="mt-14 text-sm text-cream/60 underline underline-offset-4" onClick={onSample} disabled={busy}>
+          Or look around a sample trip to Bangkok
+        </button>
+      </section>
+    </main>
   );
 }
 
