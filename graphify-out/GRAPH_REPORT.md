@@ -1,33 +1,33 @@
 # Graph Report - sojourn_al  (2026-12-21)
 
 ## Corpus Check
-- 158 files · ~89,799 words
+- 166 files · ~106,468 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .zip 4, (none) 2, .example 1)
 
 ## Summary
-- 1106 nodes · 3298 edges · 46 communities (43 shown, 3 thin omitted)
+- 1294 nodes · 3478 edges · 51 communities (48 shown, 3 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `372a30c7`
+- Built from commit: `acc83485`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - db
 - json
-- JournalApp.tsx
-- capture.ts
+- Code Review and Quality
+- BucketView.tsx
 - make-vibe-templates.ts
-- phase11.test.ts
+- money.ts
 - email.ts
 - time.ts
 - package.json
 - library.ts
 - dependencies
-- BookingsView.tsx
+- booking-text.ts
 - types.ts
 - [slug]/page.tsx
 - import-saves.ts
@@ -37,28 +37,33 @@
 - compilerOptions
 - components.json
 - BudgetView.tsx
-- media.ts
-- Waitlist.tsx
+- prettyDate
+- Test-Driven Development
 - make-countries.mjs
 - layout.tsx
 - media.worker.ts
 - StoryCollage.tsx
-- trip.ts
-- KitFolders.tsx
+- patch
+- Frontend UI Engineering
 - scripts
 - DayView.tsx
-- ItemDetail.tsx
+- Hardening Controls
 - reset-password/page.tsx
 - Sojournal
 - AGENTS.md
-- BucketView.tsx
-- link-preview/route.ts
+- Incremental Implementation
+- Debugging and Error Recovery
 - geo.ts
 - MapView.tsx
-- unsubscribe/page.tsx
-- Sojournal project guide
-- CaptureSheet
+- Planning and Task Breakdown
+- package.json
+- BookingsView.tsx
 - Ponytail, lazy senior dev mode
+- bookings.ts
+- Accessibility Engineering
+- share-card.ts
+- eslint.config.mjs
+- BookingsView
 
 ## God Nodes (most connected - your core abstractions)
 1. `db()` - 107 edges
@@ -70,93 +75,93 @@
 7. `Trip` - 27 edges
 8. `prettyDate()` - 27 edges
 9. `next` - 27 edges
-10. `importPhotos()` - 26 edges
+10. `isBucketList()` - 26 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Layout` --references--> `ensureSchema()`  [INFERRED]
-  PROJECT_GUIDE.md → src/lib/schema.ts
 - `Layout` --references--> `db()`  [INFERRED]
   PROJECT_GUIDE.md → src/journal/db.ts
 - `Layout` --references--> `patch()`  [INFERRED]
   PROJECT_GUIDE.md → src/journal/db.ts
-- `getMeta()` --calls--> `db()`  [EXTRACTED]
-  src/journal/sync.ts → src/journal/db.ts
-- `make()` --indirect_call--> `uuid()`  [INFERRED]
-  src/journal/ui/TripInfo.tsx → src/journal/db.ts
+- `Layout` --references--> `ensureSchema()`  [INFERRED]
+  PROJECT_GUIDE.md → src/lib/schema.ts
+- `pickCountry()` --calls--> `countryByCode()`  [EXTRACTED]
+  src/journal/ui/TripsList.tsx → src/journal/countries.ts
+- `addTag()` --calls--> `patch()`  [EXTRACTED]
+  src/journal/ui/BucketView.tsx → src/journal/db.ts
 
 ## Import Cycles
 - 2-file cycle: `src/journal/ui/Pickers.tsx -> src/journal/ui/TripsList.tsx -> src/journal/ui/Pickers.tsx`
 - 4-file cycle: `src/lib/auth.ts -> src/lib/email.ts -> src/lib/unsubscribe.ts -> src/lib/schema.ts -> src/lib/auth.ts`
 
-## Communities (46 total, 3 thin omitted)
+## Communities (51 total, 3 thin omitted)
 
 ### Community 0 - "db"
-Cohesion: 0.06
-Nodes (110): Layout, dexie-react-hooks, lucide-react, importLinks(), byCode, COUNTRIES, Country, COUNTRY_DATA_SOURCE (+102 more)
+Cohesion: 0.05
+Nodes (113): leaflet@^1.9.4, dexie-react-hooks, leaflet, lucide-react, react, AppPage(), metadata, viewport (+105 more)
 
 ### Community 1 - "json"
 Cohesion: 0.07
 Nodes (64): DELETE(), GET(), Body, GET(), ownerOf(), POST(), tripIdOk(), Feature (+56 more)
 
-### Community 2 - "JournalApp.tsx"
+### Community 2 - "Code Review and Quality"
 Cohesion: 0.07
-Nodes (63): leaflet@^1.9.4, leaflet, AppPage(), metadata, viewport, download(), exportJson(), clusterSpots() (+55 more)
+Nodes (29): 1. Correctness, 2. Readability & Simplicity, 3. Architecture, 4. Security, 5. Performance, Change Descriptions, Change Sizing, Code Review and Quality (+21 more)
 
-### Community 3 - "capture.ts"
-Cohesion: 0.23
-Nodes (14): enrich(), fetchPreview(), worker(), pinFromCaption(), repairLinkTitles(), isShortMapsLink(), LinkKind, linkKind() (+6 more)
+### Community 3 - "BucketView.tsx"
+Cohesion: 0.07
+Nodes (54): assertPublic(), GET(), isPrivateIp(), meta(), readCapped(), capturePaste(), enrich(), fetchPreview() (+46 more)
 
 ### Community 4 - "make-vibe-templates.ts"
 Cohesion: 0.05
-Nodes (38): assets, D, hex(), layouts, render(), tape(), Th, themes (+30 more)
+Nodes (40): pdf-lib@^1.17.1, pdf-lib, assets, D, hex(), layouts, render(), tape() (+32 more)
 
-### Community 5 - "phase11.test.ts"
-Cohesion: 0.21
-Nodes (10): nearbySpots(), SpendSummary, buildPackingList(), has(), PackingInput, lisbon, porto, clean() (+2 more)
+### Community 5 - "money.ts"
+Cohesion: 0.24
+Nodes (7): budgetSummary(), CategoryLine, FX_CURRENCIES, ITEM_CATEGORY, rateFor(), SpendSummary, spendSummary()
 
 ### Community 6 - "email.ts"
-Cohesion: 0.08
-Nodes (39): better-auth@^1.7.30, server-only@^0.0.1, better-auth, @react-email/components, server-only, joinWaitlist(), WaitlistState, GET() (+31 more)
+Cohesion: 0.06
+Nodes (53): Decisions so far, Find code with the map first (Graphify), How to write code here, Layout, Shipping, Sojournal project guide, What this is, better-auth (+45 more)
 
 ### Community 7 - "time.ts"
-Cohesion: 0.13
-Nodes (27): cameraZone(), CaptureInput, CaptureResult, CaptureSource, dateFromFileName(), build(), FileNameDate, fromInstant() (+19 more)
+Cohesion: 0.09
+Nodes (41): cameraZone(), CaptureInput, CaptureResult, CaptureSource, dateFromFileName(), build(), FileNameDate, fromInstant() (+33 more)
 
 ### Community 8 - "package.json"
-Cohesion: 0.08
-Nodes (35): eslintConfig, devDependencies, countries-and-timezones@^3.11.0, country-to-currency@^3.0.2, eslint@^10, eslint-config-next@16.5.1, fake-indexeddb@^6.2.9, pdf-lib@^1.17.1 (+27 more)
+Cohesion: 0.10
+Nodes (21): devDependencies, fake-indexeddb@^6.2.9, tailwindcss@4.3.3, @tailwindcss/turbopack@4.3.3, tsx@^4.23.16, @types/leaflet@^1.9.23, @types/node@^22.20.8, @types/pg@^8.23.1 (+13 more)
 
 ### Community 9 - "library.ts"
-Cohesion: 0.10
-Nodes (21): metadata, STRUCTURED_DATA, Download(), Library(), Tab, pngAssets, Asset, assetKinds (+13 more)
+Cohesion: 0.07
+Nodes (31): @vercel/analytics@^2.0.1, @phosphor-icons/react, @vercel/analytics, metadata, STRUCTURED_DATA, TemplatesPage(), ease, FOLDERS (+23 more)
 
 ### Community 10 - "dependencies"
-Cohesion: 0.07
-Nodes (29): dependencies, class-variance-authority@^0.7.1, clsx@^2.1.1, dexie@^4.4.7, dexie-react-hooks@^4.4.0, idb-keyval@^6.3.0, lucide-react@^1.91.0, next@16.5.1 (+21 more)
-
-### Community 11 - "BookingsView.tsx"
 Cohesion: 0.08
-Nodes (37): BookingGuess, dateNear(), findDates(), push(), Found, guessBooking(), guessKind(), KIND_TESTS (+29 more)
+Nodes (24): dependencies, better-auth@^1.7.30, class-variance-authority@^0.7.1, date-fns@^4.4.0, dexie@^4.4.7, dexie-react-hooks@^4.4.0, exifr@^7.1.3, heic-to@^1.6.7 (+16 more)
+
+### Community 11 - "booking-text.ts"
+Cohesion: 0.18
+Nodes (15): BookingGuess, dateNear(), findDates(), push(), Found, guessBooking(), guessKind(), KIND_TESTS (+7 more)
 
 ### Community 12 - "types.ts"
-Cohesion: 0.15
-Nodes (24): JournalDB, Meta, NewRow, RowMap, TableRow, Base, BlobRow, Cost (+16 more)
+Cohesion: 0.17
+Nodes (21): JournalDB, Meta, NewRow, RowMap, TableRow, Base, BlobRow, Cost (+13 more)
 
 ### Community 13 - "[slug]/page.tsx"
 Cohesion: 0.15
-Nodes (15): date-fns@^4.4.0, date-fns, JournalIndex(), metadata, BlockView(), generateMetadata(), PostPage(), JsonLd() (+7 more)
+Nodes (13): date-fns, JournalIndex(), metadata, BlockView(), generateMetadata(), PostPage(), JsonLd(), Inline() (+5 more)
 
 ### Community 14 - "import-saves.ts"
-Cohesion: 0.17
-Nodes (21): fflate@^0.8.4, fflate, Acc, add(), ImportGroup, ImportLink, isUsefulName(), linksIn() (+13 more)
+Cohesion: 0.15
+Nodes (24): fflate@^0.8.4, fflate, Acc, add(), ImportGroup, ImportLink, isUsefulName(), linksIn() (+16 more)
 
 ### Community 15 - "next"
-Cohesion: 0.17
-Nodes (13): nextConfig, next, NotFound(), Home(), metadata, PrivacyPage(), SECTIONS, TemplatesPage() (+5 more)
+Cohesion: 0.16
+Nodes (13): nextConfig, next, NotFound(), metadata, PrivacyPage(), SECTIONS, Leave(), metadata (+5 more)
 
 ### Community 16 - "src/app/page.tsx"
-Cohesion: 0.14
-Nodes (13): COMING, IN_APP, metadata, STRUCTURED_DATA, Hero(), Marquee(), WORDS, Reveal() (+5 more)
+Cohesion: 0.12
+Nodes (20): motion, COMING, Home(), IN_APP, metadata, STRUCTURED_DATA, Hero(), Marquee() (+12 more)
 
 ### Community 17 - "make-logo.py"
 Cohesion: 0.12
@@ -171,55 +176,55 @@ Cohesion: 0.12
 Nodes (16): aliases, components, hooks, lib, ui, utils, iconLibrary, rsc (+8 more)
 
 ### Community 20 - "BudgetView.tsx"
-Cohesion: 0.09
-Nodes (26): BudgetSummary, budgetSummary(), CategoryLine, formatMoney(), FX_CURRENCIES, ITEM_CATEGORY, rateFor(), spendSummary() (+18 more)
+Cohesion: 0.20
+Nodes (11): BudgetSummary, COST_CATEGORIES, CostCategory, Bar(), BudgetView(), m(), CAT_LABEL, Figure() (+3 more)
 
-### Community 21 - "media.ts"
-Cohesion: 0.14
-Nodes (22): deleteBooking(), remove(), getWorker(), ImportOptions, importPhotos(), ImportSummary, linkMedia(), pending (+14 more)
+### Community 21 - "prettyDate"
+Cohesion: 0.26
+Nodes (13): remove(), setPhotoDay(), prettyDate(), Day, StatusPill(), Thumb(), TYPE_EMOJI, DayStrip() (+5 more)
 
-### Community 22 - "Waitlist.tsx"
-Cohesion: 0.37
-Nodes (9): @phosphor-icons/react, react, Button(), buttonVariants, Checkbox(), Input(), Label(), WaitlistForm() (+1 more)
+### Community 22 - "Test-Driven Development"
+Cohesion: 0.07
+Nodes (29): Browser Testing with DevTools, Common Rationalizations, DAMP Over DRY in Tests, Decision Guide, Discover the Stack First, Name Tests Descriptively, One Assertion Per Concept, Overview (+21 more)
 
 ### Community 23 - "make-countries.mjs"
-Cohesion: 0.17
-Nodes (9): world-countries@^5.1.0, world-countries, countries, ct, currencies, currencyNames, MAIN_ZONE, require (+1 more)
+Cohesion: 0.12
+Nodes (13): countries-and-timezones@^3.11.0, country-to-currency@^3.0.2, world-countries@^5.1.0, countries-and-timezones, country-to-currency, world-countries, countries, ct (+5 more)
 
 ### Community 24 - "layout.tsx"
 Cohesion: 0.16
 Nodes (11): bangers, bungee, caveat, fraunces, instrumentSerif, inter, metadata, permanentMarker (+3 more)
 
 ### Community 25 - "media.worker.ts"
-Cohesion: 0.17
-Nodes (8): exifr@^7.1.3, heic-to@^1.6.7, exifr, heic-to, decode(), isHeic(), WorkerRequest, WorkerResponse
+Cohesion: 0.15
+Nodes (10): getWorker(), ImportOptions, ImportSummary, pending, process(), decode(), isHeic(), WorkerRequest (+2 more)
 
 ### Community 26 - "StoryCollage.tsx"
-Cohesion: 0.18
-Nodes (11): motion@^15.0.2, motion, Photo, PHOTOS, Polaroid(), STICKERS, StoryCollage(), StoryText() (+3 more)
+Cohesion: 0.38
+Nodes (6): Photo, PHOTOS, Polaroid(), STICKERS, StoryCollage(), StoryText()
 
-### Community 27 - "trip.ts"
-Cohesion: 0.17
-Nodes (21): fake-indexeddb, vitest, bookingCategory(), bookingItemType(), bookingTitle(), dayIdFor(), placeBookingsOnDays(), saveBooking() (+13 more)
+### Community 27 - "patch"
+Cohesion: 0.07
+Nodes (69): fake-indexeddb, vitest, setBookingPrice(), countryByCode(), currencyLabel(), patch(), save(), uuid() (+61 more)
 
-### Community 28 - "KitFolders.tsx"
-Cohesion: 0.20
-Nodes (8): @vercel/analytics@^2.0.1, @vercel/analytics, ease, FOLDERS, Kit, KitFolders(), KitView(), TemplatePage
+### Community 28 - "Frontend UI Engineering"
+Cohesion: 0.08
+Nodes (25): Accessibility (WCAG 2.1 AA), ARIA Labels, Avoid the AI Aesthetic, Color, Common Rationalizations, Component Architecture, Component Patterns, Design System Adherence (+17 more)
 
 ### Community 29 - "scripts"
 Cohesion: 0.22
 Nodes (9): scripts, build, countries, db:migrate, dev, lint, start, templates (+1 more)
 
 ### Community 30 - "DayView.tsx"
-Cohesion: 0.16
-Nodes (20): googleMapsRoute(), getBlob(), cssFont(), drawPrint(), drawShareCard(), loadBitmap(), rng(), shareCard() (+12 more)
-
-### Community 31 - "ItemDetail.tsx"
 Cohesion: 0.21
-Nodes (18): save(), uuid(), addPlace(), OWNER, ITEM_STATUSES, KIND_LABEL, STATUS_LABEL, Spending() (+10 more)
+Nodes (14): googleMapsRoute(), legBetween(), shareCard(), timeOf(), money(), byTime(), DayData, DayView() (+6 more)
+
+### Community 31 - "Hardening Controls"
+Cohesion: 0.08
+Nodes (24): AI / LLM features, Always Do (No Exceptions), Ask First (Requires Human Approval), Authentication and sessions, Common Rationalizations, Dependencies and supply chain, Destructive operations on derived paths, Hardening Controls (+16 more)
 
 ### Community 32 - "reset-password/page.tsx"
-Cohesion: 0.43
+Cohesion: 0.40
 Nodes (4): metadata, ResetPasswordPage(), noop(), ResetPassword()
 
 ### Community 33 - "Sojournal"
@@ -230,57 +235,77 @@ Nodes (4): Run it, Sojournal, Stack, The journal app (Phase 1)
 Cohesion: 0.50
 Nodes (3): Next.js upgrade reminders, Project guide, This is NOT the Next.js you know
 
-### Community 35 - "BucketView.tsx"
-Cohesion: 0.23
-Nodes (15): capturePaste(), findUrls(), ideasFromText(), BucketView(), groupOf(), GROUPS, IdeaCard(), addPics() (+7 more)
+### Community 35 - "Incremental Implementation"
+Cohesion: 0.09
+Nodes (22): Common Rationalizations, Contract-First Slicing, Implementation Rules, Increment Checklist, Incremental Implementation, Overview, Red Flags, Risk-First Slicing (+14 more)
 
-### Community 38 - "link-preview/route.ts"
-Cohesion: 0.29
-Nodes (9): assertPublic(), GET(), isPrivateIp(), meta(), readCapped(), decodeEntities(), PreviewText, safeChar() (+1 more)
+### Community 38 - "Debugging and Error Recovery"
+Cohesion: 0.09
+Nodes (21): Build Failure Triage, Common Rationalizations, Debugging and Error Recovery, Error-Specific Patterns, Instrumentation Guidelines, Overview, Red Flags, Runtime Error Triage (+13 more)
 
 ### Community 39 - "geo.ts"
-Cohesion: 0.24
-Nodes (9): Cluster, groupNearby(), find(), orderByNearness(), distanceMetres(), MatchableItem, matchItem(), MatchResult (+1 more)
+Cohesion: 0.16
+Nodes (20): Cluster, groupNearby(), find(), nearbySpots(), orderByNearness(), Spot, check(), nudgeIsOn() (+12 more)
 
 ### Community 40 - "MapView.tsx"
-Cohesion: 0.24
-Nodes (10): legBetween(), googleMapsLinkFor(), Verdict, COLORS, esc(), Filter, FILTERS, MapView() (+2 more)
+Cohesion: 0.17
+Nodes (13): googleMapsLinkFor(), ITEM_STATUSES, Trip, Verdict, KIND_LABEL, STATUS_LABEL, COLORS, esc() (+5 more)
 
-### Community 41 - "unsubscribe/page.tsx"
-Cohesion: 0.39
-Nodes (6): LeaveState, leaveWaitlist(), LeaveForm(), Leave(), metadata, UnsubscribePage()
+### Community 41 - "Planning and Task Breakdown"
+Cohesion: 0.11
+Nodes (18): Common Rationalizations, Output Files, Overview, Parallelization Opportunities, Plan Document Template, Planning and Task Breakdown, Red Flags, See Also (+10 more)
 
-### Community 42 - "Sojournal project guide"
-Cohesion: 0.29
-Nodes (6): Decisions so far, Find code with the map first (Graphify), How to write code here, Shipping, Sojournal project guide, What this is
+### Community 42 - "package.json"
+Cohesion: 0.11
+Nodes (17): clsx@^2.1.1, idb-keyval@^6.3.0, pg@^8.23.1, @radix-ui/react-label@^2.1.20, @radix-ui/react-slot@^1.5.3, resend@^6.44.0, tailwind-merge@^3.7.3, name (+9 more)
 
-### Community 43 - "CaptureSheet"
-Cohesion: 0.47
-Nodes (5): CaptureSheet(), close(), onFiles(), saveNote(), savePaste()
+### Community 43 - "BookingsView.tsx"
+Cohesion: 0.22
+Nodes (15): addDocs(), DOC_LABEL, guessDocKind(), MAX_DOC_BYTES, openDoc(), removeDoc(), sizeLabel(), updateDoc() (+7 more)
 
 ### Community 44 - "Ponytail, lazy senior dev mode"
 Cohesion: 0.50
 Nodes (3): Before you write, Ponytail, lazy senior dev mode, The smallest complete change
 
+### Community 46 - "bookings.ts"
+Cohesion: 0.21
+Nodes (12): BOOKING_EMOJI, BOOKING_LABEL, bookingCategory(), BookingInput, bookingItemType(), bookingTitle(), dayIdFor(), deleteBooking() (+4 more)
+
+### Community 47 - "Accessibility Engineering"
+Cohesion: 0.15
+Nodes (12): Accessibility Engineering, Common Rationalizations, Overview, Phase 1: Route New UI Work, Phase 2: Audit, Phase 3: Manual Testing, Phase 4: Fix Violations, Red Flags (+4 more)
+
+### Community 48 - "share-card.ts"
+Cohesion: 0.39
+Nodes (8): getBlob(), cssFont(), drawPrint(), drawShareCard(), loadBitmap(), rng(), ShareCardInput, wrap()
+
+### Community 49 - "eslint.config.mjs"
+Cohesion: 0.33
+Nodes (5): eslintConfig, eslint@^10, eslint-config-next@16.5.1, eslint, eslint-config-next
+
+### Community 50 - "BookingsView"
+Cohesion: 0.40
+Nodes (5): sortBookings(), BookingsView(), edit(), priceOf(), emptyInput()
+
 ## Knowledge Gaps
 - **2 isolated node(s):** `RFC-8058`, `RFC-8058`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 288 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 450 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `Waitlist.tsx` to `db`, `json`, `JournalApp.tsx`, `email.ts`, `package.json`, `library.ts`, `dependencies`, `BookingsView.tsx`, `types.ts`, `[slug]/page.tsx`, `BudgetView.tsx`, `media.ts`, `layout.tsx`, `StoryCollage.tsx`, `KitFolders.tsx`, `DayView.tsx`, `ItemDetail.tsx`, `reset-password/page.tsx`, `BucketView.tsx`, `MapView.tsx`, `unsubscribe/page.tsx`?**
-  _High betweenness centrality (0.219) - this node is a cross-community bridge._
+- **Why does `react` connect `db` to `json`, `BucketView.tsx`, `email.ts`, `time.ts`, `library.ts`, `dependencies`, `[slug]/page.tsx`, `next`, `src/app/page.tsx`, `BudgetView.tsx`, `prettyDate`, `layout.tsx`, `patch`, `DayView.tsx`, `MapView.tsx`, `package.json`, `BookingsView.tsx`?**
+  _High betweenness centrality (0.172) - this node is a cross-community bridge._
 - **What connects `RFC-8058`, `RFC-8058` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `db` be split into smaller, more focused modules?**
-  _Cohesion score 0.05798587377534746 - nodes in this community are weakly interconnected._
-- **Why does `pdf-lib` connect `package.json` to `make-vibe-templates.ts`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+  _Cohesion score 0.050359712230215826 - nodes in this community are weakly interconnected._
+- **Why does `pdf-lib` connect `make-vibe-templates.ts` to `package.json`?**
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
 - **Should `json` be split into smaller, more focused modules?**
   _Cohesion score 0.06538987688098495 - nodes in this community are weakly interconnected._
-- **Why does `db()` connect `db` to `json`, `JournalApp.tsx`, `capture.ts`, `BookingsView.tsx`, `types.ts`, `BudgetView.tsx`, `media.ts`, `trip.ts`, `DayView.tsx`, `ItemDetail.tsx`, `BucketView.tsx`, `MapView.tsx`?**
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
-- **Should `JournalApp.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.06701754385964913 - nodes in this community are weakly interconnected._
+- **Why does `db()` connect `db` to `json`, `BucketView.tsx`, `email.ts`, `types.ts`, `import-saves.ts`, `BudgetView.tsx`, `prettyDate`, `media.worker.ts`, `patch`, `DayView.tsx`, `geo.ts`, `MapView.tsx`, `BookingsView.tsx`, `bookings.ts`, `share-card.ts`, `BookingsView`?**
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+- **Should `Code Review and Quality` be split into smaller, more focused modules?**
+  _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._

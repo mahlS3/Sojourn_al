@@ -7,6 +7,17 @@ Follow `docs/ponytail.md` (Ponytail coding rules): the smallest change that full
 reuse what the codebase already has, no new dependency for a few lines, and never cut validation,
 error handling that prevents data loss, security or accessibility.
 
+For a specific kind of work, read the one matching guide in `docs/agent-skills/` (from Addy Osmani's
+Agent Skills). Read only the one you need; don't load them all.
+- Planning a feature: `planning-and-task-breakdown.md`, then `incremental-implementation.md`
+- Screens and the new look: `frontend-ui-engineering.md` and `accessibility-engineering.md`
+- Tests: `test-driven-development.md`. Bugs: `debugging-and-error-recovery.md`
+- Before shipping: `code-review-and-quality.md`. Auth, sync, sharing, uploads: `security-and-hardening.md`
+
+Where they disagree with Ponytail (for example how many tests or how much refactoring), Ponytail
+decides how much to build. Security, accessibility and validation rules from either always apply.
+Shipping follows the routine below, not the skills' own deploy advice.
+
 ## What this is
 - Sojournal: a free travel planning app (bucket list -> trail -> dated trip -> journal) plus a
   marketing site with free printable scrapbook kits.
