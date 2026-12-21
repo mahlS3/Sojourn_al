@@ -11,6 +11,7 @@ import { prettyDate, todayIn, addDays } from "../time";
 import { Sheet, Thumb, btnGhost, btnPrimary, input, label } from "./bits";
 import DateRangeField from "./DateRangeField";
 import { CountrySelect, CurrencySelect, ZoneSelect } from "./Pickers";
+import WelcomeStack from "./WelcomeStack";
 import { go } from "./hooks";
 import { authClient } from "@/lib/auth-client";
 
@@ -202,35 +203,16 @@ export default function TripsList() {
   );
 }
 
-const STEPS = [
-  { emoji: "💭", h: "Bucket list", p: "Save places from Instagram, TikTok or anywhere, before you have dates." },
-  { emoji: "🧭", h: "Trail", p: "Link a few places into one route, like Tokyo then Kyoto then Seoul." },
-  { emoji: "🗓️", h: "Trip", p: "Give it dates and it becomes a day-by-day plan with bookings, documents and a budget." },
-  { emoji: "📖", h: "Journal", p: "While you travel, photos and three words a day turn it into a journal. It works with no signal." },
-];
-
-/** First visit: how the pieces fit, an account for backup and sharing, and a first thing to do. */
+/** First visit: a warm photo intro, a first thing to do, and a short nudge to keep things backed up. */
 function Welcome({ onBucket, onTrip }: { onBucket: () => void; onTrip: () => void }) {
   const session = authClient.useSession();
   return (
-    <section className="space-y-5">
+    <section className="space-y-6">
+      <WelcomeStack />
       <div>
-        <p className="font-serif text-2xl">Welcome</p>
-        <p className="text-muted">Sojournal goes with a trip from the first idea to the last photo.</p>
+        <p className="font-serif text-3xl tracking-tight">Where to next?</p>
+        <p className="text-muted">Plan it here, then keep it as a journal.</p>
       </div>
-      <ol className="space-y-3">
-        {STEPS.map((s, i) => (
-          <li key={s.h} className="flex gap-3 rounded-2xl border border-ink/10 bg-card/70 p-3">
-            <span aria-hidden className="text-2xl">{s.emoji}</span>
-            <span>
-              <span className="font-medium">
-                {i + 1}. {s.h}
-              </span>
-              <span className="block text-sm text-muted">{s.p}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
       <div className="grid gap-2">
         <button className={btnPrimary} onClick={onBucket}>
           Start a bucket list
@@ -240,10 +222,10 @@ function Welcome({ onBucket, onTrip }: { onBucket: () => void; onTrip: () => voi
         </button>
       </div>
       {!session.isPending && !session.data?.user && (
-        <p className="rounded-2xl bg-cream/70 p-3 text-sm">
-          Everything saves on this phone without an account. A free account backs it up and lets you share trips.{" "}
-          <button className="underline" onClick={() => go("settings")}>
-            Create one
+        <p className="text-sm text-muted">
+          Want it saved everywhere?{" "}
+          <button className="text-ink underline" onClick={() => go("settings")}>
+            Create a free account
           </button>
         </p>
       )}
