@@ -63,7 +63,7 @@ the two files when they are stale. Only those two are committed; the rest of `gr
 
 ## Shipping
 - Hosting: Vercel project `sojournal` (prj_PxTlkOdgkChhcHQ3r3Ga7ybLWTl9), team solo-ventures
-  (team_FgQccL2wvp8UUh0d1PGlHM9B). Main address sojournal-studio.vercel.app.
+  (team_FgQccL2wvp8UUh0d1PGlHM9B). Main address sojournal-studio.vercel.app (BETTER_AUTH_URL points there).
   The older sojourn-al-studio.vercel.app and sojournal-six.vercel.app forward to it (308, `redirects()` in `next.config.ts`).
 - App work happens on branch `claude/project-thread-69fa6e`, kits work on `claude/project-thread-p764z2`,
   and the address move on `claude/project-thread-hs0mb4`. All of them deploy to production, so before any
