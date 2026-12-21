@@ -43,3 +43,8 @@ next-env.d.ts
 
 # local database
 /data/
+
+# graphify code map: keep only the report and graph
+/graphify-out/*
+!/graphify-out/GRAPH_REPORT.md
+!/graphify-out/graph.json
