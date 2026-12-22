@@ -20,6 +20,7 @@ import { Thumb, btnGhost, btnPrimary, input } from "./bits";
 import { go } from "./hooks";
 import {
   BottomSheet,
+  CategoryGrid,
   CategoryIcon,
   EmptyState,
   Icon,
@@ -329,26 +330,11 @@ export function CategoryPicker({
           ? `You've picked ${picked.length}; the ones past ${PANEL_CAP} scroll.`
           : `Up to ${PANEL_CAP} fit on one screen.`}
       </p>
-      <ul className="grid grid-cols-2 gap-2">
-        {[...CATALOGUE, ...customs.map(categoryById)].map((c) => {
-          const on = picked.includes(c.id);
-          return (
-            <li key={c.id}>
-              <button
-                type="button"
-                role="checkbox"
-                aria-checked={on}
-                onClick={() => toggle(c.id)}
-                className={`flex min-h-12 w-full items-center gap-2 rounded-xl border px-3 text-left text-sm ${on ? "border-ink bg-ink text-paper" : "bg-card"}`}
-                style={on ? undefined : { borderColor: "var(--sj-outline)" }}
-              >
-                <CategoryIcon icon={c.icon} size={20} weight="light" />
-                {c.label}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <CategoryGrid
+        all={[...CATALOGUE, ...customs.map(categoryById)]}
+        picked={picked}
+        onToggle={toggle}
+      />
       <div className="flex gap-2">
         <input
           className={input}

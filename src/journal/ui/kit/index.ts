@@ -15,3 +15,4 @@ export { TabBand } from "./TabBand";
 export { GridCard, CardGrid, CoverImage, ChoiceCard } from "./GridCard";
 export { BlurBackdrop } from "./BlurBackdrop";
 export { BottomSheet } from "./BottomSheet";
+export { CategoryGrid } from "./CategoryGrid";
