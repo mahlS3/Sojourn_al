@@ -191,7 +191,7 @@ export default function TripShell({ route }: { route: string[] }) {
         </nav>
         <button
           onClick={() => setCaptureOpen(true)}
-          className="mt-6 flex items-center justify-center gap-2 rounded-full bg-ink px-4 py-3 text-sm font-medium text-paper shadow-sm transition hover:opacity-90"
+          className="mt-6 flex items-center justify-center gap-2 rounded-full bg-[var(--sj-accent)] px-4 py-3 text-sm font-medium text-[var(--sj-accent-fg)] shadow-sm transition hover:brightness-95"
         >
           <Plus size={18} /> Add photos, a link or a note
         </button>
@@ -264,7 +264,7 @@ export default function TripShell({ route }: { route: string[] }) {
         <button
           onClick={() => setCaptureOpen(true)}
           aria-label="Add photos, a link or a note"
-          className="pointer-events-auto grid h-14 w-14 place-items-center rounded-full bg-ink text-paper shadow-[0_10px_24px_-8px_rgba(23,43,70,0.55)] transition active:scale-95"
+          className="pointer-events-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--sj-accent)] text-[var(--sj-accent-fg)] shadow-[0_10px_24px_-8px_rgba(60,30,45,0.55)] transition active:scale-95"
         >
           <Plus size={28} />
         </button>

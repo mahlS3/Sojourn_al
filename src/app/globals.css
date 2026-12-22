@@ -105,12 +105,12 @@ body {
 }
 
 /* Sojournal app tokens. Every colour in the app layout comes from here, so a later pick is one
-   change. Colour isn't final (Mahlet, 22 Dec: "we'll decide later"). Her shortlist: a dark bar in
-   charcoal #1C1C1A or deep forest #1E261B, with terracotta #B4532A as the one accent.
+   change. Mahlet's picks (22 Dec): olive panels, charcoal #1C1C1A bar, linen Trips page, and mauve
+   as the one accent for buttons and the bar's circle (it replaced terracotta #B4532A).
    Every pair here passes contrast (text 4.5:1, controls 3:1). */
 :root {
-  --sj-accent: #B4532A;       /* terracotta accent (Mahlet, 22 Dec) */
-  --sj-accent-fg: #FFF8EE;    /* text and icons on the accent (about 5:1) */
+  --sj-accent: #8A6274;       /* mauve accent: buttons and the bar's circle (Mahlet, 22 Dec 23:41) */
+  --sj-accent-fg: #FFF8EE;    /* text and icons on the accent (4.9:1); the circle on the charcoal bar is 3.3:1 */
   --sj-bar: #1C1C1A;          /* dark bottom bar: charcoal (Mahlet chose it, 22 Dec) */
   --sj-bar-fg: #B9B5AD;       /* unselected icon and label on the bar (about 9:1) */
   --sj-bar-label: #FFF8EE;    /* selected tab's name */
