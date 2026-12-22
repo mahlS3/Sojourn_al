@@ -9,6 +9,7 @@ import type { Trip } from "../types";
 import { btnGhost, btnPrimary, input, label } from "./bits";
 import DateRangeField from "./DateRangeField";
 import { go } from "./hooks";
+import { CategoryPicker } from "./Panels";
 import { CurrencySelect, ZoneSelect } from "./Pickers";
 
 export default function TripSettings({ trip }: { trip: Trip }) {
@@ -59,6 +60,7 @@ export default function TripSettings({ trip }: { trip: Trip }) {
   }
 
   return (
+    <div className="space-y-8">
     <form onSubmit={saveIt} className="space-y-4">
       <h1 className="font-serif text-3xl">Trip settings</h1>
       <div>
@@ -130,5 +132,10 @@ export default function TripSettings({ trip }: { trip: Trip }) {
         </button>
       </div>
     </form>
+    <section className="space-y-3 rounded-2xl border border-ink/10 bg-card p-4">
+      <h2 className="font-serif text-2xl">Categories</h2>
+      <CategoryPicker trip={trip} />
+    </section>
+    </div>
   );
 }

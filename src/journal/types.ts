@@ -29,6 +29,8 @@ export type Trip = Base & {
   budget?: number | null;
   /** Off by default: log what you actually spend, converted to `currency`. */
   trackSpending?: boolean;
+  /** Category panels this trip is set up with (ids from categories.ts, or "tag:<name>"). */
+  categories?: string[] | null;
   /** Shown first in the places carousel. */
   favourite?: boolean;
   /** The main place the trip is about, for weather and the map. */

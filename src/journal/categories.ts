@@ -1,0 +1,45 @@
+/** Categories a trip is set up with (Mahlet, 22 Dec). Each one is a slanted panel. */
+import type { Item, ItemType } from "./types";
+
+export type Category = { id: string; label: string; icon: string; types?: ItemType[]; tag?: string };
+
+/** Ticked to start. Food includes cafés; Spots is sights and photo spots in one. */
+export const DEFAULT_CATEGORIES = ["food", "activities", "stays", "spots"];
+/** Up to six fit on one screen; more scroll. */
+export const PANEL_CAP = 6;
+
+export const CATALOGUE: Category[] = [
+  { id: "food", label: "Food", icon: "utensils", types: ["food"] },
+  { id: "activities", label: "Activities", icon: "compass", types: ["activity"] },
+  { id: "stays", label: "Stays", icon: "bed", types: ["stay"] },
+  { id: "spots", label: "Spots", icon: "camera", types: ["place"] },
+  { id: "nightlife", label: "Nightlife", icon: "moon", tag: "nightlife" },
+  { id: "nature", label: "Nature", icon: "trees", tag: "nature" },
+  { id: "shopping", label: "Shopping", icon: "bag", tag: "shopping" },
+  { id: "markets", label: "Markets", icon: "store", tag: "markets" },
+  { id: "daytrips", label: "Day trips", icon: "bus", tag: "day trips" },
+  { id: "events", label: "Events", icon: "ticket", tag: "events" },
+  { id: "wellness", label: "Wellness", icon: "leaf", tag: "wellness" },
+];
+
+/** A custom category is stored as "tag:<name>" and matches items with that tag. */
+export function categoryById(id: string): Category {
+  const known = CATALOGUE.find((c) => c.id === id);
+  if (known) return known;
+  const name = id.replace(/^tag:/, "");
+  return { id, label: name.charAt(0).toUpperCase() + name.slice(1), icon: "tag", tag: name.toLowerCase() };
+}
+
+export function tripCategories(trip: { categories?: string[] | null }): Category[] {
+  return (trip.categories?.length ? trip.categories : DEFAULT_CATEGORIES).map(categoryById);
+}
+
+/** Tag-based categories win over the item's kind, so a food stall tagged "markets" sits in Markets. */
+export function itemCategory(item: Pick<Item, "type" | "tags">, cats: Category[]): Category | null {
+  const tags = (item.tags ?? []).map((t) => t.toLowerCase());
+  return cats.find((c) => c.tag && tags.includes(c.tag)) ?? cats.find((c) => c.types?.includes(item.type)) ?? null;
+}
+
+export function inCategory(item: Pick<Item, "type" | "tags">, cat: Category, cats: Category[]) {
+  return itemCategory(item, cats)?.id === cat.id;
+}

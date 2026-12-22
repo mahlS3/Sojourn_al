@@ -17,6 +17,7 @@ import ItemDetail from "./ItemDetail";
 import JournalView from "./JournalView";
 import MapView from "./MapView";
 import PinnedNoteView from "./PinnedNoteView";
+import { CategoryList, CategoryPanels } from "./Panels";
 import TripInfo from "./TripInfo";
 import TripSettings from "./TripSettings";
 import { go, useDays, useTrip } from "./hooks";
@@ -48,7 +49,7 @@ export default function TripShell({ route }: { route: string[] }) {
   // Pick a day when the trip opens: today if the trip is on, else day one.
   useEffect(() => {
     if (!trip || section) return;
-    if (isBucketList(trip)) return go(`t/${trip.id}/plan`, true);
+    if (isBucketList(trip)) return go(`t/${trip.id}/panels`, true);
     if (!days.length) return;
     const today = todayIn(trip.timeZone);
     const d = days.find((x) => x.date === today) ?? days[0];
@@ -77,7 +78,7 @@ export default function TripShell({ route }: { route: string[] }) {
   const dayIndex = day ? days.indexOf(day) : -1;
 
   const bucket = isBucketList(trip);
-  const planPath = bucket ? `t/${trip.id}/plan` : `t/${trip.id}/d/${currentDate ?? days[0]?.date ?? ""}`;
+  const planPath = bucket ? `t/${trip.id}/panels` : `t/${trip.id}/d/${currentDate ?? days[0]?.date ?? ""}`;
   // Five tabs for every trip. Older links (info, note, saves, undated) land on the tab they belong to.
   const TAB_OF: Record<string, string> = {
     overview: "overview",
@@ -86,6 +87,8 @@ export default function TripShell({ route }: { route: string[] }) {
     settings: "overview",
     d: "plan",
     plan: "plan",
+    panels: "plan",
+    cat: "plan",
     inbox: "plan",
     map: "plan",
     i: "plan",
@@ -104,10 +107,11 @@ export default function TripShell({ route }: { route: string[] }) {
     { key: "journal", label: "Journal", icon: BookOpen, path: `t/${trip.id}/journal`, n: bucket ? undefined : counts?.undated },
   ];
   const subTabs =
-    tab === "plan" && section !== "i"
+    tab === "plan" && section !== "i" && section !== "cat"
       ? bucket
         ? [
-            { key: "plan", label: "Ideas", path: `t/${trip.id}/plan` },
+            { key: "panels", label: "Categories", path: `t/${trip.id}/panels` },
+            { key: "plan", label: "All ideas", path: `t/${trip.id}/plan` },
             { key: "map", label: "Map", path: `t/${trip.id}/map` },
           ]
         : [
@@ -234,6 +238,8 @@ export default function TripShell({ route }: { route: string[] }) {
             onNext={dayIndex < days.length - 1 ? () => go(`t/${trip.id}/d/${days[dayIndex + 1].date}`, true) : undefined}
           />
         )}
+        {section === "panels" && <CategoryPanels trip={trip} />}
+        {section === "cat" && arg && <CategoryList trip={trip} catId={arg} onAdd={() => setCaptureOpen(true)} />}
         {section === "plan" && <BucketView trip={trip} />}
         {tab === "journal" && (bucket ? <SavesView trip={trip} /> : <JournalView trip={trip} days={days} />)}
         {section === "inbox" && <InboxView trip={trip} days={days} />}
