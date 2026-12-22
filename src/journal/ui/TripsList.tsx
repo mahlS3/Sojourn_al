@@ -3,16 +3,12 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { BookOpen, FileDown, Link2, MapPinned, Plus, Route } from "lucide-react";
 import { useCallback, useState } from "react";
-import { db, patch } from "../db";
-import { rememberUsualCategories, usualCategories } from "../categories";
-import { CategoryPicker } from "./Panels";
-import { countryByCode, countryForZone } from "../countries";
-import { createTrail, startTrip, trailStops } from "../trails";
-import { guessTimeZone, isBucketList, loadBangkokTestTrip } from "../trip";
-import { prettyDate, todayIn, addDays } from "../time";
-import { Sheet, Thumb, btnGhost, btnPrimary, input, label } from "./bits";
-import DateRangeField from "./DateRangeField";
-import { CountrySelect, CurrencySelect, ZoneSelect } from "./Pickers";
+import { db } from "../db";
+import { createTrail, trailStops } from "../trails";
+import { isBucketList, loadBangkokTestTrip } from "../trip";
+import { prettyDate } from "../time";
+import { Thumb, btnGhost, input } from "./bits";
+import NewTripFlow from "./NewTripFlow";
 import WelcomeStack from "./WelcomeStack";
 import WelcomeTimeline from "./WelcomeTimeline";
 import { go, useRoute } from "./hooks";
@@ -101,7 +97,7 @@ export default function TripsList() {
           onSample={loadTest}
           busy={busy}
         />
-        <NewTripSheet key={`${open}-${startDated}`} open={open} onClose={() => setOpen(false)} startDated={startDated} />
+        {open && <NewTripFlow key={`${startDated}`} onClose={() => setOpen(false)} startDated={startDated} />}
       </>
     );
 
@@ -271,7 +267,7 @@ export default function TripsList() {
       </div>
 
       </div>
-      <NewTripSheet key={`${open}-${startDated}`} open={open} onClose={() => setOpen(false)} startDated={startDated} />
+      {open && <NewTripFlow key={`${startDated}`} onClose={() => setOpen(false)} startDated={startDated} />}
     </main>
   );
 }
@@ -312,145 +308,3 @@ function Welcome({ onStart, onSample, busy }: { onStart: () => void; onSample: (
   );
 }
 
-function NewTripSheet({ open, onClose, trailId, startDated = true }: { open: boolean; onClose: () => void; trailId?: string | null; startDated?: boolean }) {
-  const here = guessTimeZone();
-  const today = todayIn(here);
-  const [country, setCountry] = useState<string | null>(null);
-  const [place, setPlace] = useState("");
-  const [start, setStart] = useState(today);
-  const [end, setEnd] = useState(addDays(today, 6));
-  const [tz, setTz] = useState(here);
-  const [home, setHome] = useState(here);
-  const [currency, setCurrency] = useState(countryForZone(here)?.currency ?? "USD");
-  const [dated, setDated] = useState(startDated);
-  const [trail, setTrail] = useState<string>(trailId ?? "");
-  const [trailName, setTrailName] = useState("");
-  const [err, setErr] = useState("");
-  const [cats, setCats] = useState<string[]>(() => usualCategories());
-  const trails = useLiveQuery(async () => (await db().routes.toArray()).filter((r) => !r.deleted), []);
-  const c = countryByCode(country);
-
-  function pickCountry(code: string | null) {
-    setCountry(code);
-    const next = countryByCode(code);
-    if (next) {
-      setTz(next.zone);
-      if (next.currency) setCurrency(next.currency);
-    }
-  }
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!country && !place.trim()) return setErr("Pick a country, or name the place.");
-    if (dated && end < start) return setErr("The end date is before the start date.");
-    if (trail === "new" && !trailName.trim()) return setErr("Give the new trail a name.");
-    const toTrail = trail === "new" ? (await createTrail(trailName)).id : trail || null;
-    const t = await startTrip({
-      countryCode: country,
-      place,
-      startDate: dated ? start : "",
-      endDate: dated ? end : "",
-      timeZone: tz,
-      homeTimeZone: home,
-      currency,
-      trailId: toTrail,
-    });
-    await patch("trips", t.id, { categories: cats });
-    rememberUsualCategories(cats);
-    onClose();
-    go(`t/${t.id}`);
-  }
-
-  return (
-    <Sheet open={open} onClose={onClose} title="New trip">
-      <form onSubmit={submit} className="space-y-4">
-        <div>
-          <label className={label} htmlFor="tco">Where to?</label>
-          <CountrySelect id="tco" value={country} onChange={pickCountry} />
-          {c && (
-            <p className="mt-1 text-xs text-muted">
-              {c.capital ? `Capital ${c.capital} · ` : ""}
-              {c.languages.slice(0, 3).join(", ")}
-              {c.calling ? ` · calling code ${c.calling}` : ""}
-            </p>
-          )}
-        </div>
-        <div>
-          <label className={label} htmlFor="tt">City or place (optional)</label>
-          <input id="tt" className={input} value={place} onChange={(e) => setPlace(e.target.value)} placeholder={c?.capital ?? "Lisbon"} />
-        </div>
-        <div>
-          <span className={label}>When</span>
-          <div className="grid grid-cols-2 gap-1 rounded-full border border-ink/15 bg-card p-1 text-sm" role="radiogroup" aria-label="When">
-            {(
-              [
-                [true, "I have dates"],
-                [false, "Bucket list, no dates"],
-              ] as const
-            ).map(([v, l]) => (
-              <button
-                key={l}
-                type="button"
-                role="radio"
-                aria-checked={dated === v}
-                onClick={() => setDated(v)}
-                className={`rounded-full px-3 py-1.5 ${dated === v ? "bg-ink text-paper" : "text-muted hover:bg-cream/60"}`}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
-        </div>
-        {dated ? (
-          <DateRangeField
-            start={start}
-            end={end}
-            onChange={(a, b) => {
-              setStart(a);
-              setEnd(b);
-            }}
-          />
-        ) : (
-          <p className="text-sm text-muted">Save links, places, food and things to do now. Add dates whenever the trip is real.</p>
-        )}
-        <div>
-          <label className={label} htmlFor="tz">Time zone there</label>
-          <ZoneSelect id="tz" value={tz} onChange={setTz} country={country} />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className={label} htmlFor="th">Home time zone</label>
-            <ZoneSelect id="th" value={home} onChange={setHome} country={countryForZone(here)?.code} />
-          </div>
-          <div>
-            <label className={label} htmlFor="tc">Currency</label>
-            <CurrencySelect id="tc" value={currency} onChange={setCurrency} />
-          </div>
-        </div>
-        <div>
-          <label className={label} htmlFor="ttr">Part of a trail?</label>
-          <select id="ttr" className={input} value={trail} onChange={(e) => setTrail(e.target.value)}>
-            <option value="">No</option>
-            {trails?.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.title}
-              </option>
-            ))}
-            <option value="new">Start a new trail…</option>
-          </select>
-          {trail === "new" && (
-            <input className={`${input} mt-2`} value={trailName} onChange={(e) => setTrailName(e.target.value)} placeholder="Trail name, like Iberia someday" aria-label="New trail name" />
-          )}
-        </div>
-        <div>
-          <span className={label}>What will you save here?</span>
-          <CategoryPicker value={cats} onChange={setCats} />
-        </div>
-        {err && <p className="text-sm text-accent">{err}</p>}
-        <button className={`${btnPrimary} w-full`} type="submit">
-          {dated ? "Start the trip" : "Start the bucket list"}
-        </button>
-      </form>
-    </Sheet>
-  );
-}
