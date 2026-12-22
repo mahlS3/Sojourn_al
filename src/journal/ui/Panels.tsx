@@ -11,12 +11,10 @@ import {
   Camera,
   Compass,
   Leaf,
-  List,
+  Menu,
   Moon,
   Plus,
-  Settings,
   ShoppingBag,
-  SlidersHorizontal,
   Store,
   Tag,
   Ticket,
@@ -31,6 +29,8 @@ import { db, patch } from "../db";
 import type { Item, Trip } from "../types";
 import { Sheet, Thumb, btnGhost, btnPrimary, input } from "./bits";
 import { go } from "./hooks";
+import { importPhotos } from "../media";
+import { PHOTOS } from "./WelcomeStack";
 import { placeName } from "./PlacesCarousel";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -47,55 +47,114 @@ const ICONS: Record<string, LucideIcon> = {
   leaf: Leaf,
   tag: Tag,
 };
-export function CategoryIcon({ icon, size = 30 }: { icon: string; size?: number }) {
+export function CategoryIcon({ icon, size = 28 }: { icon: string; size?: number }) {
   const I = ICONS[icon] ?? Tag;
-  return <I size={size} strokeWidth={1.4} aria-hidden />;
+  return <I size={size} strokeWidth={1.3} aria-hidden />;
 }
 
-/** Olive (Mahlet, 22 Dec), as deep as the green reference. The shading comes from opacity: one deep
- *  olive, solid on the bottom band, each band going up a step more see-through over a light olive,
- *  so the shades lighten toward the top. The top band stops at 56% so white text still passes 4.5:1. */
-function layer(alpha: number) {
-  return `linear-gradient(rgb(from var(--sj-panel-deep) r g b / ${alpha.toFixed(3)}) 0 0), var(--sj-panel-light)`;
+/** The green reference's own colours, sampled from it (Mahlet: "match it one to one"). Kept in
+ *  globals.css so the palette can be swapped. More than four bands blend between these stops. */
+const STOPS = ["--sj-panel-1", "--sj-panel-2", "--sj-panel-3", "--sj-panel-4"];
+function tone(i: number, n: number) {
+  if (n === STOPS.length) return `var(${STOPS[i]})`;
+  const pos = n === 1 ? 0 : (i * (STOPS.length - 1)) / (n - 1);
+  const lo = Math.floor(pos);
+  const hi = Math.min(lo + 1, STOPS.length - 1);
+  const mix = Math.round((pos - lo) * 100);
+  return mix === 0 ? `var(${STOPS[lo]})` : `color-mix(in srgb, var(${STOPS[lo]}) ${100 - mix}%, var(${STOPS[hi]}) ${mix}%)`;
 }
-function bandAlpha(i: number, n: number) {
-  const top = 0.56;
-  return n === 1 ? 0.8 : top + ((1 - top) * i) / (n - 1);
+
+/** Template pictures until the traveller adds their own. Same ones as the welcome screen. */
+function templatePicture(id: string) {
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const p = PHOTOS[h % PHOTOS.length];
+  return { url: `https://images.unsplash.com/${p.id}?w=900&q=75&auto=format&fit=crop`, alt: p.alt };
 }
 
 export type Panel = { key: string; label: string; icon: ReactNode; onClick: () => void };
+export type MenuEntry = { label: string; onClick: () => void };
 
 /**
- * After the green reference, matched as closely as we can: the whole screen in one colour family,
- * a small pill at the top, one short line, then full-width bands with parallel slanted edges rising
- * to the right, a small white outline icon over a small white label in the middle of each. Flat.
+ * Both green reference screens, matched as closely as we can:
+ * 1. It opens on a big picture of the place (the trip's own, or a template), the short question
+ *    sitting just above the bands, and the first band with its icon peeking in at the bottom.
+ * 2. Scrolling down slides the slanted bands up until they fill the whole screen: a plain green
+ *    top with the small pill and the question, then full-width bands with parallel edges rising to
+ *    the right, each with a thin white icon over a small white label. Flat colours, no shadows.
+ * The round white button at the bottom right opens a small menu, as in the reference.
  */
 export function PanelScreen({
+  trip,
   pill,
   onPill,
   line,
   panels,
-  actions,
+  menu,
 }: {
+  trip: Trip;
   pill: string;
   onPill: () => void;
   line: string;
   panels: Panel[];
-  actions?: ReactNode;
+  menu: MenuEntry[];
 }) {
   const n = panels.length;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const pic = templatePicture(trip.id);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [adding, setAdding] = useState(false);
+  async function addPicture(files: FileList | null) {
+    if (!files?.length) return;
+    setAdding(true);
+    try {
+      const sum = await importPhotos(trip, [files[0]]);
+      if (sum.mediaIds[0]) await patch("trips", trip.id, { coverMediaId: sum.mediaIds[0] });
+    } finally {
+      setAdding(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+  const LINE_AREA = 92; // the question's strip, which overlaps the picture's bottom edge
+  const BAR = 76; // our bottom bar
   return (
-    <div className="fixed inset-0 z-30 mx-auto flex max-w-md flex-col overflow-y-auto text-white" style={{ background: layer(0.88), ["--s" as string]: "min(30vw, 128px)" }}>
-      <div className="flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-        <button onClick={onPill} className="flex min-h-12 items-center">
-          <span className="flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-[13px] font-medium">
-            <ArrowLeft size={14} aria-hidden /> {pill}
+    <div
+      className="fixed inset-0 z-30 mx-auto max-w-md snap-y snap-proximity overflow-y-auto text-white [scrollbar-width:none]"
+      style={{ background: "var(--sj-panel-top)", ["--s" as string]: "32vw" }}
+    >
+      {/* The pill stays at the top over both views. */}
+      <div className="sticky top-0 z-30 h-0">
+        <div className="flex items-center px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
+          <button onClick={onPill} className="flex min-h-12 items-center">
+            <span className="flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-[12.5px] font-medium backdrop-blur-sm">
+              <ArrowLeft size={13} aria-hidden /> {pill}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* Picture view */}
+      <div className="relative snap-start overflow-hidden" style={{ height: `calc(100dvh - var(--s) - ${BAR + 124}px)` }}>
+        {trip.coverMediaId ? (
+          <Thumb mediaId={trip.coverMediaId} size="preview" className="h-full w-full" alt={pill} />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={pic.url} alt={pic.alt} className="h-full w-full object-cover" draggable={false} />
+        )}
+        <span className="absolute inset-x-0 bottom-0 h-40" style={{ background: "linear-gradient(to bottom, transparent, var(--sj-panel-top))" }} aria-hidden />
+        <button onClick={() => fileRef.current?.click()} disabled={adding} className="absolute right-2 top-[max(0.75rem,env(safe-area-inset-top))] grid h-12 w-12 place-items-center" aria-label={adding ? "Adding your picture" : "Use my own picture for this place"}>
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-white/20 backdrop-blur-sm">
+            <Camera size={15} />
           </span>
         </button>
-        <div className="flex items-center">{actions}</div>
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => addPicture(e.target.files)} />
       </div>
-      <p className="px-6 pb-2 pt-3 text-center text-[15px] font-semibold">{line}</p>
-      <nav aria-label={line} className="flex flex-1 flex-col">
+
+      {/* Full-band view: the question strip, then the bands filling the rest of the height. */}
+      <div className="relative z-10 flex min-h-dvh snap-start flex-col" style={{ marginTop: -LINE_AREA }}>
+        <div className="flex shrink-0 items-end justify-center px-6 pb-3" style={{ height: LINE_AREA }}>
+          <p className="text-center text-[13.5px] font-semibold">{line}</p>
+        </div>
         <ul className="flex flex-1 flex-col">
           {panels.map((p, i) => (
             <li
@@ -104,33 +163,68 @@ export function PanelScreen({
               style={{
                 zIndex: i + 1,
                 marginTop: i === 0 ? 0 : "calc(-1 * var(--s))",
-                minHeight: `calc(var(--s) + ${i === n - 1 ? 190 : 104}px)`,
+                minHeight: `calc(var(--s) + ${i === n - 1 ? 96 + BAR : 96}px)`,
               }}
             >
               <button
                 onClick={p.onClick}
-                className="flex w-full flex-col items-center justify-center gap-2 transition-[filter] active:brightness-110"
+                className="flex w-full flex-col items-center justify-center gap-1.5 active:brightness-110"
                 style={{
-                  background: layer(bandAlpha(i, n)),
-                  // Parallel slants top and bottom, so the see-through layers never overlap.
-                  clipPath: i === n - 1 ? "polygon(0 var(--s), 100% 0, 100% 100%, 0 100%)" : "polygon(0 var(--s), 100% 0, 100% calc(100% - var(--s)), 0 100%)",
+                  background: tone(i, n),
+                  clipPath: "polygon(0 var(--s), 100% 0, 100% 100%, 0 100%)",
                   paddingTop: "var(--s)",
-                  paddingBottom: i === n - 1 ? 96 : 0,
+                  paddingBottom: i === n - 1 ? BAR : 0,
                 }}
               >
                 {p.icon}
-                <span className="text-[12.5px] tracking-wide">{p.label}</span>
+                <span className="text-[11.5px] tracking-wide">{p.label}</span>
               </button>
             </li>
           ))}
         </ul>
-      </nav>
+      </div>
+
+      {/* Round white menu button, bottom right, as in the reference. */}
+      <button
+        onClick={() => setMenuOpen(true)}
+        aria-label="Menu"
+        className="fixed z-40 grid h-12 w-12 place-items-center rounded-full bg-white text-[#2B3A26] shadow-[0_4px_12px_-4px_rgba(0,0,0,0.5)]"
+        style={{ bottom: BAR + 16, right: "max(1rem, calc((100vw - 28rem) / 2 + 1rem))" }}
+      >
+        <Menu size={20} />
+      </button>
+      <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} title={pill}>
+        <ul className="divide-y divide-ink/10">
+          {menu.map((m) => (
+            <li key={m.label}>
+              <button
+                className="flex min-h-12 w-full items-center text-left text-ink"
+                onClick={() => {
+                  setMenuOpen(false);
+                  m.onClick();
+                }}
+              >
+                {m.label}
+              </button>
+            </li>
+          ))}
+          <li>
+            <button
+              className="flex min-h-12 w-full items-center text-left text-ink"
+              onClick={() => {
+                setMenuOpen(false);
+                fileRef.current?.click();
+              }}
+            >
+              Use my own picture
+            </button>
+          </li>
+        </ul>
+      </Sheet>
     </div>
   );
 }
 
-const pillBtn = "grid h-12 w-12 place-items-center";
-const pillIn = "grid h-8 w-8 place-items-center rounded-full bg-white/15";
 
 function useTripItems(tripId: string) {
   return useLiveQuery(async () => (await db().items.where("tripId").equals(tripId).toArray()).filter((i) => !i.deleted), [tripId]);
@@ -143,19 +237,16 @@ export function CategoryPanels({ trip }: { trip: Trip }) {
   return (
     <>
       <PanelScreen
+        trip={trip}
         pill={placeName(trip)}
         onPill={() => go("trips")}
-        line="What's it going to be?"
-        actions={
-          <>
-            <button onClick={() => go(`t/${trip.id}/plan`)} className={pillBtn} aria-label="All saved ideas">
-              <span className={pillIn}><List size={16} /></span>
-            </button>
-            <button onClick={() => setEditing(true)} className={pillBtn} aria-label="Choose categories">
-              <span className={pillIn}><SlidersHorizontal size={16} /></span>
-            </button>
-          </>
-        }
+        line="What's it gonna be today?"
+        menu={[
+          { label: "Choose categories", onClick: () => setEditing(true) },
+          { label: "All saved ideas", onClick: () => go(`t/${trip.id}/plan`) },
+          { label: "Map", onClick: () => go(`t/${trip.id}/map`) },
+          { label: "Trip settings", onClick: () => go(`t/${trip.id}/settings`) },
+        ]}
         panels={cats.map((c) => ({
           key: c.id,
           label: c.label,
@@ -372,17 +463,18 @@ export function CategoryList({ trip, catId, onAdd }: { trip: Trip; catId: string
 // ---- A trip with dates opens on the same slanted panels: its main parts, wired to what already works.
 
 export function TripPanels({ trip, firstDay }: { trip: Trip; firstDay: string | null }) {
-  const icon = (I: LucideIcon) => <I size={30} strokeWidth={1.4} aria-hidden />;
+  const icon = (I: LucideIcon) => <I size={28} strokeWidth={1.3} aria-hidden />;
   return (
     <PanelScreen
+      trip={trip}
       pill={placeName(trip)}
       onPill={() => go("trips/past")}
-      line="Where to today?"
-      actions={
-        <button onClick={() => go(`t/${trip.id}/settings`)} className={pillBtn} aria-label="Trip settings">
-          <span className={pillIn}><Settings size={16} /></span>
-        </button>
-      }
+      line="What's it gonna be today?"
+      menu={[
+        { label: "Overview", onClick: () => go(`t/${trip.id}/overview`) },
+        { label: "Map", onClick: () => go(`t/${trip.id}/map`) },
+        { label: "Trip settings", onClick: () => go(`t/${trip.id}/settings`) },
+      ]}
       panels={[
         { key: "itinerary", label: "Itinerary", icon: icon(Compass), onClick: () => go(firstDay ? `t/${trip.id}/d/${firstDay}` : `t/${trip.id}/inbox`) },
         { key: "food", label: "Food", icon: icon(Utensils), onClick: () => go(`t/${trip.id}/cat/food`) },

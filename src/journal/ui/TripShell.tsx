@@ -59,11 +59,19 @@ export default function TripShell({ route }: { route: string[] }) {
     el?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
   }, [currentDate]);
 
-  if (trip === undefined) return null;
+  if (trip === undefined)
+    return (
+      <main role="status" className="mx-auto max-w-md space-y-3 p-6">
+        <div className="h-8 w-40 animate-pulse rounded-lg bg-ink/10 motion-reduce:animate-none" />
+        <div className="h-64 animate-pulse rounded-2xl bg-ink/10 motion-reduce:animate-none" />
+        <span className="sr-only">Loading the trip</span>
+      </main>
+    );
   if (trip === null)
     return (
       <main className="mx-auto max-w-md p-8 text-center">
         <p className="font-serif text-2xl">This trip isn&apos;t on this device.</p>
+        <p className="mt-2 text-sm text-muted">It may have been deleted, or it was made on another phone. Sign in on Profile to bring your backed-up trips here.</p>
         <button className="mt-4 underline" onClick={() => go("trips")}>
           Back to trips
         </button>
