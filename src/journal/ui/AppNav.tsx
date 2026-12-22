@@ -51,45 +51,60 @@ export function tabForRoute(top: string): TabKey | null {
 }
 
 export default function AppNav({ active }: { active: TabKey | null }) {
+  // After Pilvento: a dark bar along the bottom edge whose top bulges up around the selected tab.
+  // The selected tab sits in a coloured circle inside that bump with its name under it.
+  // Pilvento hides the other names; the UX guide asks for labels, so they stay, quieter.
   return (
-    <nav
-      aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
-    >
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md">
       <ul
-        className="grid grid-cols-4 rounded-[1.75rem] px-1 pt-1 shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)]"
+        className="grid grid-cols-4 rounded-t-[1.5rem] pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-14px_rgba(0,0,0,0.5)]"
         style={{ background: "var(--sj-bar)" }}
       >
         {TABS.map((t) => {
           const on = active === t.key;
           const Icon = t.icon;
+          const spring = { type: "spring" as const, stiffness: 420, damping: 34 };
           return (
-            <li key={t.key}>
+            <li key={t.key} className="relative">
+              {on && (
+                // The bump: a wide soft hill in the bar colour that rises above the bar's top edge.
+                <motion.span
+                  layoutId="sj-nav-bump"
+                  transition={spring}
+                  aria-hidden
+                  className="pointer-events-none absolute left-1/2 top-0 h-10 w-28 -translate-x-1/2 -translate-y-[38%]"
+                  style={{ background: "var(--sj-bar)", borderRadius: "50% 50% 0 0 / 100% 100% 0 0" }}
+                />
+              )}
               <button
                 onClick={() => go(t.path)}
                 aria-current={on ? "page" : undefined}
-                className="relative flex min-h-[60px] w-full flex-col items-center justify-end pb-2 text-[11px] font-medium"
-                style={{ color: on ? "var(--sj-bar-active)" : "var(--sj-bar-fg)" }}
+                className="relative flex min-h-[64px] w-full flex-col items-center justify-end pb-1.5"
               >
                 <span className="relative grid h-12 w-12 place-items-center">
                   {on && (
                     <motion.span
                       layoutId="sj-nav-circle"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 -top-5 h-12 w-12 rounded-full shadow-[0_8px_18px_-6px_rgba(0,0,0,0.55)]"
-                      style={{ background: "var(--sj-bar-active)", border: "3px solid var(--sj-bar)" }}
+                      transition={spring}
+                      className="absolute left-0 top-[-14px] h-12 w-12 rounded-full shadow-[0_6px_14px_-6px_rgba(0,0,0,0.6)]"
+                      style={{ background: "var(--sj-bar-active)" }}
                     />
                   )}
                   <motion.span
                     className="relative"
-                    animate={{ y: on ? -20 : 0 }}
-                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    animate={{ y: on ? -14 : 0 }}
+                    transition={spring}
                     style={{ color: on ? "var(--sj-bar-active-fg)" : "var(--sj-bar-fg)" }}
                   >
-                    <Icon size={22} strokeWidth={on ? 2.3 : 1.8} />
+                    <Icon size={on ? 22 : 20} strokeWidth={on ? 2.2 : 1.7} />
                   </motion.span>
                 </span>
-                <span className="-mt-2">{t.label}</span>
+                <span
+                  className={on ? "-mt-2.5 text-[13px] font-medium" : "-mt-1.5 text-[10.5px]"}
+                  style={{ color: on ? "var(--sj-bar-label)" : "var(--sj-bar-fg)" }}
+                >
+                  {t.label}
+                </span>
               </button>
             </li>
           );

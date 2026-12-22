@@ -29,6 +29,8 @@ export type Trip = Base & {
   budget?: number | null;
   /** Off by default: log what you actually spend, converted to `currency`. */
   trackSpending?: boolean;
+  /** Shown first in the places carousel. */
+  favourite?: boolean;
   /** The main place the trip is about, for weather and the map. */
   destination?: TripDestination | null;
   /** The traveller's own visa note, with the date they checked it. */

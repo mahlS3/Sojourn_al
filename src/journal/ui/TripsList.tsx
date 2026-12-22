@@ -13,7 +13,9 @@ import DateRangeField from "./DateRangeField";
 import { CountrySelect, CurrencySelect, ZoneSelect } from "./Pickers";
 import WelcomeStack from "./WelcomeStack";
 import WelcomeTimeline from "./WelcomeTimeline";
-import { go } from "./hooks";
+import { go, useRoute } from "./hooks";
+import PlacesCarousel, { favouritesFirst, placeName } from "./PlacesCarousel";
+import { outline, raised } from "./AppTabs";
 import { ProfileButton } from "./AppNav";
 import { authClient } from "@/lib/auth-client";
 
@@ -57,6 +59,9 @@ export default function TripsList() {
   const [busy, setBusy] = useState(false);
   const [naming, setNaming] = useState(false);
   const [trailName, setTrailName] = useState("");
+  const route = useRoute();
+  const past = route[1] === "past";
+  const [seeAll, setSeeAll] = useState(false);
 
   function subtitle(t: NonNullable<typeof trips>[number]) {
     const when = isBucketList(t)
@@ -95,39 +100,96 @@ export default function TripsList() {
 
   return (
     <main className="mx-auto min-h-dvh max-w-md px-5 pb-32 pt-8 lg:max-w-4xl lg:pt-12">
-      <header className="mb-8 flex items-start justify-between">
+      <header className="mb-5 flex items-start justify-between">
         <div>
           <p className="font-hand text-2xl text-accent">your trips</p>
-          <h1 className="font-serif text-4xl tracking-tight">
-            sojourn<span className="text-muted">(al)</span>
-          </h1>
+          <h1 className="font-serif text-4xl tracking-tight">Trips</h1>
         </div>
         <ProfileButton />
       </header>
 
-      {trips === undefined ? null : (
-        <ul className="space-y-4 sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0 lg:grid-cols-3">
-          {trips.map((t, i) => (
-            <li key={t.id}>
-              <button
-                onClick={() => go(`t/${t.id}`)}
-                className={`flex w-full items-center gap-4 rounded-2xl border border-ink/10 bg-card/80 p-4 text-left shadow-sm transition hover:bg-card ${i % 2 ? "rotate-[0.4deg]" : "-rotate-[0.4deg]"}`}
-              >
-                {t.coverMediaId ? (
-                  <Thumb mediaId={t.coverMediaId} className="h-16 w-16 rounded-lg" />
-                ) : (
-                  <div className="grid h-16 w-16 place-items-center rounded-lg bg-ink/5 font-serif text-2xl">
-                    {t.title.slice(0, 1)}
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <p className="truncate font-serif text-2xl">{t.title}</p>
-                  <p className="text-sm text-muted">{subtitle(t)}</p>
+      {/* Bucket list (dreams, no dates) and the trips that happen or happened, kept apart. */}
+      <div className={`${raised} mb-5 grid grid-cols-2 gap-1 rounded-full p-1`} style={outline} role="tablist" aria-label="Which trips">
+        {(
+          [
+            [false, "Bucket list", "trips"],
+            [true, "Past trips", "trips/past"],
+          ] as const
+        ).map(([v, l, path]) => (
+          <button
+            key={l}
+            role="tab"
+            aria-selected={past === v}
+            onClick={() => {
+              setSeeAll(false);
+              go(path, true);
+            }}
+            className={`min-h-12 rounded-full text-sm font-medium transition ${past === v ? "bg-ink text-paper" : "text-muted hover:bg-ink/5"}`}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+
+      {trips === undefined ? (
+        <div role="status" className="h-80 animate-pulse rounded-[2rem] bg-ink/10 motion-reduce:animate-none">
+          <span className="sr-only">Loading your trips</span>
+        </div>
+      ) : (
+        (() => {
+          const shown = favouritesFirst(trips.filter((t) => isBucketList(t) !== past));
+          if (!shown.length)
+            return (
+              <div className={`${raised} p-6 text-center`} style={outline}>
+                <p className="font-serif text-2xl">{past ? "No trips with dates yet" : "Your bucket list is empty"}</p>
+                <p className="mx-auto mt-2 max-w-xs text-sm text-muted">
+                  {past
+                    ? "When a trip has dates, it lands here with its days, photos and journal."
+                    : "Save the places you dream of. Posts from Instagram or TikTok, food and things to do all land in one place."}
+                </p>
+                <button
+                  className={`${btnPrimary} mt-5`}
+                  onClick={() => {
+                    setStartDated(past);
+                    setOpen(true);
+                  }}
+                >
+                  <Plus size={18} /> {past ? "Start a trip" : "Start a bucket list"}
+                </button>
+              </div>
+            );
+          return (
+            <>
+              {!seeAll && <PlacesCarousel key={past ? "past" : "bucket"} trips={shown} />}
+              {(seeAll || shown.length > 1) && (
+                <div className="mt-3 flex justify-end">
+                  <button className="min-h-12 px-2 text-sm font-medium text-ink underline underline-offset-4" onClick={() => setSeeAll(!seeAll)}>
+                    {seeAll ? "Back to the carousel" : `See all ${shown.length}`}
+                  </button>
                 </div>
-              </button>
-            </li>
-          ))}
-        </ul>
+              )}
+              {seeAll && (
+                <ul className="grid grid-cols-2 gap-3">
+                  {shown.map((t) => (
+                    <li key={t.id}>
+                      <button onClick={() => go(`t/${t.id}`)} className={`${raised} block w-full overflow-hidden text-left`} style={outline}>
+                        {t.coverMediaId ? (
+                          <Thumb mediaId={t.coverMediaId} className="aspect-square w-full" />
+                        ) : (
+                          <span className="grid aspect-square w-full place-items-center bg-ink/5 font-serif text-4xl">{placeName(t).slice(0, 1)}</span>
+                        )}
+                        <span className="block p-3">
+                          <span className="block truncate font-serif text-lg leading-tight">{placeName(t)}</span>
+                          <span className="block truncate text-xs text-muted">{t.title === placeName(t) ? subtitle(t) : t.title}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          );
+        })()
       )}
 
       {!!routes?.size && (
