@@ -34,6 +34,8 @@ export function isSampleRecord(table: string, data: Partial<Base> & { tripId?: s
 export function isTestCopy(): boolean {
   if (typeof location === "undefined") return false;
   const h = location.hostname;
+  // Vercel previews only. sojournal-solo-ventures.vercel.app is a production domain, so it is left out.
+  if (h === "sojournal-solo-ventures.vercel.app") return false;
   return h === "localhost" || h === "127.0.0.1" || h.endsWith("-solo-ventures.vercel.app");
 }
 
