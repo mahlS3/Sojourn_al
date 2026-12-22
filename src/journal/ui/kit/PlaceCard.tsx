@@ -31,13 +31,13 @@ export function PlaceCard({
   return (
     <div
       className="relative aspect-[3/4.1] overflow-hidden rounded-[1.75rem]"
-      style={{ background: "var(--sj-dark-card)", boxShadow: active ? "0 18px 40px -18px rgba(0,0,0,0.8)" : undefined }}
+      style={{ background: "var(--sj-panel-3)", boxShadow: active ? "0 18px 36px -18px rgba(23,43,70,0.55)" : "0 10px 24px -16px rgba(23,43,70,0.4)" }}
     >
       <motion.button whileTap={{ scale: 0.97 }} className="absolute inset-0 text-left" onClick={onOpen} aria-label={active ? `Open ${name}` : `Show ${name}`}>
         {picture ?? (
           <span
             className="grid h-full w-full place-items-center font-serif text-7xl"
-            style={{ background: "linear-gradient(160deg, var(--sj-dark-card-hi), var(--sj-dark-card))", color: "var(--sj-dark-fg-soft)" }}
+            style={{ background: "linear-gradient(160deg, var(--sj-panel-1), var(--sj-panel-4))", color: "rgba(255,255,255,0.75)" }}
             aria-hidden
           >
             {name.slice(0, 1)}

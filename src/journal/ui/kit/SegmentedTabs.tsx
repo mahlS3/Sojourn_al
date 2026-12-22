@@ -11,17 +11,17 @@ export function SegmentedTabs<K extends string>({
   onChange,
 }: {
   label: string;
-  /** "dark" for the dark Trips screen: glassy pill, light text. */
-  tone?: "light" | "dark";
+  /** "olive" puts the chosen tab in the olive accent (Trips on linen). */
+  tone?: "light" | "olive";
   options: { key: K; label: string }[];
   value: K;
   onChange: (k: K) => void;
 }) {
   return (
     <Tabs value={value} onValueChange={(v) => onChange(v as K)}>
-      <TabsList aria-label={label} className={tone === "dark" ? "border-white/25 bg-white/10 shadow-none backdrop-blur" : undefined}>
+      <TabsList aria-label={label}>
         {options.map((o) => (
-          <TabsTrigger key={o.key} value={o.key} className={tone === "dark" ? "text-white/80 hover:bg-white/10 data-[state=active]:bg-white data-[state=active]:text-[#16171B]" : undefined}>
+          <TabsTrigger key={o.key} value={o.key} className={tone === "olive" ? "data-[state=active]:bg-[var(--sj-olive)] data-[state=active]:text-[var(--sj-olive-fg)]" : undefined}>
             {o.label}
           </TabsTrigger>
         ))}

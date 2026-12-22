@@ -1,5 +1,5 @@
 // Sojournal's reusable parts. Each reads colours from the --sj-* tokens in globals.css.
-export { raised, outline, btnAccent } from "./surface";
+export { raised, outline, btnAccent, btnOlive } from "./surface";
 export { EmptyState, LoadingState } from "./States";
 export { CategoryChip } from "./CategoryChip";
 export { CategoryIcon } from "./CategoryIcon";

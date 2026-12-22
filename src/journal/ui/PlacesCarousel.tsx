@@ -99,7 +99,7 @@ export default function PlacesCarousel({ trips }: { trips: Trip[] }) {
               tabIndex={-1}
               onClick={() => api?.scrollTo(i)}
               className="block whitespace-nowrap font-serif text-2xl will-change-transform"
-              style={{ color: "var(--sj-dark-fg)", opacity: i === 0 ? 1 : 0.5, transform: `translateX(${i * 118}px) scale(${i === 0 ? 1 : 0.72})` }}
+              style={{ color: "var(--sj-olive)", opacity: i === 0 ? 1 : 0.5, transform: `translateX(${i * 118}px) scale(${i === 0 ? 1 : 0.72})` }}
             >
               {placeName(t)}
             </button>

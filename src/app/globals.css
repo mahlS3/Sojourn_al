@@ -116,6 +116,12 @@ body {
   --sj-bar-label: #FFF8EE;    /* selected tab's name */
   --sj-bar-active: var(--sj-accent);    /* the circle in the bump */
   --sj-bar-active-fg: var(--sj-accent-fg);
+  /* Trips page (Mahlet, 22 Dec call): light linen from her palette, olive as the accent. */
+  --sj-trips-bg: #FFF9F3;     /* linen */
+  --sj-trips-fg: #172B46;     /* text on linen (about 14:1) */
+  --sj-trips-fg-soft: #5F6575;/* quieter text on linen (about 5.5:1) */
+  --sj-olive: #3C5734;        /* olive accent (about 7:1 on linen) */
+  --sj-olive-fg: #FFF9F3;     /* text on olive */
   --sj-outline: #8A8F9C;      /* thin outline on raised cards and buttons (3:1 on white) */
   --sj-dark: #16171B;         /* dark places carousel (Japan reference) */
   --sj-dark-card: #24262C;
