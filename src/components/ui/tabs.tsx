@@ -13,8 +13,7 @@ function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimi
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
-      className={cn("inline-grid w-full auto-cols-fr grid-flow-col gap-1 rounded-full border bg-card p-1 shadow-[0_6px_18px_-10px_rgba(23,43,70,0.35)]", className)}
-      style={{ borderColor: "var(--sj-outline)" }}
+      className={cn("inline-grid w-full auto-cols-fr grid-flow-col gap-1 rounded-full border border-[var(--sj-outline)] bg-card p-1 shadow-[0_6px_18px_-10px_rgba(23,43,70,0.35)]", className)}
       {...props}
     />
   );

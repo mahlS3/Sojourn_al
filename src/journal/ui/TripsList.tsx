@@ -17,7 +17,7 @@ import WelcomeStack from "./WelcomeStack";
 import WelcomeTimeline from "./WelcomeTimeline";
 import { go, useRoute } from "./hooks";
 import PlacesCarousel, { favouritesFirst, placeName } from "./PlacesCarousel";
-import { EmptyState, SegmentedTabs, outline, raised } from "./kit";
+import { EmptyState, SegmentedTabs, btnAccent, outline, raised } from "./kit";
 import { ProfileButton } from "./AppNav";
 import { authClient } from "@/lib/auth-client";
 
@@ -102,10 +102,11 @@ export default function TripsList() {
     );
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-5 pb-32 pt-8 lg:max-w-4xl lg:pt-12">
+    <main className="mx-auto min-h-dvh max-w-md px-5 pb-32 pt-8 lg:max-w-4xl lg:pt-12" style={{ background: "var(--sj-dark)", color: "var(--sj-dark-fg)" }}>
+      {/* Trips is dark end to end, like the Japan reference. */}
       <header className="mb-5 flex items-start justify-between">
         <div>
-          <p className="font-hand text-2xl text-accent">your trips</p>
+          <p className="font-hand text-2xl" style={{ color: "var(--sj-dark-fg-soft)" }}>your trips</p>
           <h1 className="font-serif text-4xl tracking-tight">Trips</h1>
         </div>
         <ProfileButton />
@@ -114,6 +115,7 @@ export default function TripsList() {
       {/* Bucket list (dreams, no dates) and the trips that happen or happened, kept apart. */}
       <div className="mb-5">
         <SegmentedTabs
+          tone="dark"
           label="Which trips"
           value={past ? "past" : "bucket"}
           onChange={(k) => {
@@ -161,7 +163,7 @@ export default function TripsList() {
               {!seeAll && <PlacesCarousel key={past ? "past" : "bucket"} trips={shown} />}
               {(seeAll || shown.length > 1) && (
                 <div className="mt-3 flex justify-end">
-                  <button className="min-h-12 px-2 text-sm font-medium text-ink underline underline-offset-4" onClick={() => setSeeAll(!seeAll)}>
+                  <button className="min-h-12 px-2 text-sm font-medium underline underline-offset-4" style={{ color: "var(--sj-dark-fg)" }} onClick={() => setSeeAll(!seeAll)}>
                     {seeAll ? "Back to the carousel" : `See all ${shown.length}`}
                   </button>
                 </div>
@@ -192,7 +194,7 @@ export default function TripsList() {
 
       {!!routes?.size && (
         <section className="mt-8">
-          <p className="mb-2 font-hand text-xl text-accent">your trails</p>
+          <p className="mb-2 font-hand text-xl" style={{ color: "var(--sj-dark-fg-soft)" }}>your trails</p>
           <ul className="space-y-2">
             {[...routes.values()].map((r) => {
               const stops = trips ? trailStops(trips, r.id) : [];
@@ -200,12 +202,12 @@ export default function TripsList() {
                 <li key={r.id}>
                   <button
                     onClick={() => go(`trail/${r.id}`)}
-                    className="flex w-full items-center gap-3 rounded-2xl border border-ink/10 bg-card/80 p-4 text-left shadow-sm hover:bg-card"
+                    className="flex w-full items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] p-4 text-left hover:bg-white/10"
                   >
-                    <Route size={20} className="shrink-0 text-muted" />
+                    <Route size={20} className="shrink-0" style={{ color: "var(--sj-dark-fg-soft)" }} />
                     <div className="min-w-0">
                       <p className="truncate font-serif text-xl">{r.title}</p>
-                      <p className="truncate text-sm text-muted">{stops.length ? stops.map((t) => t.title).join(" → ") : "No places yet"}</p>
+                      <p className="truncate text-sm" style={{ color: "var(--sj-dark-fg-soft)" }}>{stops.length ? stops.map((t) => t.title).join(" → ") : "No places yet"}</p>
                     </div>
                   </button>
                 </li>
@@ -215,9 +217,9 @@ export default function TripsList() {
         </section>
       )}
 
-      <div className="mt-8 flex flex-col gap-3 sm:grid sm:grid-cols-2">
+      <div className="mt-8 flex flex-col gap-3 text-ink sm:grid sm:grid-cols-2">
         <button
-          className={btnPrimary}
+          className={btnAccent}
           onClick={() => {
             setStartDated(true);
             setOpen(true);

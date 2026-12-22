@@ -50,7 +50,7 @@ export default function PlacesCarousel({ trips }: { trips: Trip[] }) {
   const current = trips[Math.min(at, trips.length - 1)];
 
   return (
-    <section aria-roledescription="carousel" aria-label="Places" className="-mx-5 rounded-[2rem] px-0 pb-6 pt-5" style={{ background: "var(--sj-dark)" }}>
+    <section aria-roledescription="carousel" aria-label="Places" className="-mx-5 px-0 pb-4 pt-3">
       {/* Names slide along with the cards: the chosen one big in the middle, its neighbours small at the sides. */}
       <div className="relative mb-4 h-12 overflow-hidden" aria-hidden>
         {trips.map((t, i) => {
