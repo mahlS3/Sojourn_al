@@ -1,5 +1,6 @@
 "use client";
 
+import { raised } from "./kit/surface";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -11,7 +12,7 @@ import { COST_CATEGORIES, type CostCategory, type Trip } from "../types";
 import { btnGhost, input, label } from "./bits";
 import { CurrencySelect } from "./Pickers";
 
-const card = "space-y-3 rounded-2xl border border-ink/10 bg-card/80 p-4";
+const card = `${raised} space-y-3 p-4`;
 const CAT_LABEL: Record<CostCategory, string> = {
   stay: "Stays",
   food: "Food",
@@ -39,7 +40,7 @@ export default function BudgetView({ trip }: { trip: Trip }) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-serif text-3xl">Budget</h1>
+        <h1 className="hidden font-serif text-3xl lg:block">Budget</h1>
         <p className="text-sm text-muted">Bookings and prices you add to plans count as planned. Everything is in {trip.currency}.</p>
       </div>
 

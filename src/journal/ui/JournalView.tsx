@@ -24,7 +24,7 @@ export default function JournalView({ trip, days }: { trip: Trip; days: Day[] })
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-serif text-3xl">Journal</h1>
+        <h1 className="hidden font-serif text-3xl lg:block">Journal</h1>
         <p className="text-sm text-muted">Each day&apos;s photos and words. Tap a day to add to it.</p>
       </div>
       <ul className="space-y-3">

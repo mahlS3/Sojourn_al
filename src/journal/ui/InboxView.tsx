@@ -22,7 +22,7 @@ export default function InboxView({ trip, days }: { trip: Trip; days: Day[] }) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="font-serif text-3xl">Inbox</h1>
+        <h1 className="hidden font-serif text-3xl lg:block">Inbox</h1>
         <p className="text-sm text-muted">Ideas and saved links. Give each one a day when you know where it fits.</p>
       </div>
       {items.length === 0 && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { raised } from "./kit/surface";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -17,7 +18,7 @@ import { countryByCode, currencyLabel } from "../countries";
 import { roughDestination } from "../trails";
 import TripTogether from "./TripTogether";
 
-const card = "space-y-3 rounded-2xl border border-ink/10 bg-card/70 p-4";
+const card = `${raised} space-y-3 p-4`;
 
 /** The Overview tab: the pinned note, destination, weather, visa note, packing and the trail this trip is on. Money lives in Budget. */
 export default function TripInfo({ trip }: { trip: Trip }) {
@@ -25,7 +26,7 @@ export default function TripInfo({ trip }: { trip: Trip }) {
   const [weather, setWeather] = useState<Weather | null>(null);
   return (
     <div className="space-y-5">
-      <h1 className="font-serif text-3xl">Overview</h1>
+      <h1 className="hidden font-serif text-3xl lg:block">Overview</h1>
       <NoteCard trip={trip} />
       <Destination trip={trip} />
       {bucket && <BucketExtras trip={trip} />}

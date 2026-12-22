@@ -1,7 +1,6 @@
 "use client";
 
 import useEmblaCarousel from "embla-carousel-react";
-import { Heart } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { countryByCode } from "../countries";
@@ -12,6 +11,7 @@ import type { Trip } from "../types";
 import { useCalmMotion } from "./AppNav";
 import { Thumb } from "./bits";
 import { go } from "./hooks";
+import { PlaceCard } from "./kit/PlaceCard";
 
 /** The city or country the traveller picked, never a code. Falls back to the trip's own name. */
 export function placeName(t: Trip): string {
@@ -85,50 +85,16 @@ export default function PlacesCarousel({ trips }: { trips: Trip[] }) {
                 aria-roledescription="slide"
                 aria-label={`${placeName(t)}, ${i + 1} of ${trips.length}`}
               >
-                <div
-                  className={`relative aspect-[3/4.1] overflow-hidden rounded-[1.75rem] transition duration-300 motion-reduce:transition-none ${on ? "scale-100 opacity-100" : "scale-[0.88] opacity-60"}`}
-                  style={{ background: "var(--sj-dark-card)", boxShadow: on ? "0 18px 40px -18px rgba(0,0,0,0.8)" : undefined }}
-                >
-                  <button
-                    className="absolute inset-0 text-left"
-                    onClick={() => (on ? go(`t/${t.id}`) : api?.scrollTo(i))}
-                    aria-label={on ? `Open ${placeName(t)}` : `Show ${placeName(t)}`}
-                  >
-                    {t.coverMediaId ? (
-                      <Thumb mediaId={t.coverMediaId} size="preview" className="h-full w-full" />
-                    ) : (
-                      <span
-                        className="grid h-full w-full place-items-center font-serif text-7xl"
-                        style={{ background: "linear-gradient(160deg, var(--sj-dark-card-hi), var(--sj-dark-card))", color: "var(--sj-dark-fg-soft)" }}
-                        aria-hidden
-                      >
-                        {placeName(t).slice(0, 1)}
-                      </span>
-                    )}
-                    <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/85 to-transparent" aria-hidden />
-                    <span className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-2">
-                      <span className="min-w-0">
-                        <span className="block truncate font-serif text-[1.35rem] leading-tight text-white">{t.title}</span>
-                        <span className="block text-xs text-white/80">
-                          {bucket ? "Bucket list" : `${prettyDate(t.startDate, false)} – ${prettyDate(t.endDate, false)}`}
-                        </span>
-                      </span>
-                      <span className="shrink-0 rounded-2xl border border-white/25 bg-white/15 px-3 py-2 text-sm font-medium text-white backdrop-blur">
-                        Open
-                      </span>
-                    </span>
-                  </button>
-                  <button
-                    onClick={() => void toggleFavourite(t)}
-                    aria-pressed={!!t.favourite}
-                    aria-label={t.favourite ? `Remove ${placeName(t)} from favourites` : `Add ${placeName(t)} to favourites`}
-                    className="absolute right-2 top-2 grid h-12 w-12 place-items-center rounded-full"
-                  >
-                    <span className="grid h-9 w-9 place-items-center rounded-full border border-white/30 bg-black/35 backdrop-blur">
-                      <Heart size={17} className="text-white" fill={t.favourite ? "currentColor" : "none"} />
-                    </span>
-                  </button>
-                </div>
+                <PlaceCard
+                  name={placeName(t)}
+                  title={t.title}
+                  sub={bucket ? "Bucket list" : `${prettyDate(t.startDate, false)} – ${prettyDate(t.endDate, false)}`}
+                  active={on}
+                  favourite={!!t.favourite}
+                  picture={t.coverMediaId ? <Thumb mediaId={t.coverMediaId} size="preview" className="h-full w-full" /> : undefined}
+                  onOpen={() => (on ? go(`t/${t.id}`) : api?.scrollTo(i))}
+                  onFavourite={() => void toggleFavourite(t)}
+                />
               </li>
             );
           })}

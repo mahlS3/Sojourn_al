@@ -62,7 +62,7 @@ export default function TripSettings({ trip }: { trip: Trip }) {
   return (
     <div className="space-y-8">
     <form onSubmit={saveIt} className="space-y-4">
-      <h1 className="font-serif text-3xl">Trip settings</h1>
+      <h1 className="hidden font-serif text-3xl lg:block">Trip settings</h1>
       <div>
         <label className={label} htmlFor="st">Name</label>
         <input id="st" className={input} value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -134,7 +134,7 @@ export default function TripSettings({ trip }: { trip: Trip }) {
     </form>
     <section className="space-y-3 rounded-2xl border border-ink/10 bg-card p-4">
       <h2 className="font-serif text-2xl">Categories</h2>
-      <CategoryPicker trip={trip} />
+      <CategoryPicker value={trip.categories} onSave={(ids) => void patch("trips", trip.id, { categories: ids })} />
     </section>
     </div>
   );

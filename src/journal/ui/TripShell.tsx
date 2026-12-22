@@ -18,6 +18,9 @@ import JournalView from "./JournalView";
 import MapView from "./MapView";
 import PinnedNoteView from "./PinnedNoteView";
 import { CategoryList, CategoryPanels, TripPanels } from "./Panels";
+import { CategoryIcon, PageBand } from "./kit";
+import { placeName } from "./PlacesCarousel";
+import { categoryById, tripCategories } from "../categories";
 import TripInfo from "./TripInfo";
 import TripSettings from "./TripSettings";
 import { go, useDays, useTrip } from "./hooks";
@@ -125,6 +128,26 @@ export default function TripShell({ route }: { route: string[] }) {
           ]
       : null;
 
+  // Name and icon of the page behind each panel, for its green band header.
+  const catTitle = section === "cat" && arg ? (tripCategories(trip).find((c) => c.id === arg) ?? categoryById(arg)) : null;
+  const PAGES: Record<string, { title: string; icon?: string }> = {
+    d: { title: "Itinerary", icon: "route" },
+    inbox: { title: "Itinerary", icon: "route" },
+    plan: { title: "All saved ideas", icon: "tag" },
+    map: { title: "Map", icon: "compass" },
+    budget: { title: "Budget", icon: "wallet" },
+    journal: { title: "Journal and gallery", icon: "journal" },
+    saves: { title: "Journal and gallery", icon: "journal" },
+    undated: { title: "Journal and gallery", icon: "journal" },
+    bookings: { title: "Bookings and documents", icon: "documents" },
+    settings: { title: "Trip settings" },
+    overview: { title: "Overview" },
+    info: { title: "Overview" },
+    note: { title: "Pinned note" },
+    i: { title: "Saved place" },
+  };
+  const page = catTitle ? { title: catTitle.label, icon: catTitle.icon } : (PAGES[section ?? ""] ?? { title: trip.title });
+
   if (section === "panels")
     return bucket ? <CategoryPanels trip={trip} /> : <TripPanels trip={trip} firstDay={days.find((d) => d.date === todayIn(trip.timeZone))?.date ?? days[0]?.date ?? null} />;
 
@@ -175,39 +198,17 @@ export default function TripShell({ route }: { route: string[] }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col lg:max-w-2xl">
-      <header className="sticky top-0 z-30 border-b border-ink/10 bg-paper/95 backdrop-blur">
-        <div className="flex items-center gap-2 px-3 pt-3 lg:hidden">
-          <button className="rounded-full p-2 hover:bg-ink/5" aria-label="All trips" onClick={() => go("trips")}>
-            <ArrowLeft size={20} />
-          </button>
-          <button className="min-w-0 flex-1 text-left" onClick={() => go(`t/${trip.id}/panels`)}>
-            <p className="truncate font-serif text-xl leading-tight">{trip.title}</p>
-            <p className="text-xs text-muted">
-              {bucket
-                ? "Bucket list · no dates yet"
-                : `${prettyDate(trip.startDate, false)} – ${prettyDate(trip.endDate, false)} · ${trip.timeZone}`}
-            </p>
-          </button>
-        </div>
-        {tab !== "hub" && <div className="flex gap-1 overflow-x-auto px-3 pb-1 pt-2 lg:hidden" role="tablist" aria-label="Trip sections">
-          {tabs.map((t) => {
-            const active = tab === t.key;
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.key}
-                role="tab"
-                aria-selected={active}
-                onClick={() => go(t.path)}
-                className={`relative flex min-h-12 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm ${active ? "bg-ink text-paper" : "text-muted hover:bg-ink/5"}`}
-              >
-                <Icon size={16} strokeWidth={active ? 2.3 : 1.8} />
-                {t.label}
-                {!!t.n && <span className="min-w-4 rounded-full bg-accent px-1 text-[10px] font-semibold text-white">{t.n}</span>}
-              </button>
-            );
-          })}
-        </div>}
+      {/* Phones: the page behind a panel gets a green band header with a pill back to the panels. */}
+      <header className="lg:hidden">
+        <PageBand
+          back={placeName(trip)}
+          onBack={() => go(`t/${trip.id}/panels`)}
+          icon={page.icon ? <CategoryIcon icon={page.icon} size={28} weight="light" /> : undefined}
+          title={page.title}
+          sub={bucket ? "Bucket list" : `${prettyDate(trip.startDate, false)} – ${prettyDate(trip.endDate, false)}`}
+        />
+      </header>
+      <div className="sticky top-0 z-30 bg-paper/95 backdrop-blur">
         {subTabs && (
           <div className="flex gap-1 px-4 pb-2 pt-2 lg:px-0 lg:pt-5" role="tablist" aria-label="Plan views">
             {subTabs.map((t) => (
@@ -233,7 +234,7 @@ export default function TripShell({ route }: { route: string[] }) {
             onPick={(d) => go(`t/${trip.id}/d/${d.date}`, true)}
           />
         )}
-      </header>
+      </div>
 
       <main className="flex-1 px-4 pb-44 pt-4 lg:px-0 lg:pb-16 lg:pt-6">
         {section === "d" && day && (

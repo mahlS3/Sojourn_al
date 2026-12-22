@@ -3,7 +3,9 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { BookOpen, FileDown, Link2, MapPinned, Plus, Route } from "lucide-react";
 import { useState } from "react";
-import { db } from "../db";
+import { db, patch } from "../db";
+import { DEFAULT_CATEGORIES } from "../categories";
+import { CategoryPicker } from "./Panels";
 import { countryByCode, countryForZone } from "../countries";
 import { createTrail, startTrip, trailStops } from "../trails";
 import { guessTimeZone, isBucketList, loadBangkokTestTrip } from "../trip";
@@ -15,7 +17,7 @@ import WelcomeStack from "./WelcomeStack";
 import WelcomeTimeline from "./WelcomeTimeline";
 import { go, useRoute } from "./hooks";
 import PlacesCarousel, { favouritesFirst, placeName } from "./PlacesCarousel";
-import { outline, raised } from "./AppTabs";
+import { EmptyState, SegmentedTabs, outline, raised } from "./kit";
 import { ProfileButton } from "./AppNav";
 import { authClient } from "@/lib/auth-client";
 
@@ -110,26 +112,19 @@ export default function TripsList() {
       </header>
 
       {/* Bucket list (dreams, no dates) and the trips that happen or happened, kept apart. */}
-      <div className={`${raised} mb-5 grid grid-cols-2 gap-1 rounded-full p-1`} style={outline} role="tablist" aria-label="Which trips">
-        {(
-          [
-            [false, "Bucket list", "trips"],
-            [true, "Past trips", "trips/past"],
-          ] as const
-        ).map(([v, l, path]) => (
-          <button
-            key={l}
-            role="tab"
-            aria-selected={past === v}
-            onClick={() => {
-              setSeeAll(false);
-              go(path, true);
-            }}
-            className={`min-h-12 rounded-full text-sm font-medium transition ${past === v ? "bg-ink text-paper" : "text-muted hover:bg-ink/5"}`}
-          >
-            {l}
-          </button>
-        ))}
+      <div className="mb-5">
+        <SegmentedTabs
+          label="Which trips"
+          value={past ? "past" : "bucket"}
+          onChange={(k) => {
+            setSeeAll(false);
+            go(k === "past" ? "trips/past" : "trips", true);
+          }}
+          options={[
+            { key: "bucket", label: "Bucket list" },
+            { key: "past", label: "Past trips" },
+          ]}
+        />
       </div>
 
       {trips === undefined ? (
@@ -141,23 +136,25 @@ export default function TripsList() {
           const shown = favouritesFirst(trips.filter((t) => isBucketList(t) !== past));
           if (!shown.length)
             return (
-              <div className={`${raised} p-6 text-center`} style={outline}>
-                <p className="font-serif text-2xl">{past ? "No trips with dates yet" : "Your bucket list is empty"}</p>
-                <p className="mx-auto mt-2 max-w-xs text-sm text-muted">
-                  {past
+              <EmptyState
+                title={past ? "No trips with dates yet" : "Your bucket list is empty"}
+                body={
+                  past
                     ? "When a trip has dates, it lands here with its days, photos and journal."
-                    : "Save the places you dream of. Posts from Instagram or TikTok, food and things to do all land in one place."}
-                </p>
-                <button
-                  className={`${btnPrimary} mt-5`}
-                  onClick={() => {
-                    setStartDated(past);
-                    setOpen(true);
-                  }}
-                >
-                  <Plus size={18} /> {past ? "Start a trip" : "Start a bucket list"}
-                </button>
-              </div>
+                    : "Save the places you dream of. Posts from Instagram or TikTok, food and things to do all land in one place."
+                }
+                action={
+                  <button
+                    className={btnPrimary}
+                    onClick={() => {
+                      setStartDated(past);
+                      setOpen(true);
+                    }}
+                  >
+                    <Plus size={18} /> {past ? "Start a trip" : "Start a bucket list"}
+                  </button>
+                }
+              />
             );
           return (
             <>
@@ -320,6 +317,7 @@ function NewTripSheet({ open, onClose, trailId, startDated = true }: { open: boo
   const [trail, setTrail] = useState<string>(trailId ?? "");
   const [trailName, setTrailName] = useState("");
   const [err, setErr] = useState("");
+  const [cats, setCats] = useState<string[]>(DEFAULT_CATEGORIES);
   const trails = useLiveQuery(async () => (await db().routes.toArray()).filter((r) => !r.deleted), []);
   const c = countryByCode(country);
 
@@ -348,6 +346,7 @@ function NewTripSheet({ open, onClose, trailId, startDated = true }: { open: boo
       currency,
       trailId: toTrail,
     });
+    await patch("trips", t.id, { categories: cats });
     onClose();
     go(`t/${t.id}`);
   }
@@ -432,6 +431,10 @@ function NewTripSheet({ open, onClose, trailId, startDated = true }: { open: boo
           {trail === "new" && (
             <input className={`${input} mt-2`} value={trailName} onChange={(e) => setTrailName(e.target.value)} placeholder="Trail name, like Iberia someday" aria-label="New trail name" />
           )}
+        </div>
+        <div>
+          <span className={label}>What will you save here?</span>
+          <CategoryPicker value={cats} onChange={setCats} />
         </div>
         {err && <p className="text-sm text-accent">{err}</p>}
         <button className={`${btnPrimary} w-full`} type="submit">

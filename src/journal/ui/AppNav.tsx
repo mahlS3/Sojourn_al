@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, House, Plane, UserRound, Users } from "lucide-react";
+import { BookOpenIcon, HouseIcon, AirplaneTiltIcon, UserCircleIcon, UsersThreeIcon } from "./kit/icons";
 import { motion, MotionConfig } from "motion/react";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { authClient } from "@/lib/auth-client";
@@ -35,11 +35,11 @@ export function AppMotion({ children }: { children: ReactNode }) {
 
 export type TabKey = "home" | "trips" | "journal" | "companions";
 
-const TABS: { key: TabKey; label: string; icon: typeof House; path: string }[] = [
-  { key: "home", label: "Home", icon: House, path: "" },
-  { key: "trips", label: "Trips", icon: Plane, path: "trips" },
-  { key: "journal", label: "Journal", icon: BookOpen, path: "journal" },
-  { key: "companions", label: "Companions", icon: Users, path: "companions" },
+const TABS: { key: TabKey; label: string; icon: typeof HouseIcon; path: string }[] = [
+  { key: "home", label: "Home", icon: HouseIcon, path: "" },
+  { key: "trips", label: "Trips", icon: AirplaneTiltIcon, path: "trips" },
+  { key: "journal", label: "Journal", icon: BookOpenIcon, path: "journal" },
+  { key: "companions", label: "Companions", icon: UsersThreeIcon, path: "companions" },
 ];
 
 export function tabForRoute(top: string): TabKey | null {
@@ -136,7 +136,7 @@ export function ProfileButton() {
         ) : initial ? (
           initial
         ) : (
-          <UserRound size={18} aria-hidden />
+          <UserCircleIcon size={22} weight="light" aria-hidden />
         )}
       </span>
     </button>

@@ -68,7 +68,7 @@ export default function BucketView({ trip }: { trip: Trip }) {
       </datalist>
       <div>
         <p className="font-hand text-xl text-accent">bucket list</p>
-        <h1 className="font-serif text-3xl">Plan {trip.title}</h1>
+        <h1 className="hidden font-serif text-3xl lg:block">Plan {trip.title}</h1>
         <p className="text-sm text-muted">
           Collect links, places, food and things to do. Give it dates whenever the trip is real.
         </p>
@@ -379,7 +379,7 @@ export function SavesView({ trip }: { trip: Trip }) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="font-serif text-3xl">Saves</h1>
+        <h1 className="hidden font-serif text-3xl lg:block">Saves</h1>
         <p className="text-sm text-muted">Screenshots and pictures of the place, kept for when you go.</p>
       </div>
       <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />

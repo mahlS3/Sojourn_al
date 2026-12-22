@@ -12,7 +12,7 @@ export const CATALOGUE: Category[] = [
   { id: "food", label: "Food", icon: "utensils", types: ["food"] },
   { id: "activities", label: "Activities", icon: "compass", types: ["activity"] },
   { id: "stays", label: "Stays", icon: "bed", types: ["stay"] },
-  { id: "spots", label: "Spots", icon: "camera", types: ["place"] },
+  { id: "spots", label: "Spots", icon: "spots", types: ["place"] },
   { id: "nightlife", label: "Nightlife", icon: "moon", tag: "nightlife" },
   { id: "nature", label: "Nature", icon: "trees", tag: "nature" },
   { id: "shopping", label: "Shopping", icon: "bag", tag: "shopping" },

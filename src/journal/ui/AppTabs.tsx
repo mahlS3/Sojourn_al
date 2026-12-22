@@ -14,9 +14,8 @@ import { btnPrimary } from "./bits";
 import { ProfileButton } from "./AppNav";
 import { go } from "./hooks";
 
-// Light raised look: soft shadow plus a thin outline that passes 3:1, so a card still reads as tappable.
-export const raised = "rounded-2xl bg-card shadow-[0_6px_18px_-10px_rgba(23,43,70,0.35)] border";
-export const outline = { borderColor: "var(--sj-outline)" } as const;
+import { EmptyState, LoadingState, outline, raised } from "./kit";
+export { outline, raised };
 
 /** Shared top of each main tab: title on the left, profile photo on the right. */
 export function TabHeader({ kicker, title }: { kicker?: string; title: string }) {
@@ -35,26 +34,8 @@ function Shell({ children }: { children: ReactNode }) {
   return <main className="mx-auto min-h-dvh max-w-md px-5 pb-32 pt-6">{children}</main>;
 }
 
-function Empty({ icon, title, body, action }: { icon: ReactNode; title: string; body: string; action?: ReactNode }) {
-  return (
-    <div className={`${raised} p-6 text-center`} style={outline}>
-      <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-ink/5 text-ink">{icon}</div>
-      <p className="font-serif text-2xl">{title}</p>
-      <p className="mx-auto mt-2 max-w-xs text-sm text-muted">{body}</p>
-      {action && <div className="mt-5">{action}</div>}
-    </div>
-  );
-}
-
-function Loading() {
-  return (
-    <div role="status" aria-live="polite" className="space-y-3">
-      <div className="h-20 animate-pulse rounded-2xl bg-ink/5 motion-reduce:animate-none" />
-      <div className="h-20 animate-pulse rounded-2xl bg-ink/5 motion-reduce:animate-none" />
-      <span className="sr-only">Loading your trips</span>
-    </div>
-  );
-}
+const Empty = EmptyState;
+const Loading = () => <LoadingState label="Loading your trips" />;
 
 function useTrips() {
   return useLiveQuery(async () =>

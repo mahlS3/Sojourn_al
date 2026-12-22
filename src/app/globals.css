@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 :root {
   /* Sojourn(al) palette: Vintage Navy Blue for words, Vintage Brick Red for the few moments that matter,
@@ -103,15 +104,19 @@ body {
   display: none;
 }
 
-/* App layout rework (22 Dec): placeholder colours, kept in one place so they are easy to swap
-   once Mahlet picks the palette. Every pair here passes contrast (text 4.5:1, controls 3:1). */
+/* Sojournal app tokens. Every colour in the app layout comes from here, so a later pick is one
+   change. Colour isn't final (Mahlet, 22 Dec: "we'll decide later"). Her shortlist: a dark bar in
+   charcoal #1C1C1A or deep forest #1E261B, with terracotta #B4532A as the one accent.
+   Every pair here passes contrast (text 4.5:1, controls 3:1). */
 :root {
-  --sj-bar: #443223;          /* dark bottom bar: Café Noir from the earthy palette (placeholder) */
-  --sj-bar-fg: #B9AFA8;       /* unselected icon and label (about 8:1 on the bar) */
+  --sj-accent: #B4532A;       /* terracotta (shortlisted) */
+  --sj-accent-fg: #FFF8EE;    /* text and icons on the accent (about 5:1) */
+  --sj-bar: #1C1C1A;          /* dark bottom bar: charcoal. Deep forest option: #1E261B */
+  --sj-bar-fg: #B9B5AD;       /* unselected icon and label on the bar (about 9:1) */
   --sj-bar-label: #FFF8EE;    /* selected tab's name */
-  --sj-bar-active: #755151;   /* the circle in the bump: Mauve accent (placeholder) */
-  --sj-bar-active-fg: #FFF8EE;/* icon inside the circle (4:1) */
-  --sj-outline: #8A8F9C;
+  --sj-bar-active: var(--sj-accent);    /* the circle in the bump */
+  --sj-bar-active-fg: var(--sj-accent-fg);
+  --sj-outline: #8A8F9C;      /* thin outline on raised cards and buttons (3:1 on white) */
   --sj-dark: #16171B;         /* dark places carousel (Japan reference) */
   --sj-dark-card: #24262C;
   --sj-dark-card-hi: #3A3D45;
@@ -122,5 +127,5 @@ body {
   --sj-panel-1: #617D57;
   --sj-panel-2: #526D4A;
   --sj-panel-3: #41583B;
-  --sj-panel-4: #384C33;      /* thin outline on raised cards and buttons (3:1 on white) */
+  --sj-panel-4: #384C33;
 }

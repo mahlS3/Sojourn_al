@@ -1,5 +1,6 @@
 "use client";
 
+import { raised } from "./kit/surface";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ClipboardPaste, Copy, FileText, Paperclip, Pencil, Plus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
@@ -13,7 +14,7 @@ import { prettyDate } from "../time";
 import { btnGhost, btnPrimary, input, label } from "./bits";
 import { CurrencySelect } from "./Pickers";
 
-const card = "rounded-2xl border border-ink/10 bg-card/80 p-4";
+const card = `${raised} p-4`;
 
 function emptyInput(trip: Trip): BookingInput {
   return { kind: "flight", ref: "", provider: "", from: "", to: "", date: null, endDate: null, endTime: null, startTime: null, title: "", note: "", price: null, currency: trip.currency };
@@ -45,7 +46,7 @@ export default function BookingsView({ trip }: { trip: Trip }) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-serif text-3xl">Bookings</h1>
+        <h1 className="hidden font-serif text-3xl lg:block">Bookings</h1>
         <p className="text-sm text-muted">Flights, stays, trains and tickets, in date order. They&apos;re on your phone, so they open with no signal.</p>
       </div>
 
