@@ -54,13 +54,14 @@ export default function TripsList() {
       }),
   );
   const routes = useLiveQuery(async () => new Map((await db().routes.toArray()).filter((r) => !r.deleted).map((r) => [r.id, r])));
-  const [open, setOpen] = useState(false);
-  const [startDated, setStartDated] = useState(true);
+  const route = useRoute();
+  const past = route[1] === "past";
+  const wantsNew = route.includes("new");
+  const [open, setOpen] = useState(wantsNew);
+  const [startDated, setStartDated] = useState(wantsNew ? past : true);
   const [busy, setBusy] = useState(false);
   const [naming, setNaming] = useState(false);
   const [trailName, setTrailName] = useState("");
-  const route = useRoute();
-  const past = route[1] === "past";
   const [seeAll, setSeeAll] = useState(false);
 
   function subtitle(t: NonNullable<typeof trips>[number]) {

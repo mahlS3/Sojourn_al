@@ -106,10 +106,10 @@ body {
 /* App layout rework (22 Dec): placeholder colours, kept in one place so they are easy to swap
    once Mahlet picks the palette. Every pair here passes contrast (text 4.5:1, controls 3:1). */
 :root {
-  --sj-bar: #251F1C;          /* dark bottom bar (Pilvento's dark brown-black) */
+  --sj-bar: #443223;          /* dark bottom bar: Café Noir from the earthy palette (placeholder) */
   --sj-bar-fg: #B9AFA8;       /* unselected icon and label (about 8:1 on the bar) */
   --sj-bar-label: #FFF8EE;    /* selected tab's name */
-  --sj-bar-active: #A86F52;   /* the circle in the bump (about 4:1 against the bar) */
+  --sj-bar-active: #755151;   /* the circle in the bump: Mauve accent (placeholder) */
   --sj-bar-active-fg: #FFF8EE;/* icon inside the circle (4:1) */
   --sj-outline: #8A8F9C;
   --sj-dark: #16171B;         /* dark places carousel (Japan reference) */

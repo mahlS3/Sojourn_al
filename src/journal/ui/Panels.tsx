@@ -65,7 +65,7 @@ function tone(i: number, n: number) {
 }
 
 /** Template pictures until the traveller adds their own. Same ones as the welcome screen. */
-function templatePicture(id: string) {
+export function templatePicture(id: string) {
   let h = 0;
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const p = PHOTOS[h % PHOTOS.length];
