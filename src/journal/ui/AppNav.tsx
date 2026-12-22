@@ -1,8 +1,9 @@
 "use client";
 
 import { BookOpenIcon, HouseIcon, AirplaneTiltIcon, UserCircleIcon, UsersThreeIcon } from "./kit/icons";
-import { motion, MotionConfig } from "motion/react";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { motion, MotionConfig, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { BAR_SHAPE, barPath } from "./kit/curved-bar";
 import { authClient } from "@/lib/auth-client";
 import { go } from "./hooks";
 
@@ -51,31 +52,52 @@ export function tabForRoute(top: string): TabKey | null {
 }
 
 export default function AppNav({ active }: { active: TabKey | null }) {
-  // After Pilvento: a dark bar along the bottom edge whose top bulges up around the selected tab.
-  // The selected tab sits in a coloured circle inside that bump with its name under it.
+  // After Pilvento: a dark bar along the bottom edge with one smooth bump centred on the selected
+  // tab (kit/curved-bar). The selected tab sits in a coloured circle inside the bump, its name under it.
   // Pilvento hides the other names; the UX guide asks for labels, so they stay, quieter.
+  const ref = useRef<HTMLElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const index = Math.max(0, TABS.findIndex((t) => t.key === active));
+  const targetX = size.w ? (size.w / TABS.length) * (index + 0.5) : 0;
+  const calm = useCalmMotion();
+  const reduce = useReducedMotion();
+  const still = calm || !!reduce;
+  const cx = useSpring(targetX, { stiffness: 420, damping: 34 });
+  useEffect(() => {
+    if (still) cx.jump(targetX);
+    else cx.set(targetX);
+  }, [targetX, still, cx]);
+  const B = BAR_SHAPE.bump;
+  const d = useTransform(cx, (x) => (size.w ? barPath(x, { width: size.w, height: size.h + B, ...BAR_SHAPE }) : ""));
+  const spring = { type: "spring" as const, stiffness: 420, damping: 34 };
+
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md">
-      <ul
-        className="grid grid-cols-4 rounded-t-[1.5rem] pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-14px_rgba(0,0,0,0.5)]"
-        style={{ background: "var(--sj-bar)" }}
-      >
+    <nav ref={ref} aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md">
+      {size.w > 0 && (
+        <svg
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 drop-shadow-[0_-6px_14px_rgba(0,0,0,0.28)]"
+          width={size.w}
+          height={size.h + B}
+          viewBox={`0 0 ${size.w} ${size.h + B}`}
+          style={{ top: -B }}
+        >
+          <motion.path d={d} fill="var(--sj-bar)" />
+        </svg>
+      )}
+      <ul className="relative grid grid-cols-4 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         {TABS.map((t) => {
           const on = active === t.key;
           const Icon = t.icon;
-          const spring = { type: "spring" as const, stiffness: 420, damping: 34 };
           return (
             <li key={t.key} className="relative">
-              {on && (
-                // The bump: a wide soft hill in the bar colour that rises above the bar's top edge.
-                <motion.span
-                  layoutId="sj-nav-bump"
-                  transition={spring}
-                  aria-hidden
-                  className="pointer-events-none absolute left-1/2 top-0 h-10 w-28 -translate-x-1/2 -translate-y-[38%]"
-                  style={{ background: "var(--sj-bar)", borderRadius: "50% 50% 0 0 / 100% 100% 0 0" }}
-                />
-              )}
               <button
                 onClick={() => go(t.path)}
                 aria-current={on ? "page" : undefined}
@@ -85,22 +107,22 @@ export default function AppNav({ active }: { active: TabKey | null }) {
                   {on && (
                     <motion.span
                       layoutId="sj-nav-circle"
-                      transition={spring}
-                      className="absolute left-0 top-[-14px] h-12 w-12 rounded-full shadow-[0_6px_14px_-6px_rgba(0,0,0,0.6)]"
+                      transition={still ? { duration: 0 } : spring}
+                      className="absolute left-0 top-[-12px] h-12 w-12 rounded-full shadow-[0_6px_14px_-6px_rgba(0,0,0,0.6)]"
                       style={{ background: "var(--sj-bar-active)" }}
                     />
                   )}
                   <motion.span
                     className="relative"
-                    animate={{ y: on ? -14 : 0 }}
-                    transition={spring}
+                    animate={{ y: on ? -12 : 0 }}
+                    transition={still ? { duration: 0 } : spring}
                     style={{ color: on ? "var(--sj-bar-active-fg)" : "var(--sj-bar-fg)" }}
                   >
-                    <Icon size={on ? 22 : 20} strokeWidth={on ? 2.2 : 1.7} />
+                    <Icon size={on ? 24 : 22} weight={on ? "regular" : "light"} aria-hidden />
                   </motion.span>
                 </span>
                 <span
-                  className={on ? "-mt-2.5 text-[13px] font-medium" : "-mt-1.5 text-[10.5px]"}
+                  className={on ? "-mt-2 text-[13px] font-medium" : "-mt-1.5 text-[10.5px]"}
                   style={{ color: on ? "var(--sj-bar-label)" : "var(--sj-bar-fg)" }}
                 >
                   {t.label}
