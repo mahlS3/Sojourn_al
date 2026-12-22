@@ -103,7 +103,7 @@ export function HomeView() {
   const justEnded = trips?.find((t) => !isBucketList(t) && t.endDate < today && t.endDate >= addDays(today, -30));
   return (
     <Shell>
-      <TabHeader kicker="welcome back" title="Home" />
+      <TabHeader kicker={trips && trips.length === 0 ? "welcome" : "welcome back"} title="Home" />
       {trips === undefined ? (
         <Loading />
       ) : !latest ? (
