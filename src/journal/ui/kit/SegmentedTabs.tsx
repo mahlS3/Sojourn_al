@@ -1,8 +1,17 @@
 "use client";
 
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Root as Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@animate-ui/react/primitives/radix-ui/tabs";
+import { cn } from "@/lib/utils";
 
-/** Two or three tabs in a raised pill, like Bucket list | Past trips. Built on shadcn/ui Tabs (Radix). */
+/**
+ * Two or three tabs in a raised pill, like Bucket list | Past trips.
+ * Animate UI's Radix Tabs: the chosen pill slides between tabs (Motion), keyboard and
+ * screen-reader handling from Radix, reduce-motion respected. Only the look is ours.
+ */
 export function SegmentedTabs<K extends string>({
   label,
   tone = "light",
@@ -17,11 +26,29 @@ export function SegmentedTabs<K extends string>({
   value: K;
   onChange: (k: K) => void;
 }) {
+  const olive = tone === "olive";
   return (
     <Tabs value={value} onValueChange={(v) => onChange(v as K)}>
-      <TabsList aria-label={label} className={tone === "olive" ? "border-white/60 bg-white/60 backdrop-blur-md" : undefined}>
+      <TabsList
+        aria-label={label}
+        className={cn(
+          "relative inline-grid w-full auto-cols-fr grid-flow-col gap-1 rounded-full border p-1 shadow-[0_6px_18px_-10px_rgba(23,43,70,0.35)]",
+          olive
+            ? "border-white/60 bg-white/60 backdrop-blur-md"
+            : "border-[var(--sj-outline)] bg-card",
+        )}
+      >
         {options.map((o) => (
-          <TabsTrigger key={o.key} value={o.key} className={tone === "olive" ? "data-[state=active]:bg-[var(--sj-olive)] data-[state=active]:text-[var(--sj-olive-fg)]" : undefined}>
+          <TabsTrigger
+            key={o.key}
+            value={o.key}
+            className={cn(
+              "relative min-h-12 rounded-full px-3 text-sm font-medium text-muted focus-visible:outline-2 focus-visible:outline-offset-2",
+              olive
+                ? "data-[state=active]:bg-[var(--sj-olive)] data-[state=active]:text-[var(--sj-olive-fg)]"
+                : "data-[state=active]:bg-ink data-[state=active]:text-paper",
+            )}
+          >
             {o.label}
           </TabsTrigger>
         ))}

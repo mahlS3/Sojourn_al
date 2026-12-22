@@ -4,14 +4,31 @@ import { ArrowLeftIcon, CameraIcon, ListIcon, PlusIcon } from "./kit/icons";
 import { useLiveQuery } from "dexie-react-hooks";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef, useState } from "react";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { CATALOGUE, DEFAULT_CATEGORIES, PANEL_CAP, categoryById, inCategory, itemCategory, tripCategories } from "../categories";
+import {
+  CATALOGUE,
+  DEFAULT_CATEGORIES,
+  PANEL_CAP,
+  categoryById,
+  inCategory,
+  itemCategory,
+  tripCategories,
+} from "../categories";
 import { db, patch } from "../db";
 import { importPhotos } from "../media";
 import type { Item, Trip } from "../types";
 import { Thumb, btnGhost, btnPrimary, input } from "./bits";
 import { go } from "./hooks";
-import { CategoryIcon, EmptyState, Icon, LoadingState, PreviewSheet, SavedCard, SlantedBands, type Band } from "./kit";
+import {
+  BottomSheet,
+  CategoryIcon,
+  EmptyState,
+  Icon,
+  LoadingState,
+  PreviewSheet,
+  SavedCard,
+  SlantedBands,
+  type Band,
+} from "./kit";
 import { placeName } from "./PlacesCarousel";
 import { PHOTOS } from "../photos";
 
@@ -25,7 +42,10 @@ export function templatePicture(id: string) {
 }
 export function templatePictureAt(i: number) {
   const p = PHOTOS[i % PHOTOS.length];
-  return { url: `https://images.unsplash.com/${p.id}?w=900&q=75&auto=format&fit=crop`, alt: p.alt };
+  return {
+    url: `https://images.unsplash.com/${p.id}?w=900&q=75&auto=format&fit=crop`,
+    alt: p.alt,
+  };
 }
 
 export type Panel = Band;
@@ -63,7 +83,8 @@ export function PanelScreen({
     setAdding(true);
     try {
       const sum = await importPhotos(trip, [files[0]]);
-      if (sum.mediaIds[0]) await patch("trips", trip.id, { coverMediaId: sum.mediaIds[0] });
+      if (sum.mediaIds[0])
+        await patch("trips", trip.id, { coverMediaId: sum.mediaIds[0] });
     } finally {
       setAdding(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -93,7 +114,10 @@ export function PanelScreen({
       </div>
 
       {/* Picture view */}
-      <div className="relative snap-start overflow-hidden" style={{ height: `calc(100dvh - var(--s) - ${BAR + 92}px)` }}>
+      <div
+        className="relative snap-start overflow-hidden"
+        style={{ height: `calc(100dvh - var(--s) - ${BAR + 92}px)` }}
+      >
         {/* The picture opens with a soft clip-path reveal (Emil Kowalski, "The magic of clip-path"). */}
         <motion.div
           className="h-full w-full"
@@ -103,24 +127,60 @@ export function PanelScreen({
           style={{ opacity: picDim }}
         >
           {trip.coverMediaId ? (
-            <Thumb mediaId={trip.coverMediaId} size="preview" className="h-full w-full" alt={pill} />
+            <Thumb
+              mediaId={trip.coverMediaId}
+              size="preview"
+              className="h-full w-full"
+              alt={pill}
+            />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={pic.url} alt={pic.alt} className="h-full w-full object-cover" draggable={false} />
+            <img
+              src={pic.url}
+              alt={pic.alt}
+              className="h-full w-full object-cover"
+              draggable={false}
+            />
           )}
         </motion.div>
-        <span className="absolute inset-x-0 bottom-0 h-40" style={{ background: "linear-gradient(to bottom, transparent, var(--sj-panel-top))" }} aria-hidden />
-        <button onClick={() => fileRef.current?.click()} disabled={adding} className="absolute right-2 top-[max(0.75rem,env(safe-area-inset-top))] grid h-12 w-12 place-items-center" aria-label={adding ? "Adding your picture" : "Use my own picture for this place"}>
+        <span
+          className="absolute inset-x-0 bottom-0 h-40"
+          style={{
+            background:
+              "linear-gradient(to bottom, transparent, var(--sj-panel-top))",
+          }}
+          aria-hidden
+        />
+        <button
+          onClick={() => fileRef.current?.click()}
+          disabled={adding}
+          className="absolute right-2 top-[max(0.75rem,env(safe-area-inset-top))] grid h-12 w-12 place-items-center"
+          aria-label={
+            adding ? "Adding your picture" : "Use my own picture for this place"
+          }
+        >
           <span className="grid h-8 w-8 place-items-center rounded-full bg-white/20 backdrop-blur-sm">
             <Icon icon={CameraIcon} size={16} weight="regular" />
           </span>
         </button>
-        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => addPicture(e.target.files)} />
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => addPicture(e.target.files)}
+        />
       </div>
 
       {/* Full-band view: the question strip, then the bands filling the rest of the height. */}
-      <div className="relative z-10 flex min-h-dvh snap-start flex-col" style={{ marginTop: -LINE_AREA }}>
-        <div className="flex shrink-0 items-end justify-center px-6 pb-3" style={{ height: LINE_AREA }}>
+      <div
+        className="relative z-10 flex min-h-dvh snap-start flex-col"
+        style={{ marginTop: -LINE_AREA }}
+      >
+        <div
+          className="flex shrink-0 items-end justify-center px-6 pb-3"
+          style={{ height: LINE_AREA }}
+        >
           <p className="text-center text-[13.5px] font-semibold">{line}</p>
         </div>
         <SlantedBands bands={panels} bottomPad={BAR} />
@@ -131,47 +191,53 @@ export function PanelScreen({
         onClick={() => setMenuOpen(true)}
         aria-label="Menu"
         className="fixed z-40 grid h-12 w-12 place-items-center rounded-full bg-white text-[#2B3A26] shadow-[0_4px_12px_-4px_rgba(0,0,0,0.5)]"
-        style={{ bottom: BAR + 16, right: "max(1rem, calc((100vw - 28rem) / 2 + 1rem))" }}
+        style={{
+          bottom: BAR + 16,
+          right: "max(1rem, calc((100vw - 28rem) / 2 + 1rem))",
+        }}
       >
         <Icon icon={ListIcon} size={22} weight="regular" />
       </button>
-      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent title={pill}>
-          <ul className="divide-y divide-ink/10">
-            {menu.map((m) => (
-              <li key={m.label}>
-                <button
-                  className="flex min-h-12 w-full items-center text-left text-ink"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    m.onClick();
-                  }}
-                >
-                  {m.label}
-                </button>
-              </li>
-            ))}
-            <li>
+      <BottomSheet open={menuOpen} onOpenChange={setMenuOpen} title={pill}>
+        <ul className="divide-y divide-ink/10">
+          {menu.map((m) => (
+            <li key={m.label}>
               <button
                 className="flex min-h-12 w-full items-center text-left text-ink"
                 onClick={() => {
                   setMenuOpen(false);
-                  fileRef.current?.click();
+                  m.onClick();
                 }}
               >
-                Use my own picture
+                {m.label}
               </button>
             </li>
-          </ul>
-        </SheetContent>
-      </Sheet>
+          ))}
+          <li>
+            <button
+              className="flex min-h-12 w-full items-center text-left text-ink"
+              onClick={() => {
+                setMenuOpen(false);
+                fileRef.current?.click();
+              }}
+            >
+              Use my own picture
+            </button>
+          </li>
+        </ul>
+      </BottomSheet>
     </div>
   );
 }
 
-
 function useTripItems(tripId: string) {
-  return useLiveQuery(async () => (await db().items.where("tripId").equals(tripId).toArray()).filter((i) => !i.deleted), [tripId]);
+  return useLiveQuery(
+    async () =>
+      (await db().items.where("tripId").equals(tripId).toArray()).filter(
+        (i) => !i.deleted,
+      ),
+    [tripId],
+  );
 }
 
 /** A bucket-list place opens on its category panels. */
@@ -190,7 +256,10 @@ export function CategoryPanels({ trip }: { trip: Trip }) {
           { label: "All saved ideas", onClick: () => go(`t/${trip.id}/plan`) },
           { label: "Map", onClick: () => go(`t/${trip.id}/map`) },
           { label: "Budget", onClick: () => go(`t/${trip.id}/budget`) },
-          { label: "Trip settings", onClick: () => go(`t/${trip.id}/settings`) },
+          {
+            label: "Trip settings",
+            onClick: () => go(`t/${trip.id}/settings`),
+          },
         ]}
         panels={cats.map((c) => ({
           key: c.id,
@@ -199,11 +268,19 @@ export function CategoryPanels({ trip }: { trip: Trip }) {
           onClick: () => go(`t/${trip.id}/cat/${encodeURIComponent(c.id)}`),
         }))}
       />
-      <Sheet open={editing} onOpenChange={setEditing}>
-        <SheetContent title="Categories for this trip">
-          <CategoryPicker value={trip.categories} onSave={async (ids) => { await patch("trips", trip.id, { categories: ids }); setEditing(false); }} />
-        </SheetContent>
-      </Sheet>
+      <BottomSheet
+        open={editing}
+        onOpenChange={setEditing}
+        title="Categories for this trip"
+      >
+        <CategoryPicker
+          value={trip.categories}
+          onSave={async (ids) => {
+            await patch("trips", trip.id, { categories: ids });
+            setEditing(false);
+          }}
+        />
+      </BottomSheet>
     </>
   );
 }
@@ -225,23 +302,32 @@ export function CategoryPicker({
   onChange?: (ids: string[]) => void;
   saveLabel?: string;
 }) {
-  const [picked, setPickedState] = useState<string[]>(value?.length ? value : DEFAULT_CATEGORIES);
+  const [picked, setPickedState] = useState<string[]>(
+    value?.length ? value : DEFAULT_CATEGORIES,
+  );
   const [custom, setCustom] = useState("");
   const setPicked = (next: string[]) => {
     setPickedState(next);
     onChange?.(next);
   };
   const customs = picked.filter((id) => id.startsWith("tag:"));
-  const toggle = (id: string) => setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
+  const toggle = (id: string) =>
+    setPicked(
+      picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id],
+    );
   const addCustom = () => {
     const name = custom.trim().toLowerCase().slice(0, 24);
-    if (name && !picked.includes(`tag:${name}`)) setPicked([...picked, `tag:${name}`]);
+    if (name && !picked.includes(`tag:${name}`))
+      setPicked([...picked, `tag:${name}`]);
     setCustom("");
   };
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">
-        Each one becomes a panel. {picked.length > PANEL_CAP ? `You've picked ${picked.length}; the ones past ${PANEL_CAP} scroll.` : `Up to ${PANEL_CAP} fit on one screen.`}
+        Each one becomes a panel.{" "}
+        {picked.length > PANEL_CAP
+          ? `You've picked ${picked.length}; the ones past ${PANEL_CAP} scroll.`
+          : `Up to ${PANEL_CAP} fit on one screen.`}
       </p>
       <ul className="grid grid-cols-2 gap-2">
         {[...CATALOGUE, ...customs.map(categoryById)].map((c) => {
@@ -282,7 +368,12 @@ export function CategoryPicker({
         </button>
       </div>
       {onSave && (
-        <button type="button" className={`${btnPrimary} w-full`} disabled={!picked.length} onClick={() => onSave(picked)}>
+        <button
+          type="button"
+          className={`${btnPrimary} w-full`}
+          disabled={!picked.length}
+          onClick={() => onSave(picked)}
+        >
           {saveLabel}
         </button>
       )}
@@ -291,14 +382,32 @@ export function CategoryPicker({
 }
 
 /** The page behind a category panel: its saved places as day-list cards (kit/SavedCard). */
-export function CategoryList({ trip, catId, onAdd }: { trip: Trip; catId: string; onAdd: () => void }) {
+export function CategoryList({
+  trip,
+  catId,
+  onAdd,
+}: {
+  trip: Trip;
+  catId: string;
+  onAdd: () => void;
+}) {
   const cats = tripCategories(trip);
   const cat = cats.find((c) => c.id === catId) ?? categoryById(catId);
   const items = useTripItems(trip.id);
-  const places = useLiveQuery(async () => new Map((await db().places.toArray()).map((p) => [p.id, p.name])), []);
+  const places = useLiveQuery(
+    async () =>
+      new Map((await db().places.toArray()).map((p) => [p.id, p.name])),
+    [],
+  );
   const [peek, setPeek] = useState<Item | null>(null);
-  const list = items?.filter((i) => inCategory(i, cat, cats)).sort((a, b) => (a.roughDay ?? 99) - (b.roughDay ?? 99) || b.createdAt - a.createdAt);
-  const where = (i: Item) => (i.placeId && places?.get(i.placeId)) || i.preview?.siteName || "";
+  const list = items
+    ?.filter((i) => inCategory(i, cat, cats))
+    .sort(
+      (a, b) =>
+        (a.roughDay ?? 99) - (b.roughDay ?? 99) || b.createdAt - a.createdAt,
+    );
+  const where = (i: Item) =>
+    (i.placeId && places?.get(i.placeId)) || i.preview?.siteName || "";
   const open = (i: Item) => go(`t/${trip.id}/i/${i.id}`);
 
   return (
@@ -326,14 +435,28 @@ export function CategoryList({ trip, catId, onAdd }: { trip: Trip; catId: string
               place={where(i)}
               onOpen={() => open(i)}
               onPreview={() => setPeek(i)}
-              onToggleSaved={() => patch("items", i.id, { status: i.status === "planned" ? "idea" : "planned" })}
+              onToggleSaved={() =>
+                patch("items", i.id, {
+                  status: i.status === "planned" ? "idea" : "planned",
+                })
+              }
             />
           ))}
         </ul>
       )}
       <PreviewSheet
         item={peek}
-        meta={peek ? [itemCategory(peek, cats)?.label, where(peek), peek.roughDay ? `Day ${peek.roughDay}` : ""].filter(Boolean).join(" · ") : undefined}
+        meta={
+          peek
+            ? [
+                itemCategory(peek, cats)?.label,
+                where(peek),
+                peek.roughDay ? `Day ${peek.roughDay}` : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")
+            : undefined
+        }
         onOpen={() => peek && open(peek)}
         onClose={() => setPeek(null)}
       />
@@ -342,7 +465,13 @@ export function CategoryList({ trip, catId, onAdd }: { trip: Trip; catId: string
 }
 
 /** A trip with dates opens on the same slanted panels: its main parts, wired to what already works. */
-export function TripPanels({ trip, firstDay }: { trip: Trip; firstDay: string | null }) {
+export function TripPanels({
+  trip,
+  firstDay,
+}: {
+  trip: Trip;
+  firstDay: string | null;
+}) {
   return (
     <PanelScreen
       trip={trip}
@@ -355,11 +484,37 @@ export function TripPanels({ trip, firstDay }: { trip: Trip; firstDay: string | 
         { label: "Trip settings", onClick: () => go(`t/${trip.id}/settings`) },
       ]}
       panels={[
-        { key: "itinerary", label: "Itinerary", icon: <CategoryIcon icon="route" />, onClick: () => go(firstDay ? `t/${trip.id}/d/${firstDay}` : `t/${trip.id}/inbox`) },
-        { key: "food", label: "Food", icon: <CategoryIcon icon="utensils" />, onClick: () => go(`t/${trip.id}/cat/food`) },
-        { key: "budget", label: "Budget", icon: <CategoryIcon icon="wallet" />, onClick: () => go(`t/${trip.id}/budget`) },
-        { key: "journal", label: "Journal and gallery", icon: <CategoryIcon icon="journal" />, onClick: () => go(`t/${trip.id}/journal`) },
-        { key: "bookings", label: "Bookings and documents", icon: <CategoryIcon icon="documents" />, onClick: () => go(`t/${trip.id}/bookings`) },
+        {
+          key: "itinerary",
+          label: "Itinerary",
+          icon: <CategoryIcon icon="route" />,
+          onClick: () =>
+            go(firstDay ? `t/${trip.id}/d/${firstDay}` : `t/${trip.id}/inbox`),
+        },
+        {
+          key: "food",
+          label: "Food",
+          icon: <CategoryIcon icon="utensils" />,
+          onClick: () => go(`t/${trip.id}/cat/food`),
+        },
+        {
+          key: "budget",
+          label: "Budget",
+          icon: <CategoryIcon icon="wallet" />,
+          onClick: () => go(`t/${trip.id}/budget`),
+        },
+        {
+          key: "journal",
+          label: "Journal and gallery",
+          icon: <CategoryIcon icon="journal" />,
+          onClick: () => go(`t/${trip.id}/journal`),
+        },
+        {
+          key: "bookings",
+          label: "Bookings and documents",
+          icon: <CategoryIcon icon="documents" />,
+          onClick: () => go(`t/${trip.id}/bookings`),
+        },
       ]}
     />
   );

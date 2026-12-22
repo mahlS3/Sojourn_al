@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { Slide } from "@animate-ui/react/primitives/effects/slide";
 import type { ReactNode } from "react";
 
 /** The green reference's own colours, kept in globals.css as --sj-panel-1..4 so the palette can be
@@ -12,51 +13,62 @@ export function bandTone(i: number, n: number) {
   const lo = Math.floor(pos);
   const hi = Math.min(lo + 1, STOPS.length - 1);
   const mix = Math.round((pos - lo) * 100);
-  return mix === 0 ? `var(${STOPS[lo]})` : `color-mix(in srgb, var(${STOPS[lo]}) ${100 - mix}%, var(${STOPS[hi]}) ${mix}%)`;
+  return mix === 0
+    ? `var(${STOPS[lo]})`
+    : `color-mix(in srgb, var(${STOPS[lo]}) ${100 - mix}%, var(${STOPS[hi]}) ${mix}%)`;
 }
 
-export type Band = { key: string; label: string; icon: ReactNode; onClick: () => void };
+export type Band = {
+  key: string;
+  label: string;
+  icon: ReactNode;
+  onClick: () => void;
+};
 
 /**
  * Full-width bands with parallel edges rising to the right (slope set by --s on a parent), each a
  * thin white icon over a small white label. Flat. The last band leaves room for the bottom bar.
  */
-export function SlantedBands({ bands, bottomPad = 0 }: { bands: Band[]; bottomPad?: number }) {
+export function SlantedBands({
+  bands,
+  bottomPad = 0,
+}: {
+  bands: Band[];
+  bottomPad?: number;
+}) {
   const n = bands.length;
   return (
     <ul className="flex flex-1 flex-col text-white">
       {bands.map((b, i) => (
-        <motion.li
-          key={b.key}
-          // Bands rise into place one after another the first time they come into view.
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ type: "spring", stiffness: 220, damping: 28, delay: i * 0.06 }}
-          className="relative flex flex-1"
-          style={{
-            zIndex: i + 1,
-            marginTop: i === 0 ? 0 : "calc(-1 * var(--s))",
-            minHeight: `calc(var(--s) + ${i === n - 1 ? 110 + bottomPad : 110}px)`,
-          }}
-        >
-          <motion.button
-            onClick={b.onClick}
-            whileTap={{ scale: 0.985 }}
-            className="flex w-full flex-col items-center justify-center gap-1.5 active:brightness-110"
+        // Bands rise into place one after another the first time they come into view
+        // (Animate UI Slide; reduce motion turns it into a plain fade).
+        <Slide key={b.key} asChild inView inViewOnce offset={28} delay={i * 60}>
+          <li
+            className="relative flex flex-1"
             style={{
-              background: bandTone(i, n),
-              clipPath: "polygon(0 var(--s), 100% 0, 100% 100%, 0 100%)",
-              // The next band covers this one's lower slant, so the part you can see runs from half a
-              // slant down from the top to half a slant up from the bottom: centre the icon in that.
-              paddingTop: "calc(var(--s) / 2)",
-              paddingBottom: i === n - 1 ? bottomPad : "calc(var(--s) / 2)",
+              zIndex: i + 1,
+              marginTop: i === 0 ? 0 : "calc(-1 * var(--s))",
+              minHeight: `calc(var(--s) + ${i === n - 1 ? 110 + bottomPad : 110}px)`,
             }}
           >
-            {b.icon}
-            <span className="text-[11.5px] tracking-wide">{b.label}</span>
-          </motion.button>
-        </motion.li>
+            <motion.button
+              onClick={b.onClick}
+              whileTap={{ scale: 0.985 }}
+              className="flex w-full flex-col items-center justify-center gap-1.5 active:brightness-110"
+              style={{
+                background: bandTone(i, n),
+                clipPath: "polygon(0 var(--s), 100% 0, 100% 100%, 0 100%)",
+                // The next band covers this one's lower slant, so the part you can see runs from half a
+                // slant down from the top to half a slant up from the bottom: centre the icon in that.
+                paddingTop: "calc(var(--s) / 2)",
+                paddingBottom: i === n - 1 ? bottomPad : "calc(var(--s) / 2)",
+              }}
+            >
+              {b.icon}
+              <span className="text-[11.5px] tracking-wide">{b.label}</span>
+            </motion.button>
+          </li>
+        </Slide>
       ))}
     </ul>
   );
