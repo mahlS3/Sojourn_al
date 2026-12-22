@@ -29,7 +29,7 @@ export default function TrailView({ id }: { id: string }) {
     return (
       <main className="mx-auto max-w-md px-5 pt-8">
         <p>This trail isn&apos;t here any more.</p>
-        <button className={btnGhost} onClick={() => go("")}>Back to trips</button>
+        <button className={btnGhost} onClick={() => go("trips")}>Back to trips</button>
       </main>
     );
   }
@@ -52,7 +52,7 @@ export default function TrailView({ id }: { id: string }) {
 
   return (
     <main className="mx-auto min-h-dvh max-w-md space-y-6 px-5 pb-28 pt-8">
-      <button className="flex items-center gap-1 text-sm text-muted" onClick={() => go("")}>
+      <button className="flex items-center gap-1 text-sm text-muted" onClick={() => go("trips")}>
         <ArrowLeft size={16} /> Trips
       </button>
       <div>

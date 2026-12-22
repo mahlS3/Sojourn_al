@@ -67,7 +67,7 @@ export default function TripShell({ route }: { route: string[] }) {
     return (
       <main className="mx-auto max-w-md p-8 text-center">
         <p className="font-serif text-2xl">This trip isn&apos;t on this device.</p>
-        <button className="mt-4 underline" onClick={() => go("")}>
+        <button className="mt-4 underline" onClick={() => go("trips")}>
           Back to trips
         </button>
       </main>
@@ -121,7 +121,7 @@ export default function TripShell({ route }: { route: string[] }) {
     <div className="mx-auto flex min-h-dvh max-w-md flex-col lg:max-w-6xl lg:flex-row lg:gap-10 lg:px-6">
       {/* Desktop: the trip and its five tabs sit in a sidebar instead of the bottom bar. */}
       <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:gap-1 lg:py-6">
-        <button className="mb-3 flex items-center gap-1.5 self-start rounded-full px-2 py-1 text-sm text-muted hover:bg-ink/5" onClick={() => go("")}>
+        <button className="mb-3 flex items-center gap-1.5 self-start rounded-full px-2 py-1 text-sm text-muted hover:bg-ink/5" onClick={() => go("trips")}>
           <ArrowLeft size={16} /> All trips
         </button>
         <button className="mb-5 px-2 text-left" onClick={() => go(`t/${trip.id}/settings`)}>
@@ -166,7 +166,7 @@ export default function TripShell({ route }: { route: string[] }) {
       <div className="flex min-w-0 flex-1 flex-col lg:max-w-2xl">
       <header className="sticky top-0 z-30 border-b border-ink/10 bg-paper/95 backdrop-blur">
         <div className="flex items-center gap-2 px-3 pt-3 lg:hidden">
-          <button className="rounded-full p-2 hover:bg-ink/5" aria-label="All trips" onClick={() => go("")}>
+          <button className="rounded-full p-2 hover:bg-ink/5" aria-label="All trips" onClick={() => go("trips")}>
             <ArrowLeft size={20} />
           </button>
           <button className="min-w-0 flex-1 text-left" onClick={() => go(`t/${trip.id}/settings`)}>
@@ -177,6 +177,25 @@ export default function TripShell({ route }: { route: string[] }) {
                 : `${prettyDate(trip.startDate, false)} – ${prettyDate(trip.endDate, false)} · ${trip.timeZone}`}
             </p>
           </button>
+        </div>
+        <div className="flex gap-1 overflow-x-auto px-3 pb-1 pt-2 lg:hidden" role="tablist" aria-label="Trip sections">
+          {tabs.map((t) => {
+            const active = tab === t.key;
+            const Icon = t.icon;
+            return (
+              <button
+                key={t.key}
+                role="tab"
+                aria-selected={active}
+                onClick={() => go(t.path)}
+                className={`relative flex min-h-12 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm ${active ? "bg-ink text-paper" : "text-muted hover:bg-ink/5"}`}
+              >
+                <Icon size={16} strokeWidth={active ? 2.3 : 1.8} />
+                {t.label}
+                {!!t.n && <span className="min-w-4 rounded-full bg-accent px-1 text-[10px] font-semibold text-white">{t.n}</span>}
+              </button>
+            );
+          })}
         </div>
         {subTabs && (
           <div className="flex gap-1 px-4 pb-2 pt-2 lg:px-0 lg:pt-5" role="tablist" aria-label="Plan views">
@@ -228,7 +247,7 @@ export default function TripShell({ route }: { route: string[] }) {
       </main>
       </div>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 mx-auto flex max-w-md lg:hidden justify-end px-4 pb-[env(safe-area-inset-bottom)]">
+      <div className="pointer-events-none fixed inset-x-0 bottom-28 z-40 mx-auto flex max-w-md lg:hidden justify-end px-4 pb-[env(safe-area-inset-bottom)]">
         <button
           onClick={() => setCaptureOpen(true)}
           aria-label="Add photos, a link or a note"
@@ -238,30 +257,6 @@ export default function TripShell({ route }: { route: string[] }) {
         </button>
       </div>
 
-      <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 lg:hidden border-t border-ink/10 bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-        <ul className="grid grid-cols-5">
-          {tabs.map((t) => {
-            const active = tab === t.key;
-            const Icon = t.icon;
-            return (
-              <li key={t.key}>
-                <button
-                  onClick={() => go(t.path)}
-                  className={`relative flex w-full flex-col items-center gap-0.5 py-2.5 text-[11px] ${active ? "text-ink" : "text-muted"}`}
-                >
-                  <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />
-                  {t.label}
-                  {!!t.n && (
-                    <span className="absolute right-3 top-1.5 min-w-4 rounded-full bg-accent px-1 text-[10px] font-semibold text-white">
-                      {t.n}
-                    </span>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
 
       <CaptureSheet
         open={captureOpen}

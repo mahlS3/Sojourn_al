@@ -102,3 +102,13 @@ body {
 .leaflet-tooltip.route-num::before {
   display: none;
 }
+
+/* App layout rework (22 Dec): placeholder colours, kept in one place so they are easy to swap
+   once Mahlet picks the palette. Every pair here passes contrast (text 4.5:1, controls 3:1). */
+:root {
+  --sj-bar: #1E2430;          /* dark bottom bar */
+  --sj-bar-fg: #C4C9D4;       /* unselected tab label on the bar (about 9:1) */
+  --sj-bar-active: #F4F1EA;   /* the raised circle */
+  --sj-bar-active-fg: #1E2430;/* icon inside the circle */
+  --sj-outline: #8A8F9C;      /* thin outline on raised cards and buttons (3:1 on white) */
+}

@@ -11,6 +11,8 @@ import PrivacyView from "./PrivacyView";
 import ShareView from "./ShareView";
 import TripShell from "./TripShell";
 import TripsList from "./TripsList";
+import AppNav, { AppMotion, tabForRoute } from "./AppNav";
+import { CompanionsView, HomeView, JournalTab } from "./AppTabs";
 import { useOnline, useRoute } from "./hooks";
 import { authClient } from "@/lib/auth-client";
 import { startNudgeWatch, stopNudgeWatch } from "../nudge";
@@ -55,13 +57,14 @@ export default function JournalApp() {
   const top = route[0]?.split("?")[0] ?? "";
 
   return (
-    <>
+    <AppMotion>
       {!online && (
         <div className="fixed left-1/2 top-2 z-[60] -translate-x-1/2 rounded-full bg-ink px-3 py-1 text-xs text-paper shadow">
           Offline. Everything still saves on this phone{waiting ? `, and ${waiting} change${waiting > 1 ? "s" : ""} will back up when you're back online` : ""}.
         </div>
       )}
-      {top === "t" ? <TripShell route={route} /> : top === "settings" ? <AppSettings /> : top === "privacy" ? <PrivacyView /> : top === "share" ? <ShareView /> : top === "places" ? <AllPlacesMap /> : top === "trail" && route[1] ? <TrailView id={route[1]} /> : top === "import" ? <ImportView /> : top === "join" && route[1] ? <JoinView token={route[1]} /> : <TripsList />}
-    </>
+      {top === "t" ? <TripShell route={route} /> : top === "trips" ? <TripsList /> : top === "journal" ? <JournalTab /> : top === "companions" ? <CompanionsView /> : top === "settings" ? <AppSettings /> : top === "privacy" ? <PrivacyView /> : top === "share" ? <ShareView /> : top === "places" ? <AllPlacesMap /> : top === "trail" && route[1] ? <TrailView id={route[1]} /> : top === "import" ? <ImportView /> : top === "join" && route[1] ? <JoinView token={route[1]} /> : <HomeView />}
+      {top !== "share" && top !== "join" && <AppNav active={tabForRoute(top)} />}
+    </AppMotion>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { BookOpen, FileDown, Link2, MapPinned, Plus, Route, Settings } from "lucide-react";
+import { BookOpen, FileDown, Link2, MapPinned, Plus, Route } from "lucide-react";
 import { useState } from "react";
 import { db } from "../db";
 import { countryByCode, countryForZone } from "../countries";
@@ -14,6 +14,7 @@ import { CountrySelect, CurrencySelect, ZoneSelect } from "./Pickers";
 import WelcomeStack from "./WelcomeStack";
 import WelcomeTimeline from "./WelcomeTimeline";
 import { go } from "./hooks";
+import { ProfileButton } from "./AppNav";
 import { authClient } from "@/lib/auth-client";
 
 export const COMMON_ZONES = [
@@ -93,7 +94,7 @@ export default function TripsList() {
     );
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-5 pb-28 pt-8 lg:max-w-4xl lg:pt-12">
+    <main className="mx-auto min-h-dvh max-w-md px-5 pb-32 pt-8 lg:max-w-4xl lg:pt-12">
       <header className="mb-8 flex items-start justify-between">
         <div>
           <p className="font-hand text-2xl text-accent">your trips</p>
@@ -101,9 +102,7 @@ export default function TripsList() {
             sojourn<span className="text-muted">(al)</span>
           </h1>
         </div>
-        <button className="rounded-full p-2 hover:bg-ink/5" aria-label="Settings" onClick={() => go("settings")}>
-          <Settings size={22} />
-        </button>
+        <ProfileButton />
       </header>
 
       {trips === undefined ? null : (

@@ -8,6 +8,7 @@ import { nudgeIsOn, nudgeSupported, turnNudgeOff, turnNudgeOn } from "../nudge";
 import AccountSection from "./AccountSection";
 import { btnGhost } from "./bits";
 import { go } from "./hooks";
+import { setCalmMotion, useCalmMotion } from "./AppNav";
 
 function mb(n?: number) {
   return n == null ? "?" : n > 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.round(n / 1e6)} MB`;
@@ -23,15 +24,17 @@ export default function AppSettings() {
   }, []);
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md space-y-6 px-5 pb-20 pt-6">
+    <main className="mx-auto min-h-dvh max-w-md space-y-6 px-5 pb-32 pt-6">
       <button className="flex items-center gap-2 text-sm text-muted" onClick={() => go("")}>
-        <ArrowLeft size={16} /> Trips
+        <ArrowLeft size={16} /> Home
       </button>
-      <h1 className="font-serif text-3xl">Settings</h1>
+      <h1 className="font-serif text-3xl">Profile and settings</h1>
 
       <AccountSection />
 
       <NearbyNudge />
+
+      <CalmMotion />
 
       <section className="space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4">
         <p className="font-medium">Storage on this phone</p>
@@ -101,6 +104,21 @@ function NearbyNudge() {
       )}
       {on && <p className="text-sm">On. You can turn it off any time.</p>}
       {msg && <p className="text-sm">{msg}</p>}
+    </section>
+  );
+}
+
+function CalmMotion() {
+  const calm = useCalmMotion();
+  return (
+    <section className="space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4">
+      <label className="flex min-h-12 items-center justify-between gap-4">
+        <span>
+          <span className="block font-medium">Calm motion</span>
+          <span className="block text-sm text-muted">Tones down the sliding cards and the rising tab circle. Your phone&apos;s reduce-motion setting is always followed too.</span>
+        </span>
+        <input type="checkbox" className="h-6 w-6 shrink-0 accent-[var(--ink)]" checked={calm} onChange={(e) => setCalmMotion(e.target.checked)} />
+      </label>
     </section>
   );
 }

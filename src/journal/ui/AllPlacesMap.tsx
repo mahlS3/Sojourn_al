@@ -118,7 +118,7 @@ export default function AllPlacesMap() {
 
   return (
     <main className="mx-auto min-h-dvh max-w-md space-y-3 px-4 pb-16 pt-6">
-      <button className="flex items-center gap-2 text-sm text-muted" onClick={() => go("")}>
+      <button className="flex items-center gap-2 text-sm text-muted" onClick={() => go("trips")}>
         <ArrowLeft size={16} /> Trips
       </button>
       <h1 className="font-serif text-3xl">Everything I saved</h1>
