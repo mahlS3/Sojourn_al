@@ -17,7 +17,7 @@ import ItemDetail from "./ItemDetail";
 import JournalView from "./JournalView";
 import MapView from "./MapView";
 import PinnedNoteView from "./PinnedNoteView";
-import { CategoryList, CategoryPanels } from "./Panels";
+import { CategoryList, CategoryPanels, TripPanels } from "./Panels";
 import TripInfo from "./TripInfo";
 import TripSettings from "./TripSettings";
 import { go, useDays, useTrip } from "./hooks";
@@ -49,11 +49,7 @@ export default function TripShell({ route }: { route: string[] }) {
   // Pick a day when the trip opens: today if the trip is on, else day one.
   useEffect(() => {
     if (!trip || section) return;
-    if (isBucketList(trip)) return go(`t/${trip.id}/panels`, true);
-    if (!days.length) return;
-    const today = todayIn(trip.timeZone);
-    const d = days.find((x) => x.date === today) ?? days[0];
-    go(`t/${trip.id}/d/${d.date}`, true);
+    go(`t/${trip.id}/panels`, true);
   }, [trip, days, section]);
 
   const currentDate = section === "d" ? arg : null;
@@ -87,7 +83,7 @@ export default function TripShell({ route }: { route: string[] }) {
     settings: "overview",
     d: "plan",
     plan: "plan",
-    panels: "plan",
+    panels: bucket ? "plan" : "hub",
     cat: "plan",
     inbox: "plan",
     map: "plan",
@@ -121,6 +117,9 @@ export default function TripShell({ route }: { route: string[] }) {
           ]
       : null;
 
+  if (section === "panels")
+    return bucket ? <CategoryPanels trip={trip} /> : <TripPanels trip={trip} firstDay={days.find((d) => d.date === todayIn(trip.timeZone))?.date ?? days[0]?.date ?? null} />;
+
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col lg:max-w-6xl lg:flex-row lg:gap-10 lg:px-6">
       {/* Desktop: the trip and its five tabs sit in a sidebar instead of the bottom bar. */}
@@ -128,7 +127,7 @@ export default function TripShell({ route }: { route: string[] }) {
         <button className="mb-3 flex items-center gap-1.5 self-start rounded-full px-2 py-1 text-sm text-muted hover:bg-ink/5" onClick={() => go("trips")}>
           <ArrowLeft size={16} /> All trips
         </button>
-        <button className="mb-5 px-2 text-left" onClick={() => go(`t/${trip.id}/settings`)}>
+        <button className="mb-5 px-2 text-left" onClick={() => go(`t/${trip.id}/panels`)}>
           <p className="font-serif text-3xl leading-tight tracking-tight">{trip.title}</p>
           <p className="mt-1 text-sm text-muted">
             {bucket ? "Bucket list · no dates yet" : `${prettyDate(trip.startDate, false)} – ${prettyDate(trip.endDate, false)}`}
@@ -173,7 +172,7 @@ export default function TripShell({ route }: { route: string[] }) {
           <button className="rounded-full p-2 hover:bg-ink/5" aria-label="All trips" onClick={() => go("trips")}>
             <ArrowLeft size={20} />
           </button>
-          <button className="min-w-0 flex-1 text-left" onClick={() => go(`t/${trip.id}/settings`)}>
+          <button className="min-w-0 flex-1 text-left" onClick={() => go(`t/${trip.id}/panels`)}>
             <p className="truncate font-serif text-xl leading-tight">{trip.title}</p>
             <p className="text-xs text-muted">
               {bucket
@@ -182,7 +181,7 @@ export default function TripShell({ route }: { route: string[] }) {
             </p>
           </button>
         </div>
-        <div className="flex gap-1 overflow-x-auto px-3 pb-1 pt-2 lg:hidden" role="tablist" aria-label="Trip sections">
+        {tab !== "hub" && <div className="flex gap-1 overflow-x-auto px-3 pb-1 pt-2 lg:hidden" role="tablist" aria-label="Trip sections">
           {tabs.map((t) => {
             const active = tab === t.key;
             const Icon = t.icon;
@@ -200,7 +199,7 @@ export default function TripShell({ route }: { route: string[] }) {
               </button>
             );
           })}
-        </div>
+        </div>}
         {subTabs && (
           <div className="flex gap-1 px-4 pb-2 pt-2 lg:px-0 lg:pt-5" role="tablist" aria-label="Plan views">
             {subTabs.map((t) => (
@@ -238,8 +237,7 @@ export default function TripShell({ route }: { route: string[] }) {
             onNext={dayIndex < days.length - 1 ? () => go(`t/${trip.id}/d/${days[dayIndex + 1].date}`, true) : undefined}
           />
         )}
-        {section === "panels" && <CategoryPanels trip={trip} />}
-        {section === "cat" && arg && <CategoryList trip={trip} catId={arg} onAdd={() => setCaptureOpen(true)} />}
+                {section === "cat" && arg && <CategoryList trip={trip} catId={arg} onAdd={() => setCaptureOpen(true)} />}
         {section === "plan" && <BucketView trip={trip} />}
         {tab === "journal" && (bucket ? <SavesView trip={trip} /> : <JournalView trip={trip} days={days} />)}
         {section === "inbox" && <InboxView trip={trip} days={days} />}

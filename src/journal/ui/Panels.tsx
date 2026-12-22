@@ -4,14 +4,17 @@ import { useLiveQuery } from "dexie-react-hooks";
 import {
   ArrowLeft,
   Bed,
+  BookOpen,
   Bookmark,
   BookmarkCheck,
   Bus,
   Camera,
   Compass,
   Leaf,
+  List,
   Moon,
   Plus,
+  Settings,
   ShoppingBag,
   SlidersHorizontal,
   Store,
@@ -19,6 +22,7 @@ import {
   Ticket,
   Trees,
   Utensils,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
@@ -43,60 +47,90 @@ const ICONS: Record<string, LucideIcon> = {
   leaf: Leaf,
   tag: Tag,
 };
-export function CategoryIcon({ icon, size = 26 }: { icon: string; size?: number }) {
+export function CategoryIcon({ icon, size = 30 }: { icon: string; size?: number }) {
   const I = ICONS[icon] ?? Tag;
-  return <I size={size} strokeWidth={1.6} aria-hidden />;
+  return <I size={size} strokeWidth={1.4} aria-hidden />;
 }
 
-/** Lightness for each panel, light at the top to dark at the bottom. Skips the middle band where
- *  neither dark nor light text would pass 4.5:1, and says which text colour each one takes. */
-function shades(n: number) {
-  const top = 84;
-  const bottom = 24;
-  return Array.from({ length: n }, (_, i) => {
-    let l = n === 1 ? 70 : top - ((top - bottom) * i) / (n - 1);
-    if (l > 45 && l < 60) l = l >= 52.5 ? 60 : 45;
-    return { l, light: l <= 45 };
-  });
+/** Olive (Mahlet, 22 Dec), as deep as the green reference. The shading comes from opacity: one deep
+ *  olive, solid on the bottom band, each band going up a step more see-through over a light olive,
+ *  so the shades lighten toward the top. The top band stops at 56% so white text still passes 4.5:1. */
+function layer(alpha: number) {
+  return `linear-gradient(rgb(from var(--sj-panel-deep) r g b / ${alpha.toFixed(3)}) 0 0), var(--sj-panel-light)`;
+}
+function bandAlpha(i: number, n: number) {
+  const top = 0.56;
+  return n === 1 ? 0.8 : top + ((1 - top) * i) / (n - 1);
 }
 
-export type Panel = { key: string; label: string; icon: ReactNode; onClick: () => void; note?: string };
+export type Panel = { key: string; label: string; icon: ReactNode; onClick: () => void };
 
 /**
- * After the green reference: full-width bands edge to edge, each cut on a slant, light to dark,
- * with a centred icon and label. The text turns light once the bands get dark.
+ * After the green reference, matched as closely as we can: the whole screen in one colour family,
+ * a small pill at the top, one short line, then full-width bands with parallel slanted edges rising
+ * to the right, a small white outline icon over a small white label in the middle of each. Flat.
  */
-export function SlantedPanels({ panels, label }: { panels: Panel[]; label: string }) {
-  const S = 44; // how far each slant drops, in px
-  const tones = shades(panels.length);
+export function PanelScreen({
+  pill,
+  onPill,
+  line,
+  panels,
+  actions,
+}: {
+  pill: string;
+  onPill: () => void;
+  line: string;
+  panels: Panel[];
+  actions?: ReactNode;
+}) {
+  const n = panels.length;
   return (
-    <nav aria-label={label} className="-mx-4 lg:mx-0">
-      <ul>
-        {panels.map((p, i) => {
-          const { l, light } = tones[i];
-          return (
-            <li key={p.key} style={{ marginTop: i === 0 ? 0 : -S, position: "relative", zIndex: i + 1 }}>
+    <div className="fixed inset-0 z-30 mx-auto flex max-w-md flex-col overflow-y-auto text-white" style={{ background: layer(0.88), ["--s" as string]: "min(30vw, 128px)" }}>
+      <div className="flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <button onClick={onPill} className="flex min-h-12 items-center">
+          <span className="flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-[13px] font-medium">
+            <ArrowLeft size={14} aria-hidden /> {pill}
+          </span>
+        </button>
+        <div className="flex items-center">{actions}</div>
+      </div>
+      <p className="px-6 pb-2 pt-3 text-center text-[15px] font-semibold">{line}</p>
+      <nav aria-label={line} className="flex flex-1 flex-col">
+        <ul className="flex flex-1 flex-col">
+          {panels.map((p, i) => (
+            <li
+              key={p.key}
+              className="relative flex flex-1"
+              style={{
+                zIndex: i + 1,
+                marginTop: i === 0 ? 0 : "calc(-1 * var(--s))",
+                minHeight: `calc(var(--s) + ${i === n - 1 ? 190 : 104}px)`,
+              }}
+            >
               <button
                 onClick={p.onClick}
-                className="flex min-h-[132px] w-full flex-col items-center justify-center gap-2 transition active:brightness-95"
+                className="flex w-full flex-col items-center justify-center gap-2 transition-[filter] active:brightness-110"
                 style={{
-                  paddingTop: S,
-                  background: `hsl(var(--sj-panel-h) var(--sj-panel-s) ${l}%)`,
-                  color: light ? "var(--sj-panel-ink-light)" : "var(--sj-panel-ink)",
-                  clipPath: `polygon(0 ${S}px, 100% 0, 100% 100%, 0 100%)`,
+                  background: layer(bandAlpha(i, n)),
+                  // Parallel slants top and bottom, so the see-through layers never overlap.
+                  clipPath: i === n - 1 ? "polygon(0 var(--s), 100% 0, 100% 100%, 0 100%)" : "polygon(0 var(--s), 100% 0, 100% calc(100% - var(--s)), 0 100%)",
+                  paddingTop: "var(--s)",
+                  paddingBottom: i === n - 1 ? 96 : 0,
                 }}
               >
                 {p.icon}
-                <span className="text-[15px] font-medium tracking-wide">{p.label}</span>
-                {p.note && <span className="text-xs opacity-90">{p.note}</span>}
+                <span className="text-[12.5px] tracking-wide">{p.label}</span>
               </button>
             </li>
-          );
-        })}
-      </ul>
-    </nav>
+          ))}
+        </ul>
+      </nav>
+    </div>
   );
 }
+
+const pillBtn = "grid h-12 w-12 place-items-center";
+const pillIn = "grid h-8 w-8 place-items-center rounded-full bg-white/15";
 
 function useTripItems(tripId: string) {
   return useLiveQuery(async () => (await db().items.where("tripId").equals(tripId).toArray()).filter((i) => !i.deleted), [tripId]);
@@ -105,33 +139,34 @@ function useTripItems(tripId: string) {
 /** A bucket-list place opens on its category panels. */
 export function CategoryPanels({ trip }: { trip: Trip }) {
   const cats = tripCategories(trip);
-  const items = useTripItems(trip.id);
   const [editing, setEditing] = useState(false);
   return (
-    <div>
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <p className="font-serif text-2xl leading-tight">What&apos;s it going to be in {placeName(trip)}?</p>
-        <button onClick={() => setEditing(true)} className="grid h-12 w-12 shrink-0 place-items-center rounded-full hover:bg-ink/5" aria-label="Choose categories">
-          <SlidersHorizontal size={20} />
-        </button>
-      </div>
-      <SlantedPanels
-        label="Categories"
-        panels={cats.map((c) => {
-          const n = items?.filter((i) => inCategory(i, c, cats)).length;
-          return {
-            key: c.id,
-            label: c.label,
-            icon: <CategoryIcon icon={c.icon} />,
-            note: n === undefined ? undefined : n === 0 ? "Nothing saved yet" : `${n} saved`,
-            onClick: () => go(`t/${trip.id}/cat/${encodeURIComponent(c.id)}`),
-          };
-        })}
+    <>
+      <PanelScreen
+        pill={placeName(trip)}
+        onPill={() => go("trips")}
+        line="What's it going to be?"
+        actions={
+          <>
+            <button onClick={() => go(`t/${trip.id}/plan`)} className={pillBtn} aria-label="All saved ideas">
+              <span className={pillIn}><List size={16} /></span>
+            </button>
+            <button onClick={() => setEditing(true)} className={pillBtn} aria-label="Choose categories">
+              <span className={pillIn}><SlidersHorizontal size={16} /></span>
+            </button>
+          </>
+        }
+        panels={cats.map((c) => ({
+          key: c.id,
+          label: c.label,
+          icon: <CategoryIcon icon={c.icon} />,
+          onClick: () => go(`t/${trip.id}/cat/${encodeURIComponent(c.id)}`),
+        }))}
       />
       <Sheet open={editing} onClose={() => setEditing(false)} title="Categories for this trip">
         <CategoryPicker trip={trip} onDone={() => setEditing(false)} />
       </Sheet>
-    </div>
+    </>
   );
 }
 
@@ -331,5 +366,30 @@ export function CategoryList({ trip, catId, onAdd }: { trip: Trip; catId: string
         )}
       </Sheet>
     </div>
+  );
+}
+
+// ---- A trip with dates opens on the same slanted panels: its main parts, wired to what already works.
+
+export function TripPanels({ trip, firstDay }: { trip: Trip; firstDay: string | null }) {
+  const icon = (I: LucideIcon) => <I size={30} strokeWidth={1.4} aria-hidden />;
+  return (
+    <PanelScreen
+      pill={placeName(trip)}
+      onPill={() => go("trips/past")}
+      line="Where to today?"
+      actions={
+        <button onClick={() => go(`t/${trip.id}/settings`)} className={pillBtn} aria-label="Trip settings">
+          <span className={pillIn}><Settings size={16} /></span>
+        </button>
+      }
+      panels={[
+        { key: "itinerary", label: "Itinerary", icon: icon(Compass), onClick: () => go(firstDay ? `t/${trip.id}/d/${firstDay}` : `t/${trip.id}/inbox`) },
+        { key: "food", label: "Food", icon: icon(Utensils), onClick: () => go(`t/${trip.id}/cat/food`) },
+        { key: "budget", label: "Budget", icon: icon(Wallet), onClick: () => go(`t/${trip.id}/budget`) },
+        { key: "journal", label: "Journal and gallery", icon: icon(BookOpen), onClick: () => go(`t/${trip.id}/journal`) },
+        { key: "bookings", label: "Bookings and documents", icon: icon(Ticket), onClick: () => go(`t/${trip.id}/bookings`) },
+      ]}
+    />
   );
 }

@@ -117,9 +117,7 @@ body {
   --sj-dark-card-hi: #3A3D45;
   --sj-dark-fg: #F3F1EC;      /* names on the dark band (about 16:1) */
   --sj-dark-fg-soft: #A9ADB7;
-  /* Slanted panels: one placeholder colour, light to dark (hue and saturation; lightness is set per panel). */
-  --sj-panel-h: 84;
-  --sj-panel-s: 22%;
-  --sj-panel-ink: #1C2116;    /* text on the light panels */
-  --sj-panel-ink-light: #FAF9F3; /* text on the dark panels */      /* thin outline on raised cards and buttons (3:1 on white) */
+  /* Slanted panels: one deep olive laid over a light olive; opacity makes the gradient. */
+  --sj-panel-deep: #3E4829;
+  --sj-panel-light: #A9B57E;      /* thin outline on raised cards and buttons (3:1 on white) */
 }
