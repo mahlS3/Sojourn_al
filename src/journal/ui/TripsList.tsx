@@ -4,7 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { BookOpen, FileDown, Link2, MapPinned, Plus, Route } from "lucide-react";
 import { useCallback, useState } from "react";
 import { db, patch } from "../db";
-import { DEFAULT_CATEGORIES } from "../categories";
+import { rememberUsualCategories, usualCategories } from "../categories";
 import { CategoryPicker } from "./Panels";
 import { countryByCode, countryForZone } from "../countries";
 import { createTrail, startTrip, trailStops } from "../trails";
@@ -326,7 +326,7 @@ function NewTripSheet({ open, onClose, trailId, startDated = true }: { open: boo
   const [trail, setTrail] = useState<string>(trailId ?? "");
   const [trailName, setTrailName] = useState("");
   const [err, setErr] = useState("");
-  const [cats, setCats] = useState<string[]>(DEFAULT_CATEGORIES);
+  const [cats, setCats] = useState<string[]>(() => usualCategories());
   const trails = useLiveQuery(async () => (await db().routes.toArray()).filter((r) => !r.deleted), []);
   const c = countryByCode(country);
 
@@ -356,6 +356,7 @@ function NewTripSheet({ open, onClose, trailId, startDated = true }: { open: boo
       trailId: toTrail,
     });
     await patch("trips", t.id, { categories: cats });
+    rememberUsualCategories(cats);
     onClose();
     go(`t/${t.id}`);
   }

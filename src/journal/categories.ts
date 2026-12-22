@@ -30,6 +30,31 @@ export function categoryById(id: string): Category {
   return { id, label: name.charAt(0).toUpperCase() + name.slice(1), icon: "tag", tag: name.toLowerCase() };
 }
 
+/**
+ * The person's usual picks: what their last new trip was set up with, so the next new trip starts
+ * with those ticked (new-trip flow, step 5, Mahlet 22 Dec). Falls back to DEFAULT_CATEGORIES.
+ * Kept on this device for now; it can move to the account later without changing callers.
+ */
+const USUAL_KEY = "sj-usual-categories";
+export function usualCategories(store: Pick<Storage, "getItem"> | null = typeof localStorage === "undefined" ? null : localStorage): string[] {
+  try {
+    const raw = store?.getItem(USUAL_KEY);
+    const ids = raw ? (JSON.parse(raw) as unknown) : null;
+    if (Array.isArray(ids) && ids.length && ids.every((x) => typeof x === "string")) return ids.slice(0, 12);
+  } catch {
+    // Bad or missing value: use the defaults.
+  }
+  return [...DEFAULT_CATEGORIES];
+}
+export function rememberUsualCategories(ids: string[], store: Pick<Storage, "setItem"> | null = typeof localStorage === "undefined" ? null : localStorage) {
+  if (!ids.length) return;
+  try {
+    store?.setItem(USUAL_KEY, JSON.stringify(ids));
+  } catch {
+    // Storage full or blocked: nothing to remember.
+  }
+}
+
 export function tripCategories(trip: { categories?: string[] | null }): Category[] {
   return (trip.categories?.length ? trip.categories : DEFAULT_CATEGORIES).map(categoryById);
 }
