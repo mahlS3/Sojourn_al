@@ -2,7 +2,7 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { BookOpen, FileDown, Link2, MapPinned, Plus, Route } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { db, patch } from "../db";
 import { DEFAULT_CATEGORIES } from "../categories";
 import { CategoryPicker } from "./Panels";
@@ -17,7 +17,8 @@ import WelcomeStack from "./WelcomeStack";
 import WelcomeTimeline from "./WelcomeTimeline";
 import { go, useRoute } from "./hooks";
 import PlacesCarousel, { favouritesFirst, placeName } from "./PlacesCarousel";
-import { EmptyState, SegmentedTabs, btnOlive, outline, raised } from "./kit";
+import { BlurBackdrop, EmptyState, SegmentedTabs, btnOlive, outline, raised } from "./kit";
+import type { Trip } from "../types";
 import { ProfileButton } from "./AppNav";
 import { authClient } from "@/lib/auth-client";
 
@@ -65,6 +66,9 @@ export default function TripsList() {
   const [naming, setNaming] = useState(false);
   const [trailName, setTrailName] = useState("");
   const [seeAll, setSeeAll] = useState(false);
+  // The photo of the card in the middle of the carousel fills the blurred backdrop.
+  const [focusPhoto, setFocusPhoto] = useState<string | null>(null);
+  const onCurrent = useCallback((t: Trip | undefined) => setFocusPhoto(t?.coverMediaId ?? null), []);
 
   function subtitle(t: NonNullable<typeof trips>[number]) {
     const when = isBucketList(t)
@@ -102,8 +106,10 @@ export default function TripsList() {
     );
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-5 pb-32 pt-8 lg:max-w-4xl lg:pt-12" style={{ background: "var(--sj-trips-bg)", color: "var(--sj-trips-fg)" }}>
-      {/* Trips: the Japan carousel layout on linen, with olive as the accent (Mahlet, 22 Dec). */}
+    <main className="relative mx-auto min-h-dvh max-w-md px-5 pb-32 pt-8 lg:max-w-4xl lg:pt-12" style={{ color: "var(--sj-trips-fg)" }}>
+      {/* Trips: the Japan carousel layout over a blurred backdrop of the photo in focus, on linen, olive accents (Mahlet, 22 Dec). */}
+      <BlurBackdrop mediaId={seeAll ? null : focusPhoto} />
+      <div className="relative">
       <header className="mb-5 flex items-start justify-between">
         <div>
           <p className="font-hand text-2xl" style={{ color: "var(--sj-olive)" }}>your trips</p>
@@ -160,7 +166,7 @@ export default function TripsList() {
             );
           return (
             <>
-              {!seeAll && <PlacesCarousel key={past ? "past" : "bucket"} trips={shown} />}
+              {!seeAll && <PlacesCarousel key={past ? "past" : "bucket"} trips={shown} onCurrent={onCurrent} />}
               {(seeAll || shown.length > 1) && (
                 <div className="mt-3 flex justify-end">
                   <button className="min-h-12 px-2 text-sm font-medium underline underline-offset-4" style={{ color: "var(--sj-olive)" }} onClick={() => setSeeAll(!seeAll)}>
@@ -264,6 +270,7 @@ export default function TripsList() {
         )}
       </div>
 
+      </div>
       <NewTripSheet key={`${open}-${startDated}`} open={open} onClose={() => setOpen(false)} startDated={startDated} />
     </main>
   );

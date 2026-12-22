@@ -31,7 +31,7 @@ export function toggleFavourite(t: Trip) {
  * After the dark Japan reference: names slide along above, the chosen card sits in the middle
  * with its neighbours peeking in, and a hard flick glides past several cards before settling.
  */
-export default function PlacesCarousel({ trips }: { trips: Trip[] }) {
+export default function PlacesCarousel({ trips, onCurrent }: { trips: Trip[]; onCurrent?: (t: Trip | undefined) => void }) {
   const calm = useCalmMotion();
   const reduce = useReducedMotion();
   const still = calm || !!reduce;
@@ -84,12 +84,15 @@ export default function PlacesCarousel({ trips }: { trips: Trip[] }) {
   }, [api, tween]);
 
   const current = trips[Math.min(at, trips.length - 1)];
+  useEffect(() => {
+    onCurrent?.(current);
+  }, [current, onCurrent]);
 
   return (
     <section aria-roledescription="carousel" aria-label="Places" className="-mx-5 px-0 pb-4 pt-3">
       {/* Names ride along with the cards, following the finger: the centred one full size, its
           neighbours smaller and faded at the sides (positions set in the scroll tween). */}
-      <div className="relative mb-4 h-12 overflow-hidden" aria-hidden>
+      <div className="relative mx-4 mb-4 h-12 overflow-hidden rounded-full border border-white/60 bg-white/55 backdrop-blur-md" aria-hidden>
         {trips.map((t, i) => (
           <span key={t.id} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
             <button

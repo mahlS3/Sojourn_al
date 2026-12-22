@@ -19,7 +19,7 @@ export function SegmentedTabs<K extends string>({
 }) {
   return (
     <Tabs value={value} onValueChange={(v) => onChange(v as K)}>
-      <TabsList aria-label={label}>
+      <TabsList aria-label={label} className={tone === "olive" ? "border-white/60 bg-white/60 backdrop-blur-md" : undefined}>
         {options.map((o) => (
           <TabsTrigger key={o.key} value={o.key} className={tone === "olive" ? "data-[state=active]:bg-[var(--sj-olive)] data-[state=active]:text-[var(--sj-olive-fg)]" : undefined}>
             {o.label}

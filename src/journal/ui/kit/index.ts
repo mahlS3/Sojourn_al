@@ -13,3 +13,4 @@ export { PreviewSheet } from "./PreviewSheet";
 export { PlaceCard } from "./PlaceCard";
 export { TabBand } from "./TabBand";
 export { GridCard, CardGrid, CoverImage, ChoiceCard } from "./GridCard";
+export { BlurBackdrop } from "./BlurBackdrop";
