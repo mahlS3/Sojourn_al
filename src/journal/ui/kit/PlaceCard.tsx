@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 /**
  * A tall dark card for the places carousel, after the Japan reference: picture filling the card,
  * name and dates over a dark fade at the bottom, a glassy Open pill and a heart for favourites.
- * Cards beside the chosen one shrink and fade.
+ * The carousel scales and fades cards by their distance from the centre.
  */
 export function PlaceCard({
   name,
@@ -30,7 +30,7 @@ export function PlaceCard({
 }) {
   return (
     <div
-      className={`relative aspect-[3/4.1] overflow-hidden rounded-[1.75rem] transition duration-300 motion-reduce:transition-none ${active ? "scale-100 opacity-100" : "scale-[0.88] opacity-60"}`}
+      className="relative aspect-[3/4.1] overflow-hidden rounded-[1.75rem]"
       style={{ background: "var(--sj-dark-card)", boxShadow: active ? "0 18px 40px -18px rgba(0,0,0,0.8)" : undefined }}
     >
       <motion.button whileTap={{ scale: 0.97 }} className="absolute inset-0 text-left" onClick={onOpen} aria-label={active ? `Open ${name}` : `Show ${name}`}>

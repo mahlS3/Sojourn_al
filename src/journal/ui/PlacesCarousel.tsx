@@ -1,8 +1,8 @@
 "use client";
 
 import useEmblaCarousel from "embla-carousel-react";
-import { motion, useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useState } from "react";
+import { useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { countryByCode } from "../countries";
 import { patch } from "../db";
 import { prettyDate } from "../time";
@@ -47,30 +47,64 @@ export default function PlacesCarousel({ trips }: { trips: Trip[] }) {
     };
   }, [api, onSelect]);
 
+  // Scale tween (Embla's own "scale" example): cards shrink and fade with their distance from the
+  // centre as you drag, so the motion follows the finger instead of snapping between two sizes.
+  const tweenNodes = useRef<HTMLElement[]>([]);
+  const nameNodes = useRef<(HTMLButtonElement | null)[]>([]);
+  const tween = useCallback(() => {
+    if (!api) return;
+    const snaps = api.scrollSnapList();
+    const gaps = Math.max(snaps.length - 1, 1);
+    const progress = api.scrollProgress();
+    snaps.forEach((snap, i) => {
+      const node = tweenNodes.current[i];
+      if (!node) return;
+      const d = Math.min(Math.abs((snap - progress) * gaps), 1);
+      node.style.transform = `scale(${(1 - d * 0.12).toFixed(3)})`;
+      node.style.opacity = (1 - d * 0.4).toFixed(3);
+    });
+    const pos = progress * gaps;
+    nameNodes.current.forEach((el, i) => {
+      if (!el) return;
+      const off = i - pos;
+      const d = Math.min(Math.abs(off), 1.5);
+      el.style.transform = `translateX(${(off * 118).toFixed(1)}px) scale(${(1 - Math.min(d, 1) * 0.28).toFixed(3)})`;
+      el.style.opacity = d >= 1.5 ? "0" : (1 - Math.min(d, 1) * 0.5).toFixed(3);
+      el.style.pointerEvents = d > 1.2 ? "none" : "auto";
+    });
+  }, [api]);
+  useEffect(() => {
+    if (!api) return;
+    tweenNodes.current = api.slideNodes().map((n) => n.querySelector<HTMLElement>("[data-tween]")!).filter(Boolean);
+    tween();
+    api.on("scroll", tween).on("reInit", tween).on("slideFocus", tween);
+    return () => {
+      api.off("scroll", tween).off("reInit", tween).off("slideFocus", tween);
+    };
+  }, [api, tween]);
+
   const current = trips[Math.min(at, trips.length - 1)];
 
   return (
     <section aria-roledescription="carousel" aria-label="Places" className="-mx-5 px-0 pb-4 pt-3">
-      {/* Names slide along with the cards: the chosen one big in the middle, its neighbours small at the sides. */}
+      {/* Names ride along with the cards, following the finger: the centred one full size, its
+          neighbours smaller and faded at the sides (positions set in the scroll tween). */}
       <div className="relative mb-4 h-12 overflow-hidden" aria-hidden>
-        {trips.map((t, i) => {
-          const d = i - at;
-          return (
-            <span key={t.id} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              <motion.button
-                tabIndex={-1}
-                onClick={() => api?.scrollTo(i)}
-                initial={false}
-                animate={{ x: d * 118, opacity: Math.abs(d) > 1 ? 0 : d === 0 ? 1 : 0.55, scale: d === 0 ? 1 : 0.72 }}
-                transition={still ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 30 }}
-                className="block whitespace-nowrap font-serif text-2xl"
-                style={{ color: "var(--sj-dark-fg)", pointerEvents: Math.abs(d) > 1 ? "none" : "auto" }}
-              >
-                {placeName(t)}
-              </motion.button>
-            </span>
-          );
-        })}
+        {trips.map((t, i) => (
+          <span key={t.id} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <button
+              ref={(el) => {
+                nameNodes.current[i] = el;
+              }}
+              tabIndex={-1}
+              onClick={() => api?.scrollTo(i)}
+              className="block whitespace-nowrap font-serif text-2xl will-change-transform"
+              style={{ color: "var(--sj-dark-fg)", opacity: i === 0 ? 1 : 0.5, transform: `translateX(${i * 118}px) scale(${i === 0 ? 1 : 0.72})` }}
+            >
+              {placeName(t)}
+            </button>
+          </span>
+        ))}
       </div>
 
       <div ref={ref} className="overflow-hidden">
@@ -85,6 +119,7 @@ export default function PlacesCarousel({ trips }: { trips: Trip[] }) {
                 aria-roledescription="slide"
                 aria-label={`${placeName(t)}, ${i + 1} of ${trips.length}`}
               >
+                <div data-tween className="origin-center will-change-transform">
                 <PlaceCard
                   name={placeName(t)}
                   title={t.title}
@@ -95,6 +130,7 @@ export default function PlacesCarousel({ trips }: { trips: Trip[] }) {
                   onOpen={() => (on ? go(`t/${t.id}`) : api?.scrollTo(i))}
                   onFavourite={() => void toggleFavourite(t)}
                 />
+                </div>
               </li>
             );
           })}
