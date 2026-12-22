@@ -6,7 +6,9 @@
  */
 export type BarShape = { width: number; height: number; bump: number; bumpWidth: number; radius: number };
 
-export const BAR_SHAPE = { bump: 20, bumpWidth: 92, radius: 22 } as const;
+export const BAR_SHAPE = { bump: 18, bumpWidth: 84, radius: 16 } as const;
+/** Side padding inside the bar, so the first and last tabs sit far enough in for a full bump. */
+export const BAR_INSET = 14;
 
 /** Where the bump's centre may sit: far enough in that its shoulders start after the corners. */
 export function clampBumpX(cx: number, s: Pick<BarShape, "width" | "bumpWidth" | "radius">) {

@@ -109,9 +109,9 @@ body {
    charcoal #1C1C1A or deep forest #1E261B, with terracotta #B4532A as the one accent.
    Every pair here passes contrast (text 4.5:1, controls 3:1). */
 :root {
-  --sj-accent: #B4532A;       /* terracotta (shortlisted) */
+  --sj-accent: #B4532A;       /* terracotta accent (Mahlet, 22 Dec) */
   --sj-accent-fg: #FFF8EE;    /* text and icons on the accent (about 5:1) */
-  --sj-bar: #1C1C1A;          /* dark bottom bar: charcoal. Deep forest option: #1E261B */
+  --sj-bar: #1C1C1A;          /* dark bottom bar: charcoal (Mahlet chose it, 22 Dec) */
   --sj-bar-fg: #B9B5AD;       /* unselected icon and label on the bar (about 9:1) */
   --sj-bar-label: #FFF8EE;    /* selected tab's name */
   --sj-bar-active: var(--sj-accent);    /* the circle in the bump */

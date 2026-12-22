@@ -9,6 +9,7 @@ import AccountSection from "./AccountSection";
 import { btnGhost } from "./bits";
 import { go } from "./hooks";
 import { setCalmMotion, useCalmMotion } from "./AppNav";
+import { isTestCopy, loadSampleTrips, removeSampleTrips, sampleTripIds } from "../sample";
 
 function mb(n?: number) {
   return n == null ? "?" : n > 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.round(n / 1e6)} MB`;
@@ -35,6 +36,8 @@ export default function AppSettings() {
       <NearbyNudge />
 
       <CalmMotion />
+
+      {isTestCopy() && <SampleTrips />}
 
       <section className="space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4">
         <p className="font-medium">Storage on this phone</p>
@@ -119,6 +122,58 @@ function CalmMotion() {
         </span>
         <input type="checkbox" className="h-6 w-6 shrink-0 accent-[var(--ink)]" checked={calm} onChange={(e) => setCalmMotion(e.target.checked)} />
       </label>
+    </section>
+  );
+}
+
+/** Test copy only: fill this phone with sample trips, or take them off again. Never backed up. */
+function SampleTrips() {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [count, setCount] = useState(() => sampleTripIds().size);
+  return (
+    <section className="space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4">
+      <p className="font-medium">Sample trips (test copy only)</p>
+      <p className="text-sm text-muted">
+        Adds 4 bucket lists and 2 past trips with photos, categories, saved places, a budget and journal entries. They stay on this phone and never back up.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button
+          className={btnGhost}
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            setMsg("Adding sample trips…");
+            try {
+              const n = await loadSampleTrips();
+              setCount(sampleTripIds().size);
+              setMsg(`Added ${n} sample trips.`);
+            } catch (e) {
+              setMsg(`Couldn't add them: ${(e as Error).message}`);
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Load sample trips
+        </button>
+        {count > 0 && (
+          <button
+            className={btnGhost}
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              const n = await removeSampleTrips();
+              setCount(0);
+              setMsg(`Removed ${n} sample trips.`);
+              setBusy(false);
+            }}
+          >
+            Remove sample trips
+          </button>
+        )}
+      </div>
+      {msg && <p className="text-sm" role="status">{msg}</p>}
     </section>
   );
 }

@@ -3,7 +3,7 @@
 import { BookOpenIcon, HouseIcon, AirplaneTiltIcon, UserCircleIcon, UsersThreeIcon } from "./kit/icons";
 import { motion, MotionConfig, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { BAR_SHAPE, barPath } from "./kit/curved-bar";
+import { BAR_INSET, BAR_SHAPE, barPath } from "./kit/curved-bar";
 import { authClient } from "@/lib/auth-client";
 import { go } from "./hooks";
 
@@ -65,7 +65,7 @@ export default function AppNav({ active }: { active: TabKey | null }) {
     return () => ro.disconnect();
   }, []);
   const index = Math.max(0, TABS.findIndex((t) => t.key === active));
-  const targetX = size.w ? (size.w / TABS.length) * (index + 0.5) : 0;
+  const targetX = size.w ? BAR_INSET + ((size.w - 2 * BAR_INSET) / TABS.length) * (index + 0.5) : 0;
   const calm = useCalmMotion();
   const reduce = useReducedMotion();
   const still = calm || !!reduce;
@@ -92,7 +92,7 @@ export default function AppNav({ active }: { active: TabKey | null }) {
           <motion.path d={d} fill="var(--sj-bar)" />
         </svg>
       )}
-      <ul className="relative grid grid-cols-4 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <ul className="relative grid grid-cols-4 pb-[max(0.5rem,env(safe-area-inset-bottom))]" style={{ paddingInline: BAR_INSET }}>
         {TABS.map((t) => {
           const on = active === t.key;
           const Icon = t.icon;

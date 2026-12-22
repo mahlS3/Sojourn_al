@@ -118,9 +118,9 @@ export default function BudgetView({ trip }: { trip: Trip }) {
 
 function Figure({ title, value }: { title: string; value: string }) {
   return (
-    <div>
-      <p className="text-xs uppercase tracking-wide text-muted">{title}</p>
-      <p className="font-serif text-xl">{value}</p>
+    <div className="min-w-0">
+      <p className="text-[11px] uppercase tracking-wide text-muted">{title}</p>
+      <p className="font-serif text-base leading-tight tabular-nums [overflow-wrap:anywhere]">{value}</p>
     </div>
   );
 }

@@ -6,6 +6,7 @@
  * The newest copy of a record wins. Trips planned together come down too: everyone's
  * records for that trip, except what someone marked "only me".
  */
+import { isSampleRecord } from "./sample";
 import { db } from "./db";
 import type { Base, Media, SyncedTable } from "./types";
 import { SYNCED_TABLES } from "./types";
@@ -89,7 +90,8 @@ async function push() {
       if (seen.has(key)) continue;
       seen.add(key);
       const data = (await d.table(r.table).get(r.recordId)) as Base | undefined;
-      if (data) records.push({ tbl: r.table, id: r.recordId, data });
+      // Sample trips on the test copy stay on this phone and never back up.
+      if (data && !isSampleRecord(r.table, data as Base & { tripId?: string })) records.push({ tbl: r.table, id: r.recordId, data });
     }
     if (records.length) {
       await api("/api/sync", {
@@ -137,7 +139,7 @@ async function pull(userId: string) {
 async function uploadPhotos() {
   const d = db();
   const waiting = (await d.media.toArray()).filter(
-    (m) => !m.deleted && !m.deviceOnly && (m.upload === "waiting" || m.upload === "thumb" || m.upload === "preview"),
+    (m) => !m.deleted && !m.deviceOnly && !isSampleRecord("media", m) && (m.upload === "waiting" || m.upload === "thumb" || m.upload === "preview"),
   );
   for (const m of waiting) {
     for (const size of ["thumb", "preview"] as const) {

@@ -40,7 +40,9 @@ export function SavedCard({
   );
   const planned = item.status === "planned";
   return (
-    <li className="flex items-center gap-3 py-3">
+    <li className="group relative flex items-center gap-3 py-2.5">
+      {/* A thin line joins the pictures down the list, as in the day-list reference. */}
+      <span aria-hidden className="absolute bottom-0 top-0 w-px bg-ink/15 group-first:top-1/2 group-last:bottom-1/2" style={{ left: "calc(3rem + 0.75rem + 1.75rem)" }} />
       <span className="w-12 shrink-0 text-right text-xs font-medium text-muted">{item.roughDay ? `Day ${item.roughDay}` : ""}</span>
       <button
         {...bind()}
@@ -51,7 +53,7 @@ export function SavedCard({
         className="flex min-h-14 min-w-0 flex-1 select-none items-center gap-3 text-left [-webkit-touch-callout:none]"
         aria-label={`${item.title}. Tap to open, press and hold to preview.`}
       >
-        <ItemPicture item={item} className="h-14 w-14 shrink-0 rounded-xl" />
+        <ItemPicture item={item} className="relative h-14 w-14 shrink-0 rounded-xl ring-4 ring-paper" />
         <span className="min-w-0">
           <span className="block truncate font-serif text-lg leading-snug">{item.title}</span>
           <span className="flex items-center gap-2 text-xs text-muted">

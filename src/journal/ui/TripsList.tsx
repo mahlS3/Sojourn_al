@@ -153,7 +153,7 @@ export default function TripsList() {
                 }
                 action={
                   <button
-                    className={btnPrimary}
+                    className={btnOlive}
                     onClick={() => {
                       setStartDated(past);
                       setOpen(true);

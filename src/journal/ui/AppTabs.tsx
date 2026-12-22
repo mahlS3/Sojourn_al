@@ -67,14 +67,14 @@ function TripStamp({ trip }: { trip: Trip }) {
   return (
     <button onClick={() => go(`t/${trip.id}`)} className="flex w-full items-center gap-4 text-left" aria-label={`Trip stamp for ${placeName(trip)}. Open the trip.`}>
       <span
-        className="relative block h-32 w-24 shrink-0 rotate-[-3deg] bg-white p-1.5 shadow-[0_8px_18px_-10px_rgba(23,43,70,0.6)]"
+        className="relative block h-32 w-24 shrink-0 rotate-[-3deg] p-[7px] drop-shadow-[0_6px_10px_rgba(23,43,70,0.25)]"
         style={{
-          // Perforated stamp edge.
-          WebkitMask: "radial-gradient(circle 5px at 5px 5px, transparent 98%, #000) -5px -5px / 12px 12px",
-          mask: "radial-gradient(circle 5px at 5px 5px, transparent 98%, #000) -5px -5px / 12px 12px",
+          // Perforated stamp edge: white paper with small round holes, seen only in the border
+          // because the picture covers the middle.
+          background: "radial-gradient(circle at 50% 50%, transparent 3px, #fff 3.5px) -6px -6px / 12px 12px",
         }}
       >
-        <span className="relative block h-full w-full overflow-hidden">
+        <span className="relative block h-full w-full overflow-hidden bg-[var(--sj-panel-2)]">
           {trip.coverMediaId ? (
             <Thumb mediaId={trip.coverMediaId} className="h-full w-full" />
           ) : (

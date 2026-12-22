@@ -43,7 +43,7 @@ export function PlaceCard({
             {name.slice(0, 1)}
           </span>
         )}
-        <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/85 to-transparent" aria-hidden />
+        <span className={`absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t ${picture ? "from-black/80" : "from-black/40"} to-transparent`} aria-hidden />
         <span className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-2">
           <span className="min-w-0">
             <span className="block truncate font-serif text-[1.35rem] leading-tight text-white">{title}</span>

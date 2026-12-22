@@ -37,7 +37,7 @@ export function SlantedBands({ bands, bottomPad = 0 }: { bands: Band[]; bottomPa
           style={{
             zIndex: i + 1,
             marginTop: i === 0 ? 0 : "calc(-1 * var(--s))",
-            minHeight: `calc(var(--s) + ${i === n - 1 ? 96 + bottomPad : 96}px)`,
+            minHeight: `calc(var(--s) + ${i === n - 1 ? 110 + bottomPad : 110}px)`,
           }}
         >
           <motion.button
@@ -47,8 +47,10 @@ export function SlantedBands({ bands, bottomPad = 0 }: { bands: Band[]; bottomPa
             style={{
               background: bandTone(i, n),
               clipPath: "polygon(0 var(--s), 100% 0, 100% 100%, 0 100%)",
-              paddingTop: "var(--s)",
-              paddingBottom: i === n - 1 ? bottomPad : 0,
+              // The next band covers this one's lower slant, so the part you can see runs from half a
+              // slant down from the top to half a slant up from the bottom: centre the icon in that.
+              paddingTop: "calc(var(--s) / 2)",
+              paddingBottom: i === n - 1 ? bottomPad : "calc(var(--s) / 2)",
             }}
           >
             {b.icon}

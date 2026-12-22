@@ -13,7 +13,7 @@ import { Thumb, btnGhost, btnPrimary, input } from "./bits";
 import { go } from "./hooks";
 import { CategoryIcon, EmptyState, Icon, LoadingState, PreviewSheet, SavedCard, SlantedBands, type Band } from "./kit";
 import { placeName } from "./PlacesCarousel";
-import { PHOTOS } from "./WelcomeStack";
+import { PHOTOS } from "../photos";
 
 export { CategoryIcon };
 
@@ -93,7 +93,7 @@ export function PanelScreen({
       </div>
 
       {/* Picture view */}
-      <div className="relative snap-start overflow-hidden" style={{ height: `calc(100dvh - var(--s) - ${BAR + 124}px)` }}>
+      <div className="relative snap-start overflow-hidden" style={{ height: `calc(100dvh - var(--s) - ${BAR + 92}px)` }}>
         {/* The picture opens with a soft clip-path reveal (Emil Kowalski, "The magic of clip-path"). */}
         <motion.div
           className="h-full w-full"
@@ -317,7 +317,7 @@ export function CategoryList({ trip, catId, onAdd }: { trip: Trip; catId: string
           }
         />
       ) : (
-        <ul className="divide-y divide-ink/10">
+        <ul>
           {list.map((i) => (
             <SavedCard
               key={i.id}
