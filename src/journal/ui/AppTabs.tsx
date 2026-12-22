@@ -1,7 +1,8 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { BookOpen, Compass, Luggage, Users } from "lucide-react";
+import { BookOpen, Users } from "lucide-react";
+import { CompassIcon, SuitcaseRollingIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { db } from "../db";
 import { addDays, prettyDate, todayIn } from "../time";
@@ -9,12 +10,12 @@ import { guessTimeZone, isBucketList } from "../trip";
 import type { Media, Trip } from "../types";
 import { Thumb } from "./bits";
 import { placeName } from "./PlacesCarousel";
-import { templatePicture } from "./Panels";
+import { templatePicture, templatePictureAt } from "./Panels";
 import { btnPrimary } from "./bits";
 import { ProfileButton } from "./AppNav";
 import { go } from "./hooks";
 
-import { EmptyState, LoadingState, outline, raised } from "./kit";
+import { CardGrid, ChoiceCard, CoverImage, EmptyState, LoadingState, outline, raised } from "./kit";
 export { outline, raised };
 
 /** Shared top of each main tab: title on the left, profile photo on the right. */
@@ -107,27 +108,15 @@ export function HomeView() {
       {trips === undefined ? (
         <Loading />
       ) : !latest ? (
-        // Quick start (Polarsteps): ask what they're up to, then go straight in.
-        <div className={`${raised} p-6`} style={outline}>
-          <p className="font-serif text-2xl">Are you planning a trip, or travelling now?</p>
-          <p className="mt-2 text-sm text-muted">Pick one and you&apos;re straight in. You can do both later.</p>
-          <div className="mt-5 grid gap-3">
-            <button className={`${raised} flex min-h-14 items-center gap-3 px-4 text-left`} style={outline} onClick={() => go("trips/new")}>
-              <Compass size={22} className="shrink-0" />
-              <span>
-                <span className="block font-medium">Planning</span>
-                <span className="block text-sm text-muted">Start a bucket list, no dates needed</span>
-              </span>
-            </button>
-            <button className={`${raised} flex min-h-14 items-center gap-3 px-4 text-left`} style={outline} onClick={() => go("trips/past/new")}>
-              <Luggage size={22} className="shrink-0" />
-              <span>
-                <span className="block font-medium">Travelling now</span>
-                <span className="block text-sm text-muted">Start a trip with dates and keep a journal</span>
-              </span>
-            </button>
-          </div>
-        </div>
+        // Quick start (Polarsteps): ask what they're up to, then go straight in. Two side-by-side cards.
+        <section>
+          <p className="mb-3 font-serif text-2xl leading-tight">Are you planning a trip, or travelling now?</p>
+          <CardGrid>
+            <ChoiceCard picture={<CoverImage src={templatePictureAt(3).url} alt="" />} tone="var(--sj-panel-2)" icon={<CompassIcon size={30} weight="thin" aria-hidden />} title="Planning" line="A bucket list, no dates needed" onClick={() => go("trips/new")} />
+            <ChoiceCard picture={<CoverImage src={templatePictureAt(5).url} alt="" />} tone="var(--sj-panel-3)" icon={<SuitcaseRollingIcon size={30} weight="thin" aria-hidden />} title="Travelling now" line="A trip with dates and a journal" onClick={() => go("trips/past/new")} />
+          </CardGrid>
+          <p className="mt-3 text-sm text-muted">Pick one and you&apos;re straight in. You can do both later.</p>
+        </section>
       ) : (
         <div className="space-y-8">
           <section>

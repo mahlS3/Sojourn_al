@@ -21,7 +21,10 @@ export { CategoryIcon };
 export function templatePicture(id: string) {
   let h = 0;
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const p = PHOTOS[h % PHOTOS.length];
+  return templatePictureAt(h);
+}
+export function templatePictureAt(i: number) {
+  const p = PHOTOS[i % PHOTOS.length];
   return { url: `https://images.unsplash.com/${p.id}?w=900&q=75&auto=format&fit=crop`, alt: p.alt };
 }
 

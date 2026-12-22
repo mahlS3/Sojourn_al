@@ -11,3 +11,5 @@ export { ItemPicture } from "./ItemPicture";
 export { SavedCard } from "./SavedCard";
 export { PreviewSheet } from "./PreviewSheet";
 export { PlaceCard } from "./PlaceCard";
+export { TabBand } from "./TabBand";
+export { GridCard, CardGrid, CoverImage, ChoiceCard } from "./GridCard";
