@@ -18,6 +18,7 @@ export {
   LeafIcon,
   ListIcon,
   MapPinIcon,
+  PencilSimpleIcon,
   MapTrifoldIcon,
   MartiniIcon,
   NotebookIcon,

@@ -1,9 +1,14 @@
 "use client";
 
-import { ArrowLeftIcon, BookmarkSimpleIcon, CameraIcon, ListIcon, PlusIcon } from "./kit/icons";
+import { ArrowLeftIcon, BookmarkSimpleIcon, PencilSimpleIcon, PlusIcon } from "./kit/icons";
 import { useLiveQuery } from "dexie-react-hooks";
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion } from "motion/react";
+import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
+// Loaded on demand: the setup steps import the category picker from this file.
+const NewTripFlow = dynamic(() => import("./NewTripFlow"), { ssr: false });
 import {
   CATALOGUE,
   DEFAULT_CATEGORIES,
@@ -13,13 +18,11 @@ import {
   itemCategory,
   tripCategories,
 } from "../categories";
-import { db, patch } from "../db";
-import { importPhotos } from "../media";
+import { db } from "../db";
 import type { Item, Trip } from "../types";
 import { Thumb, btnGhost, btnPrimary, input } from "./bits";
 import { go } from "./hooks";
 import {
-  BottomSheet,
   CategoryGrid,
   CategoryIcon,
   EmptyState,
@@ -28,7 +31,6 @@ import {
   PlanSheet,
   PreviewSheet,
   SavedCard,
-  SaveSheet,
   SlantedBands,
   type Band,
 } from "./kit";
@@ -60,45 +62,24 @@ export type MenuEntry = { label: string; onClick: () => void };
  *    sitting just above the bands, and the first band with its icon peeking in at the bottom.
  * 2. Scrolling down slides the slanted bands up until they fill the whole screen: a plain green
  *    top with the small pill and the question, then the bands (kit/SlantedBands).
- * The round white button at the bottom right opens a small menu, as in the reference.
+ * The round white button at the bottom right is Save: it opens everything saved, with a plus at the
+ * top to add more. Edit, top right, opens the trip's setup steps to change anything (Mahlet, 23 Dec).
  */
 export function PanelScreen({
   trip,
   pill,
   onPill,
   panels,
-  menu,
-  onSave,
 }: {
   trip: Trip;
   pill: string;
   onPill: () => void;
   panels: Panel[];
-  menu: MenuEntry[];
-  /** The Save button at the top, beside the camera (Mahlet, 23 Dec). */
-  onSave?: () => void;
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
   const pic = templatePicture(trip.id);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [adding, setAdding] = useState(false);
-  async function addPicture(files: FileList | null) {
-    if (!files?.length) return;
-    setAdding(true);
-    try {
-      const sum = await importPhotos(trip, [files[0]]);
-      if (sum.mediaIds[0])
-        await patch("trips", trip.id, { coverMediaId: sum.mediaIds[0] });
-    } finally {
-      setAdding(false);
-      if (fileRef.current) fileRef.current.value = "";
-    }
-  }
-  // As the bands slide up over the picture, the picture dims behind them.
   const scroller = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ container: scroller });
-  const picDim = useTransform(scrollYProgress, [0, 1], [1, 0.35]);
-  const LINE_AREA = 92; // the question's strip, which overlaps the picture's bottom edge
+  const EDGE = 28; // the drawer's rounded top edge, which sits over the picture's bottom
   const BAR = 76; // our bottom bar
   return (
     <div
@@ -108,10 +89,19 @@ export function PanelScreen({
     >
       {/* The pill stays at the top over both views. */}
       <div className="sticky top-0 z-30 h-0">
-        <div className="flex items-center px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
-          <button onClick={onPill} className="flex min-h-12 items-center">
-            <span className="flex items-center gap-1 rounded-full px-3.5 py-2 text-[13px] font-semibold bg-black/45 text-white shadow-[0_2px_10px_rgba(0,0,0,0.3)] ring-1 ring-white/30 backdrop-blur-md">
+        <div className="pointer-events-none flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
+          <button onClick={onPill} className="pointer-events-auto flex min-h-12 items-center">
+            <span className="flex items-center gap-1 rounded-full px-3.5 py-2 text-[13px] font-semibold bg-[#FFF9F3] text-[#2B3A26] shadow-[0_2px_8px_rgba(0,0,0,0.25)]">
               <Icon icon={ArrowLeftIcon} size={13} weight="bold" /> {pill}
+            </span>
+          </button>
+          <button
+            onClick={() => setEditing(true)}
+            className="pointer-events-auto flex min-h-12 items-center"
+            aria-label="Edit this trip: place, dates, cover, people, categories, budget"
+          >
+            <span className="flex items-center gap-1.5 rounded-full bg-[#FFF9F3] px-3.5 py-2 text-[13px] font-semibold text-[#2B3A26] shadow-[0_2px_8px_rgba(0,0,0,0.25)]">
+              <Icon icon={PencilSimpleIcon} size={14} weight="bold" /> Edit
             </span>
           </button>
         </div>
@@ -128,7 +118,6 @@ export function PanelScreen({
           initial={{ clipPath: "inset(10% 8% 10% 8% round 28px)", scale: 1.04 }}
           animate={{ clipPath: "inset(0% 0% 0% 0% round 0px)", scale: 1 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          style={{ opacity: picDim }}
         >
           {trip.coverMediaId ? (
             <Thumb
@@ -147,102 +136,38 @@ export function PanelScreen({
             />
           )}
         </motion.div>
-        {/* A soft dark wash at the top so the back pill and buttons read on bright photos. */}
-        <span className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/45 to-transparent" aria-hidden />
-        <span
-          className="absolute inset-x-0 bottom-0 h-64"
-          style={{
-            background:
-              "linear-gradient(to bottom, transparent, var(--sj-panel-top))",
-          }}
-          aria-hidden
-        />
-        {onSave && (
-          <button
-            onClick={onSave}
-            className="absolute right-14 top-[max(0.75rem,env(safe-area-inset-top))] grid h-12 w-12 place-items-center"
-            aria-label="Save a link to this trip"
-          >
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-black/40 text-white shadow-[0_2px_10px_rgba(0,0,0,0.3)] ring-1 ring-white/30 backdrop-blur-md">
-              <Icon icon={BookmarkSimpleIcon} size={16} weight="regular" />
-            </span>
-          </button>
-        )}
-        <button
-          onClick={() => fileRef.current?.click()}
-          disabled={adding}
-          className="absolute right-2 top-[max(0.75rem,env(safe-area-inset-top))] grid h-12 w-12 place-items-center"
-          aria-label={
-            adding ? "Adding your picture" : "Use my own picture for this place"
-          }
-        >
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-black/40 text-white shadow-[0_2px_10px_rgba(0,0,0,0.3)] ring-1 ring-white/30 backdrop-blur-md">
-            <Icon icon={CameraIcon} size={16} weight="regular" />
-          </span>
-        </button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => addPicture(e.target.files)}
-        />
       </div>
 
-      {/* Full-band view: the question strip, then the bands filling the rest of the height. */}
+      {/* The panels sit in a drawer with a rounded top edge and a handle, kept apart from the
+          picture (Mahlet, 23 Dec); scrolling up slides the drawer over the picture. */}
       <div
-        className="relative z-10 flex min-h-dvh snap-start flex-col"
-        style={{ marginTop: -LINE_AREA }}
+        className="relative z-10 flex min-h-dvh snap-start flex-col overflow-hidden rounded-t-[28px] shadow-[0_-6px_18px_-8px_rgba(0,0,0,0.45)]"
+        style={{ marginTop: -EDGE, background: "var(--sj-panel-top)" }}
       >
-        <div
-          className="flex shrink-0 items-end justify-center px-6 pb-3"
-          style={{ height: LINE_AREA }}
-        >
-          {/* Left empty on purpose (Mahlet, 23 Dec): no words over the picture, so it stays clean. */}
+        <div className="flex shrink-0 justify-center pt-2.5" style={{ height: EDGE }} aria-hidden>
+          <span className="h-1 w-10 rounded-full bg-white/45" />
         </div>
         <SlantedBands bands={panels} bottomPad={BAR} />
       </div>
 
-      {/* Round white menu button, bottom right, as in the reference. */}
+      {/* Round white button, bottom right, as in the reference: Save. */}
       <button
-        onClick={() => setMenuOpen(true)}
-        aria-label="Menu"
-        className="fixed z-40 grid h-12 w-12 place-items-center rounded-full bg-white text-[#2B3A26] shadow-[0_4px_12px_-4px_rgba(0,0,0,0.5)]"
+        onClick={() => go(`t/${trip.id}/plan`)}
+        aria-label="Saved: everything saved for this trip"
+        className="fixed z-40 grid h-14 w-14 place-items-center rounded-full bg-white text-[#2B3A26] shadow-[0_4px_12px_-4px_rgba(0,0,0,0.5)]"
         style={{
           bottom: BAR + 16,
           right: "max(1rem, calc((100vw - 28rem) / 2 + 1rem))",
         }}
       >
-        <Icon icon={ListIcon} size={22} weight="regular" />
+        <Icon icon={BookmarkSimpleIcon} size={24} weight="regular" />
       </button>
-      <BottomSheet open={menuOpen} onOpenChange={setMenuOpen} title={pill}>
-        <ul className="divide-y divide-ink/10">
-          {menu.map((m) => (
-            <li key={m.label}>
-              <button
-                className="flex min-h-12 w-full items-center text-left text-ink"
-                onClick={() => {
-                  setMenuOpen(false);
-                  m.onClick();
-                }}
-              >
-                {m.label}
-              </button>
-            </li>
-          ))}
-          <li>
-            <button
-              className="flex min-h-12 w-full items-center text-left text-ink"
-              onClick={() => {
-                setMenuOpen(false);
-                fileRef.current?.click();
-              }}
-            >
-              Use my own picture
-            </button>
-          </li>
-        </ul>
-      </BottomSheet>
+      {/* Sent to the page body, so it sits above the bottom bar like the new-trip steps do. */}
+      {editing &&
+        createPortal(
+          <NewTripFlow edit={trip} onClose={() => setEditing(false)} />,
+          document.body,
+        )}
     </div>
   );
 }
@@ -260,31 +185,12 @@ function useTripItems(tripId: string) {
 /** A bucket-list place opens on its category panels. */
 export function CategoryPanels({ trip }: { trip: Trip }) {
   const cats = tripCategories(trip);
-  const [editing, setEditing] = useState(false);
-  const [saving, setSaving] = useState(false);
   return (
     <>
-      <SaveSheet
-        open={saving}
-        onClose={() => setSaving(false)}
-        tripId={trip.id}
-      />
       <PanelScreen
         trip={trip}
         pill={placeName(trip)}
         onPill={() => go("trips")}
-        onSave={() => setSaving(true)}
-        menu={[
-          { label: "Choose categories", onClick: () => setEditing(true) },
-          { label: "Save a link", onClick: () => setSaving(true) },
-          { label: "All saved ideas", onClick: () => go(`t/${trip.id}/plan`) },
-          { label: "Map", onClick: () => go(`t/${trip.id}/map`) },
-          { label: "Budget", onClick: () => go(`t/${trip.id}/budget`) },
-          {
-            label: "Trip settings",
-            onClick: () => go(`t/${trip.id}/settings`),
-          },
-        ]}
         panels={cats.map((c) => ({
           key: c.id,
           label: c.label,
@@ -292,19 +198,6 @@ export function CategoryPanels({ trip }: { trip: Trip }) {
           onClick: () => go(`t/${trip.id}/cat/${encodeURIComponent(c.id)}`),
         }))}
       />
-      <BottomSheet
-        open={editing}
-        onOpenChange={setEditing}
-        title="Categories for this trip"
-      >
-        <CategoryPicker
-          value={trip.categories}
-          onSave={async (ids) => {
-            await patch("trips", trip.id, { categories: ids });
-            setEditing(false);
-          }}
-        />
-      </BottomSheet>
     </>
   );
 }
@@ -487,29 +380,12 @@ export function TripPanels({
   trip: Trip;
   firstDay: string | null;
 }) {
-  const [saving, setSaving] = useState(false);
   return (
     <>
-      <SaveSheet
-        open={saving}
-        onClose={() => setSaving(false)}
-        tripId={trip.id}
-      />
       <PanelScreen
         trip={trip}
         pill={placeName(trip)}
         onPill={() => go("trips/past")}
-      onSave={() => setSaving(true)}
-        menu={[
-          { label: "Save a link", onClick: () => setSaving(true) },
-          { label: "All saved ideas", onClick: () => go(`t/${trip.id}/plan`) },
-          { label: "Overview", onClick: () => go(`t/${trip.id}/overview`) },
-          { label: "Map", onClick: () => go(`t/${trip.id}/map`) },
-          {
-            label: "Trip settings",
-            onClick: () => go(`t/${trip.id}/settings`),
-          },
-        ]}
         panels={[
           {
             key: "itinerary",

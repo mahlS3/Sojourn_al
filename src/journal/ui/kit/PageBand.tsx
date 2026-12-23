@@ -12,7 +12,7 @@ export function PageBand({ back, onBack, icon, title, sub, right }: { back: stri
     <div className="relative text-white" style={{ background: "var(--sj-panel-top)", clipPath: "polygon(0 0, 100% 0, 100% calc(100% - 18px), 0 100%)" }}>
       <div className="flex items-center justify-between px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <button onClick={onBack} className="flex min-h-12 items-center">
-          <span className="flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-[12.5px] font-medium">
+          <span className="flex items-center gap-1 rounded-full bg-[#FFF9F3] px-3.5 py-2 text-[13px] font-semibold text-[#2B3A26] shadow-[0_2px_8px_rgba(0,0,0,0.25)]">
             <ArrowLeftIcon size={13} weight="bold" aria-hidden /> {back}
           </span>
         </button>

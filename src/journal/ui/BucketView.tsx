@@ -67,15 +67,20 @@ export default function BucketView({ trip }: { trip: Trip }) {
         ))}
       </datalist>
       <div>
-        <p className="font-hand text-xl text-accent">bucket list</p>
+        {/* A trip with dates reaches this list from its Save button too, so the bucket-list words stay off it. */}
+        {!trip.startDate && <p className="font-hand text-xl text-accent">bucket list</p>}
         <h1 className="hidden font-serif text-3xl lg:block">Plan {trip.title}</h1>
         <p className="text-sm text-muted">
-          Collect links, places, food and things to do. Give it dates whenever the trip is real.
+          {trip.startDate
+            ? "Everything saved for this trip: links, places, food and things to do."
+            : "Collect links, places, food and things to do. Give it dates whenever the trip is real."}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button className={btnGhost} onClick={() => go(`t/${trip.id}/settings`)}>
-            <CalendarPlus size={16} /> Give it dates
-          </button>
+          {!trip.startDate && (
+            <button className={btnGhost} onClick={() => go(`t/${trip.id}/settings`)}>
+              <CalendarPlus size={16} /> Give it dates
+            </button>
+          )}
           <button className={btnGhost} onClick={() => go(`t/${trip.id}/info`)}>
             Weather, budget and packing
           </button>

@@ -21,7 +21,12 @@ import { db, patch } from "../db";
 import { importPhotos } from "../media";
 import { PHOTOS, src as photoSrc, templatePhotoFile } from "../photos";
 import { todayIn } from "../time";
-import { createTrail, startTrip } from "../trails";
+import {
+  createTrail,
+  refineDestination,
+  roughDestination,
+  startTrip,
+} from "../trails";
 import { guessTimeZone, setTripDates } from "../trip";
 import { syncNow } from "../sync";
 import type { Trip } from "../types";
@@ -62,33 +67,47 @@ export default function NewTripFlow({
   onClose,
   startDated = true,
   trailId,
+  edit,
 }: {
   onClose: () => void;
   startDated?: boolean;
   trailId?: string | null;
+  /** Opens the same steps on an existing trip, filled in, to change anything (Mahlet, 23 Dec). */
+  edit?: Trip;
 }) {
   const here = guessTimeZone();
   const today = todayIn(here);
   const [i, setI] = useState(0);
   const [dir, setDir] = useState(1);
-  const [country, setCountry] = useState<string | null>(null);
-  const [place, setPlace] = useState("");
-  const [dated, setDated] = useState(startDated);
+  const origCountry = edit?.destination?.countryCode ?? null;
+  const origPlace = edit ? (edit.destination?.name ?? edit.title) : "";
+  const [country, setCountry] = useState<string | null>(origCountry);
+  const [place, setPlace] = useState(origPlace);
+  const [dated, setDated] = useState(edit ? !!edit.startDate : startDated);
   // No dates are filled in for them: a trip only gets dates they picked, so a bucket list stays one.
-  const [range, setRange] = useState<DateRange | undefined>(undefined);
+  const [range, setRange] = useState<DateRange | undefined>(
+    edit?.startDate
+      ? {
+          from: parseISO(edit.startDate),
+          to: edit.endDate ? parseISO(edit.endDate) : undefined,
+        }
+      : undefined,
+  );
   const [cover, setCover] = useState<number | "own" | null>(null);
   const [ownFile, setOwnFile] = useState<File | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
-  const [cats, setCats] = useState<string[]>(() => usualCategories());
-  const [budget, setBudget] = useState("");
-  const [tz, setTz] = useState(here);
-  const [home, setHome] = useState(here);
+  const [cats, setCats] = useState<string[]>(() =>
+    edit?.categories?.length ? edit.categories : usualCategories(),
+  );
+  const [budget, setBudget] = useState(edit?.budget ? String(edit.budget) : "");
+  const [tz, setTz] = useState(edit?.timeZone ?? here);
+  const [home, setHome] = useState(edit?.homeTimeZone ?? here);
   const [currency, setCurrency] = useState(
-    countryForZone(here)?.currency ?? "USD",
+    edit?.currency ?? countryForZone(here)?.currency ?? "USD",
   );
   const [trail, setTrail] = useState<string>(trailId ?? "");
   const [trailName, setTrailName] = useState("");
-  const [tripId, setTripId] = useState<string | null>(null);
+  const [tripId, setTripId] = useState<string | null>(edit?.id ?? null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -107,6 +126,15 @@ export default function NewTripFlow({
     if (existing && !existing.deleted) {
       if (existing.startDate !== start || existing.endDate !== end)
         await setTripDates(existing, start, end);
+      if (edit && (place.trim() !== origPlace || country !== origCountry)) {
+        const c = countryByCode(country);
+        const renamed = await patch("trips", existing.id, {
+          title: place.trim() || c?.name || existing.title,
+          destination: roughDestination(country, place),
+        });
+        if (renamed)
+          void refineDestination(renamed, country, place).catch(() => undefined);
+      }
       return (
         (await patch("trips", existing.id, {
           timeZone: tz,
@@ -155,7 +183,8 @@ export default function NewTripFlow({
     const problem = by > 0 ? check() : "";
     setErr(problem);
     if (problem) return;
-    if (by > 0 && last) return void finish();
+    // Editing: every step has Save changes, and the tabs move between steps.
+    if (by > 0 && (last || edit)) return void finish();
     if (i + by < 0) return onClose();
     setDir(by);
     setI(i + by);
@@ -195,7 +224,7 @@ export default function NewTripFlow({
         categories: cats,
         ...(amount > 0 ? { budget: amount } : {}),
       });
-      rememberUsualCategories(cats);
+      if (!edit) rememberUsualCategories(cats);
       const file =
         cover === "own"
           ? ownFile
@@ -260,7 +289,7 @@ export default function NewTripFlow({
       style={{ background: "var(--sj-trips-bg)", color: "var(--sj-trips-fg)" }}
       role="dialog"
       aria-modal="true"
-      aria-label="New trip"
+      aria-label={edit ? "Edit trip" : "New trip"}
     >
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col overflow-hidden">
         <header className="flex items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))]">
@@ -582,14 +611,26 @@ export default function NewTripFlow({
               {err}
             </p>
           )}
+          {edit && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                go(`t/${edit.id}/settings`);
+              }}
+              className="mb-2 flex min-h-12 items-center text-sm font-medium underline underline-offset-4"
+            >
+              More trip settings
+            </button>
+          )}
           <div className="flex gap-3">
             <button
               type="button"
               className={`${btnGhost} min-w-24`}
-              onClick={() => move(-1)}
+              onClick={() => (edit ? onClose() : move(-1))}
               disabled={busy}
             >
-              {i === 0 ? "Cancel" : "Back"}
+              {i === 0 || edit ? "Cancel" : "Back"}
             </button>
             <button
               type="button"
@@ -598,8 +639,12 @@ export default function NewTripFlow({
               disabled={busy}
             >
               {busy
-                ? "Starting…"
-                : last
+                ? edit
+                  ? "Saving…"
+                  : "Starting…"
+                : edit
+                  ? "Save changes"
+                  : last
                   ? dated
                     ? "Start the trip"
                     : "Start the bucket list"

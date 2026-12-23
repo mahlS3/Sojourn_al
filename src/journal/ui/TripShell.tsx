@@ -27,7 +27,7 @@ import JournalView from "./JournalView";
 import MapView from "./MapView";
 import PinnedNoteView from "./PinnedNoteView";
 import { CategoryList, CategoryPanels, TripPanels } from "./Panels";
-import { CategoryIcon, PageBand } from "./kit";
+import { CategoryIcon, PageBand, SaveSheet } from "./kit";
 import { placeName } from "./PlacesCarousel";
 import { categoryById, tripCategories } from "../categories";
 import TripInfo from "./TripInfo";
@@ -39,6 +39,7 @@ export default function TripShell({ route }: { route: string[] }) {
   const trip = useTrip(tripId);
   const days = useDays(tripId);
   const [captureOpen, setCaptureOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
   const stripRef = useRef<HTMLDivElement>(null);
 
   const counts = useLiveQuery(async () => {
@@ -198,7 +199,7 @@ export default function TripShell({ route }: { route: string[] }) {
   const PAGES: Record<string, { title: string; icon?: string }> = {
     d: { title: "Itinerary", icon: "route" },
     inbox: { title: "Itinerary", icon: "route" },
-    plan: { title: "All saved ideas", icon: "tag" },
+    plan: { title: "Saved", icon: "tag" },
     map: { title: "Map", icon: "compass" },
     budget: { title: "Budget", icon: "wallet" },
     journal: { title: "Journal and gallery", icon: "journal" },
@@ -299,6 +300,19 @@ export default function TripShell({ route }: { route: string[] }) {
               ) : undefined
             }
             title={page.title}
+            right={
+              section === "plan" ? (
+                <button
+                  onClick={() => setSaving(true)}
+                  className="grid h-12 w-12 place-items-center"
+                  aria-label="Save something new"
+                >
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[#FFF9F3] text-[#2B3A26] shadow-[0_2px_8px_rgba(0,0,0,0.25)]">
+                    <Plus size={20} />
+                  </span>
+                </button>
+              ) : undefined
+            }
             sub={
               bucket
                 ? "Bucket list"
@@ -398,7 +412,9 @@ export default function TripShell({ route }: { route: string[] }) {
         </main>
       </div>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-28 z-40 mx-auto flex max-w-md lg:hidden justify-end px-4 pb-[env(safe-area-inset-bottom)]">
+      {/* On Saved, the plus sits at the top (Mahlet, 23 Dec), so the round add button stays off. */}
+      <SaveSheet open={saving} onClose={() => setSaving(false)} tripId={trip.id} />
+      <div className={`pointer-events-none fixed inset-x-0 bottom-28 z-40 mx-auto max-w-md justify-end px-4 pb-[env(safe-area-inset-bottom)] lg:hidden ${section === "plan" ? "hidden" : "flex"}`}>
         <button
           onClick={() => setCaptureOpen(true)}
           aria-label="Add photos, a link or a note"
