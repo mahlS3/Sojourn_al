@@ -28,10 +28,13 @@ export function PlanSheet({
   trip,
   item,
   onClose,
+  preset,
 }: {
   trip: Trip;
   item: Item | null;
   onClose: () => void;
+  /** The day it was fetched into, from the Itinerary's Add from saved. */
+  preset?: { dayId?: string | null; rough?: number | null };
 }) {
   const bucket = isBucketList(trip);
   const days = useLiveQuery(
@@ -45,10 +48,10 @@ export function PlanSheet({
   const [rough, setRough] = useState<number | null>(null);
   const [time, setTime] = useState<string | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
-  const roughCount = Math.max(7, (item?.roughDay ?? 0) + 1);
+  const roughCount = Math.max(7, (item?.roughDay ?? preset?.rough ?? 0) + 1);
 
-  const pickedDay = dayId ?? item?.dayId ?? null;
-  const pickedRough = rough ?? item?.roughDay ?? null;
+  const pickedDay = dayId ?? preset?.dayId ?? item?.dayId ?? null;
+  const pickedRough = rough ?? preset?.rough ?? item?.roughDay ?? null;
   const pickedTime = time === undefined ? (item?.startTime ?? null) : time;
   const onPlan = !!(item?.dayId || item?.roughDay);
   const ready = bucket ? pickedRough != null : pickedDay != null;

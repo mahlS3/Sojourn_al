@@ -22,3 +22,4 @@ export { SavedRow } from "./SavedRow";
 export { SaveSheet } from "./SaveSheet";
 export { WeekStrip } from "./WeekStrip";
 export { PlanSheet } from "./PlanSheet";
+export { AddFromSaved } from "./AddFromSaved";

@@ -2,6 +2,9 @@
 
 import { BookmarkSimpleIcon } from "@phosphor-icons/react";
 import { ItemPicture } from "./kit/ItemPicture";
+import { AddFromSaved } from "./kit/AddFromSaved";
+import { PlanSheet } from "./kit/PlanSheet";
+import { BookmarksSimpleIcon } from "@phosphor-icons/react";
 
 import { useLiveQuery } from "dexie-react-hooks";
 import {
@@ -109,6 +112,8 @@ export default function DayView({
   const [quick, setQuick] = useState("");
   const [extraOpen, setExtraOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  const [planning, setPlanning] = useState<Item | null>(null);
 
   if (!data) return null;
   const { items, photosByItem, loose, reviews, costs } = data;
@@ -365,6 +370,25 @@ export default function DayView({
         </ol>
       )}
 
+      {/* Saves move both ways (Mahlet, 23 Dec): fetch one into this day from here. */}
+      <AddFromSavedButton onClick={() => setFetching(true)} />
+      <AddFromSaved
+        trip={trip}
+        open={fetching}
+        dayLabel={`Day ${dayNumber}`}
+        onClose={() => setFetching(false)}
+        onPick={(i) => {
+          setFetching(false);
+          setPlanning(i);
+        }}
+      />
+      <PlanSheet
+        trip={trip}
+        item={planning}
+        preset={{ dayId: day.id }}
+        onClose={() => setPlanning(null)}
+      />
+
       {mapsUrl && (
         <a
           href={mapsUrl}
@@ -507,7 +531,7 @@ function PhotoTile({ media }: { media: Media }) {
   );
 }
 
-function ItemRow({
+export function ItemRow({
   trip,
   item,
   place,
@@ -668,5 +692,19 @@ function ExtraSheet({
         </button>
       </form>
     </Sheet>
+  );
+}
+
+/** Fetch a save into a day: the olive button under a day's timeline (dated trips and bucket lists). */
+export function AddFromSavedButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-2 text-[15px] font-semibold"
+      style={{ borderColor: "var(--sj-olive)", color: "var(--sj-olive)" }}
+    >
+      <BookmarksSimpleIcon size={18} weight="duotone" /> Add from saved
+    </button>
   );
 }

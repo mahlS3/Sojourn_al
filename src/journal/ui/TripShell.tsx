@@ -17,6 +17,7 @@ import { isBucketList } from "../trip";
 import BookingsView from "./BookingsView";
 import { SavesView } from "./BucketView";
 import SavedView from "./SavedView";
+import RoughDayView from "./RoughDayView";
 import BudgetView from "./BudgetView";
 import CaptureSheet from "./CaptureSheet";
 import DayStrip from "./DayStrip";
@@ -41,6 +42,12 @@ export default function TripShell({ route }: { route: string[] }) {
   const days = useDays(tripId);
   const [captureOpen, setCaptureOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Leaving the page (a link or the phone's back button) closes the save form.
+  useEffect(() => {
+    const shut = () => setSaving(false);
+    window.addEventListener("hashchange", shut);
+    return () => window.removeEventListener("hashchange", shut);
+  }, []);
   const stripRef = useRef<HTMLDivElement>(null);
 
   const counts = useLiveQuery(async () => {
@@ -123,6 +130,7 @@ export default function TripShell({ route }: { route: string[] }) {
     note: "overview",
     settings: "overview",
     d: "plan",
+    days: "plan",
     plan: "plan",
     panels: bucket ? "plan" : "hub",
     cat: "plan",
@@ -174,7 +182,7 @@ export default function TripShell({ route }: { route: string[] }) {
     },
   ];
   const subTabs =
-    tab === "plan" && section !== "i" && section !== "cat"
+    tab === "plan" && section !== "i" && section !== "cat" && section !== "days"
       ? bucket
         ? [
             { key: "panels", label: "Categories", path: `t/${trip.id}/panels` },
@@ -199,6 +207,7 @@ export default function TripShell({ route }: { route: string[] }) {
       : null;
   const PAGES: Record<string, { title: string; icon?: string }> = {
     d: { title: "Itinerary", icon: "route" },
+    days: { title: "Itinerary", icon: "route" },
     inbox: { title: "Itinerary", icon: "route" },
     plan: { title: "Saved", icon: "tag" },
     map: { title: "Map", icon: "compass" },
@@ -322,8 +331,8 @@ export default function TripShell({ route }: { route: string[] }) {
           />
         </header>
         <div
-          className={`sticky top-0 z-30 backdrop-blur ${section === "plan" ? "" : "bg-paper/95"}`}
-          style={section === "plan" ? { background: "var(--sj-trips-bg)" } : undefined}
+          className={`sticky top-0 z-30 backdrop-blur ${section === "plan" || section === "days" ? "" : "bg-paper/95"}`}
+          style={section === "plan" || section === "days" ? { background: "var(--sj-trips-bg)" } : undefined}
         >
           {subTabs && (
             <div
@@ -371,7 +380,7 @@ export default function TripShell({ route }: { route: string[] }) {
 
         <main
           className="flex-1 px-4 pb-44 pt-4 lg:px-0 lg:pb-16 lg:pt-6"
-          style={section === "plan" ? { background: "var(--sj-trips-bg)" } : undefined}
+          style={section === "plan" || section === "days" ? { background: "var(--sj-trips-bg)" } : undefined}
         >
           {section === "d" && day && (
             <DayView
@@ -396,6 +405,9 @@ export default function TripShell({ route }: { route: string[] }) {
               catId={arg}
               onAdd={() => setCaptureOpen(true)}
             />
+          )}
+          {section === "days" && (
+            <RoughDayView trip={trip} n={Math.max(1, Number(arg) || 1)} />
           )}
           {section === "plan" && (
             <SavedView trip={trip} onAdd={() => setSaving(true)} />
@@ -422,7 +434,11 @@ export default function TripShell({ route }: { route: string[] }) {
       </div>
 
       {/* On Saved, the plus sits at the top (Mahlet, 23 Dec), so the round add button stays off. */}
-      <SaveSheet open={saving} onClose={() => setSaving(false)} tripId={trip.id} />
+      <SaveSheet
+        open={saving}
+        onClose={() => setSaving(false)}
+        tripId={trip.id}
+      />
       <div className={`pointer-events-none fixed inset-x-0 bottom-28 z-40 mx-auto max-w-md justify-end px-4 pb-[env(safe-area-inset-bottom)] lg:hidden ${section === "plan" ? "hidden" : "flex"}`}>
         <button
           onClick={() => setCaptureOpen(true)}

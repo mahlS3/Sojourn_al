@@ -212,12 +212,22 @@ export function CategoryPanels({ trip }: { trip: Trip }) {
         trip={trip}
         pill={placeName(trip)}
         onPill={() => go("trips")}
-        panels={cats.map((c) => ({
+        panels={[
+          // Every trip gets its day-by-day plan first (Mahlet, 23 Dec); a bucket list's days are
+          // Day 1, Day 2… until it has dates.
+          {
+            key: "itinerary",
+            label: "Itinerary",
+            icon: <CategoryIcon icon="route" />,
+            onClick: () => go(`t/${trip.id}/days/1`),
+          },
+          ...cats.map((c) => ({
           key: c.id,
           label: c.label,
           icon: <CategoryIcon icon={c.icon} />,
           onClick: () => go(`t/${trip.id}/cat/${encodeURIComponent(c.id)}`),
-        }))}
+          })),
+        ]}
       />
     </>
   );
