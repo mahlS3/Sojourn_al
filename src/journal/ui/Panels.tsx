@@ -4,7 +4,8 @@ import { ArrowLeftIcon, BookmarkSimpleIcon, PencilSimpleIcon, PlusIcon } from ".
 import { useLiveQuery } from "dexie-react-hooks";
 import { motion } from "motion/react";
 import dynamic from "next/dynamic";
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { Drawer } from "@animate-ui/react/primitives/radix-ui/drawer";
 import { createPortal } from "react-dom";
 
 // Loaded on demand: the setup steps import the category picker from this file.
@@ -78,90 +79,110 @@ export function PanelScreen({
 }) {
   const [editing, setEditing] = useState(false);
   const pic = templatePicture(trip.id);
-  const scroller = useRef<HTMLDivElement>(null);
-  const EDGE = 28; // the drawer's rounded top edge, which sits over the picture's bottom
   const BAR = 76; // our bottom bar
+  const TOP = 76; // room kept above the open drawer for the back and Edit buttons
+  // Where the drawer rests: the first band and the next one peeking, as before (32vw of slant
+  // plus the band's own height above our bar). Pulled up, it covers the picture.
+  const [peek] = useState(() =>
+    typeof window === "undefined"
+      ? 420
+      : Math.round(Math.min(window.innerWidth, 448) * 0.32 + BAR + 120),
+  );
+  const snaps = [`${peek}px`, 1];
+  const [snap, setSnap] = useState<number | string | null>(snaps[0]);
+  const full = snap === 1;
   return (
-    <div
-      ref={scroller}
-      className="fixed inset-0 z-30 mx-auto max-w-md snap-y snap-proximity overflow-y-auto text-white [scrollbar-width:none]"
-      style={{ background: "var(--sj-panel-top)", ["--s" as string]: "32vw" }}
-    >
-      {/* The pill stays at the top over both views. */}
-      <div className="sticky top-0 z-30 h-0">
-        <div className="pointer-events-none flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
-          <button onClick={onPill} className="pointer-events-auto flex min-h-12 items-center">
-            <span className="flex items-center gap-1 rounded-full px-3.5 py-2 text-[13px] font-semibold bg-[#FFF9F3] text-[#2B3A26] shadow-[0_2px_8px_rgba(0,0,0,0.25)]">
-              <Icon icon={ArrowLeftIcon} size={13} weight="bold" /> {pill}
-            </span>
-          </button>
-          <button
-            onClick={() => setEditing(true)}
-            className="pointer-events-auto flex min-h-12 items-center"
-            aria-label="Edit this trip: place, dates, cover, people, categories, budget"
-          >
-            <span className="flex items-center gap-1.5 rounded-full bg-[#FFF9F3] px-3.5 py-2 text-[13px] font-semibold text-[#2B3A26] shadow-[0_2px_8px_rgba(0,0,0,0.25)]">
-              <Icon icon={PencilSimpleIcon} size={14} weight="bold" /> Edit
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {/* Picture view */}
-      <div
-        className="relative snap-start overflow-hidden"
-        style={{ height: `calc(100dvh - var(--s) - ${BAR + 92}px)` }}
-      >
-        {/* The picture opens with a soft clip-path reveal (Emil Kowalski, "The magic of clip-path"). */}
-        <motion.div
-          className="h-full w-full"
-          initial={{ clipPath: "inset(10% 8% 10% 8% round 28px)", scale: 1.04 }}
-          animate={{ clipPath: "inset(0% 0% 0% 0% round 0px)", scale: 1 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {trip.coverMediaId ? (
-            <Thumb
-              mediaId={trip.coverMediaId}
-              size="preview"
-              className="h-full w-full"
-              alt={pill}
-            />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={pic.url}
-              alt={pic.alt}
-              className="h-full w-full object-cover"
-              draggable={false}
-            />
-          )}
-        </motion.div>
-      </div>
-
-      {/* The panels sit in a drawer with a rounded top edge and a handle, kept apart from the
-          picture (Mahlet, 23 Dec); scrolling up slides the drawer over the picture. */}
-      <div
-        className="relative z-10 flex min-h-dvh snap-start flex-col overflow-hidden rounded-t-[28px] shadow-[0_-6px_18px_-8px_rgba(0,0,0,0.45)]"
-        style={{ marginTop: -EDGE, background: "var(--sj-panel-top)" }}
-      >
-        <div className="flex shrink-0 justify-center pt-2.5" style={{ height: EDGE }} aria-hidden>
-          <span className="h-1 w-10 rounded-full bg-white/45" />
-        </div>
-        <SlantedBands bands={panels} bottomPad={BAR} />
-      </div>
-
-      {/* Round white button, bottom right, as in the reference: Save. */}
-      <button
-        onClick={() => go(`t/${trip.id}/plan`)}
-        aria-label="Saved: everything saved for this trip"
-        className="fixed z-40 grid h-14 w-14 place-items-center rounded-full bg-white text-[#2B3A26] shadow-[0_4px_12px_-4px_rgba(0,0,0,0.5)]"
-        style={{
-          bottom: BAR + 16,
-          right: "max(1rem, calc((100vw - 28rem) / 2 + 1rem))",
+    <div className="fixed inset-0 z-20 mx-auto max-w-md overflow-hidden text-white" style={{ background: "var(--sj-panel-top)" }}>
+      {/* The picture fills the screen behind the drawer. */}
+      <motion.div
+        className="absolute inset-0"
+        initial={{ clipPath: "inset(10% 8% 10% 8% round 28px)", scale: 1.04 }}
+        animate={{
+          clipPath: "inset(0% 0% 0% 0% round 0px)",
+          scale: full ? 0.96 : 1,
+          opacity: full ? 0.55 : 1,
         }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
-        <Icon icon={BookmarkSimpleIcon} size={24} weight="regular" />
-      </button>
+        {trip.coverMediaId ? (
+          <Thumb mediaId={trip.coverMediaId} size="preview" className="h-full w-full" alt={pill} />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={pic.url} alt={pic.alt} className="h-full w-full object-cover" draggable={false} />
+        )}
+      </motion.div>
+
+      {/* Back and Edit stay at the top, above the picture and the open drawer. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <button onClick={onPill} className="pointer-events-auto flex min-h-12 items-center">
+          <span className="flex items-center gap-1 rounded-full bg-[#FFF9F3] px-3.5 py-2 text-[13px] font-semibold text-[#2B3A26] shadow-[0_2px_8px_rgba(0,0,0,0.25)]">
+            <Icon icon={ArrowLeftIcon} size={13} weight="bold" /> {pill}
+          </span>
+        </button>
+        <button
+          onClick={() => setEditing(true)}
+          className="pointer-events-auto flex min-h-12 items-center"
+          aria-label="Edit this trip: place, dates, cover, people, categories, budget"
+        >
+          <span className="flex items-center gap-1.5 rounded-full bg-[#FFF9F3] px-3.5 py-2 text-[13px] font-semibold text-[#2B3A26] shadow-[0_2px_8px_rgba(0,0,0,0.25)]">
+            <Icon icon={PencilSimpleIcon} size={14} weight="bold" /> Edit
+          </span>
+        </button>
+      </div>
+
+      {/* The panels in a real drawer (Mahlet, 23 Dec: "a drawer like feel"): Animate UI's Drawer
+          (Vaul underneath) with two resting points, drag or flick it up over the picture and back
+          down. It never closes; the bands scroll inside it once it's all the way up. */}
+      <Drawer.Root
+        open
+        modal={false}
+        dismissible={false}
+        snapPoints={snaps}
+        activeSnapPoint={snap}
+        setActiveSnapPoint={setSnap}
+        direction="bottom"
+      >
+        <Drawer.Portal>
+          <Drawer.Content
+            className="fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-md flex-col overflow-hidden rounded-t-[28px] text-white shadow-[0_-10px_28px_-10px_rgba(0,0,0,0.55)] outline-none"
+            style={{
+              height: `calc(100dvh - ${TOP}px)`,
+              background: "var(--sj-panel-top)",
+              ["--s" as string]: "32vw",
+            }}
+            onOpenAutoFocus={(e) => e.preventDefault()}
+          >
+            <Drawer.Title className="sr-only">{pill}: categories</Drawer.Title>
+            <Drawer.Description className="sr-only">
+              Drag up to see every category, down to see the picture.
+            </Drawer.Description>
+            <Drawer.Handle
+              className="mx-auto mt-3 mb-1 h-1.5 w-11 shrink-0 rounded-full bg-white/50"
+              aria-label={full ? "Pull down to see the picture" : "Pull up to see every category"}
+            />
+            <div className={`flex-1 ${full ? "overflow-y-auto" : "overflow-hidden"} [scrollbar-width:none]`}>
+              <SlantedBands bands={panels} bottomPad={BAR} />
+            </div>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
+
+      {/* Round white button, bottom right, as in the reference: Save. On the page body so it sits
+          over the drawer. */}
+      {createPortal(
+        <button
+          onClick={() => go(`t/${trip.id}/plan`)}
+          aria-label="Saved: everything saved for this trip"
+          className="fixed z-40 grid h-14 w-14 place-items-center rounded-full bg-white text-[#2B3A26] shadow-[0_4px_12px_-4px_rgba(0,0,0,0.5)]"
+          style={{
+            bottom: BAR + 16,
+            right: "max(1rem, calc((100vw - 28rem) / 2 + 1rem))",
+          }}
+        >
+          <Icon icon={BookmarkSimpleIcon} size={24} weight="regular" />
+        </button>,
+        document.body,
+      )}
       {/* Sent to the page body, so it sits above the bottom bar like the new-trip steps do. */}
       {editing &&
         createPortal(
