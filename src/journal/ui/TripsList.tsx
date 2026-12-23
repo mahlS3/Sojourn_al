@@ -23,6 +23,7 @@ import PlacesCarousel, { favouritesFirst, placeName } from "./PlacesCarousel";
 import {
   BlurBackdrop,
   EmptyState,
+  SaveSheet,
   SegmentedTabs,
   btnOlive,
   outline,
@@ -89,6 +90,7 @@ export default function TripsList() {
   const [naming, setNaming] = useState(false);
   const [trailName, setTrailName] = useState("");
   const [seeAll, setSeeAll] = useState(false);
+  const [saving, setSaving] = useState(false);
   // The photo of the card in the middle of the carousel fills the blurred backdrop.
   const [focusPhoto, setFocusPhoto] = useState<string | null>(null);
   const onCurrent = useCallback(
@@ -351,8 +353,8 @@ export default function TripsList() {
               <Route size={16} /> New trail
             </button>
           )}
-          <button className={btnGhost} onClick={() => go("share")}>
-            <Link2 size={16} /> Paste a link from Instagram or TikTok
+          <button className={btnGhost} onClick={() => setSaving(true)}>
+            <Link2 size={16} /> Save a link
           </button>
           <button className={btnGhost} onClick={() => go("import")}>
             <FileDown size={16} /> Import all my saved posts
@@ -372,6 +374,7 @@ export default function TripsList() {
           )}
         </div>
       </div>
+      <SaveSheet open={saving} onClose={() => setSaving(false)} />
       {open && (
         <NewTripFlow
           key={`${startDated}`}

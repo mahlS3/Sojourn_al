@@ -28,6 +28,7 @@ import {
   PreviewSheet,
   SavedCard,
   SavedRow,
+  SaveSheet,
   SlantedBands,
   type Band,
 } from "./kit";
@@ -250,8 +251,14 @@ function useTripItems(tripId: string) {
 export function CategoryPanels({ trip }: { trip: Trip }) {
   const cats = tripCategories(trip);
   const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
   return (
     <>
+      <SaveSheet
+        open={saving}
+        onClose={() => setSaving(false)}
+        tripId={trip.id}
+      />
       <PanelScreen
         trip={trip}
         pill={placeName(trip)}
@@ -259,6 +266,7 @@ export function CategoryPanels({ trip }: { trip: Trip }) {
         line="What's it gonna be today?"
         menu={[
           { label: "Choose categories", onClick: () => setEditing(true) },
+          { label: "Save a link", onClick: () => setSaving(true) },
           { label: "All saved ideas", onClick: () => go(`t/${trip.id}/plan`) },
           { label: "Map", onClick: () => go(`t/${trip.id}/map`) },
           { label: "Budget", onClick: () => go(`t/${trip.id}/budget`) },
@@ -463,50 +471,64 @@ export function TripPanels({
   trip: Trip;
   firstDay: string | null;
 }) {
+  const [saving, setSaving] = useState(false);
   return (
-    <PanelScreen
-      trip={trip}
-      pill={placeName(trip)}
-      onPill={() => go("trips/past")}
-      line="What's it gonna be today?"
-      menu={[
-        { label: "Overview", onClick: () => go(`t/${trip.id}/overview`) },
-        { label: "Map", onClick: () => go(`t/${trip.id}/map`) },
-        { label: "Trip settings", onClick: () => go(`t/${trip.id}/settings`) },
-      ]}
-      panels={[
-        {
-          key: "itinerary",
-          label: "Itinerary",
-          icon: <CategoryIcon icon="route" />,
-          onClick: () =>
-            go(firstDay ? `t/${trip.id}/d/${firstDay}` : `t/${trip.id}/inbox`),
-        },
-        {
-          key: "food",
-          label: "Food",
-          icon: <CategoryIcon icon="utensils" />,
-          onClick: () => go(`t/${trip.id}/cat/food`),
-        },
-        {
-          key: "budget",
-          label: "Budget",
-          icon: <CategoryIcon icon="wallet" />,
-          onClick: () => go(`t/${trip.id}/budget`),
-        },
-        {
-          key: "journal",
-          label: "Journal and gallery",
-          icon: <CategoryIcon icon="journal" />,
-          onClick: () => go(`t/${trip.id}/journal`),
-        },
-        {
-          key: "bookings",
-          label: "Bookings and documents",
-          icon: <CategoryIcon icon="documents" />,
-          onClick: () => go(`t/${trip.id}/bookings`),
-        },
-      ]}
-    />
+    <>
+      <SaveSheet
+        open={saving}
+        onClose={() => setSaving(false)}
+        tripId={trip.id}
+      />
+      <PanelScreen
+        trip={trip}
+        pill={placeName(trip)}
+        onPill={() => go("trips/past")}
+        line="What's it gonna be today?"
+        menu={[
+          { label: "Save a link", onClick: () => setSaving(true) },
+          { label: "Overview", onClick: () => go(`t/${trip.id}/overview`) },
+          { label: "Map", onClick: () => go(`t/${trip.id}/map`) },
+          {
+            label: "Trip settings",
+            onClick: () => go(`t/${trip.id}/settings`),
+          },
+        ]}
+        panels={[
+          {
+            key: "itinerary",
+            label: "Itinerary",
+            icon: <CategoryIcon icon="route" />,
+            onClick: () =>
+              go(
+                firstDay ? `t/${trip.id}/d/${firstDay}` : `t/${trip.id}/inbox`,
+              ),
+          },
+          {
+            key: "food",
+            label: "Food",
+            icon: <CategoryIcon icon="utensils" />,
+            onClick: () => go(`t/${trip.id}/cat/food`),
+          },
+          {
+            key: "budget",
+            label: "Budget",
+            icon: <CategoryIcon icon="wallet" />,
+            onClick: () => go(`t/${trip.id}/budget`),
+          },
+          {
+            key: "journal",
+            label: "Journal and gallery",
+            icon: <CategoryIcon icon="journal" />,
+            onClick: () => go(`t/${trip.id}/journal`),
+          },
+          {
+            key: "bookings",
+            label: "Bookings and documents",
+            icon: <CategoryIcon icon="documents" />,
+            onClick: () => go(`t/${trip.id}/bookings`),
+          },
+        ]}
+      />
+    </>
   );
 }

@@ -170,3 +170,13 @@ export function inCategory(
 ) {
   return itemCategory(item, cats)?.id === cat.id;
 }
+
+/** What to change on an item so it lands in a category: a tag for tag categories, else its kind. */
+export function categoryPatch(
+  item: Pick<Item, "type" | "tags">,
+  cat: Category,
+): Partial<Pick<Item, "type" | "tags">> {
+  if (cat.tag) return { tags: [...new Set([...(item.tags ?? []), cat.tag])] };
+  if (cat.types?.length) return { type: cat.types[0] };
+  return {};
+}
