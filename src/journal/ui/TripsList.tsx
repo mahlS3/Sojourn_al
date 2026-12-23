@@ -1,7 +1,6 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { BookmarkSimpleIcon } from "@phosphor-icons/react";
 import {
   BookOpen,
   FileDown,
@@ -24,7 +23,10 @@ import PlacesCarousel, { favouritesFirst, placeName } from "./PlacesCarousel";
 import {
   BlurBackdrop,
   EmptyState,
+  QuickSave,
+  SavedNote,
   SaveSheet,
+  type SavedTo,
   SegmentedTabs,
   btnOlive,
   outline,
@@ -92,6 +94,7 @@ export default function TripsList() {
   const [trailName, setTrailName] = useState("");
   const [seeAll, setSeeAll] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [quickSaved, setQuickSaved] = useState<SavedTo | null>(null);
   // The photo of the card in the middle of the carousel fills the blurred backdrop.
   const [focusPhoto, setFocusPhoto] = useState<string | null>(null);
   const onCurrent = useCallback(
@@ -159,21 +162,19 @@ export default function TripsList() {
             <h1 className="font-serif text-4xl tracking-tight">Trips</h1>
           </div>
           <div className="flex items-center">
-            <button
-              onClick={() => setSaving(true)}
-              className="grid h-12 w-12 place-items-center rounded-full"
-              aria-label="Save a link"
-            >
-              <span
-                className="grid h-10 w-10 place-items-center rounded-full bg-card shadow-sm"
-                style={{ color: "var(--sj-olive)" }}
-              >
-                <BookmarkSimpleIcon size={18} />
-              </span>
-            </button>
             <ProfileButton />
           </div>
         </header>
+
+        {/* The quicker save (Mahlet, 23 Dec): paste a link here, the category and trip chips
+            appear under it, then one Save. No need to open a trip first. */}
+        <div className="mb-5">
+          {quickSaved ? (
+            <SavedNote saved={quickSaved} onAgain={() => setQuickSaved(null)} />
+          ) : (
+            <QuickSave compact onSaved={setQuickSaved} />
+          )}
+        </div>
 
         {/* Bucket list (dreams, no dates) and the trips that happen or happened, kept apart. */}
         <div className="mb-5">

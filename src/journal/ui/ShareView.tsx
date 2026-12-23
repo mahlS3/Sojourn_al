@@ -12,6 +12,7 @@ import { createTrip, guessTimeZone, isBucketList } from "../trip";
 import type { LinkPreview } from "../types";
 import { btnGhost, btnPrimary, input, label } from "./bits";
 import { go } from "./hooks";
+import { SaveSheet } from "./kit/SaveSheet";
 
 const KIND_NAME = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", google_maps: "Google Maps", web: "Link" } as const;
 
@@ -86,7 +87,12 @@ export default function ShareView() {
   );
 
   useEffect(() => {
-    readShared().then(setPending);
+    readShared().then((p) => {
+      setPending(p);
+      // A shared link is in the drawer's box now, so let it go from the share cache straight away.
+      if (!p.files.length && "caches" in window)
+        void caches.open(SHARED).then((c) => Promise.all(p.keys.map((k) => c.delete(k))));
+    });
   }, []);
 
   const current =
@@ -138,6 +144,21 @@ export default function ShareView() {
   }
 
   if (!pending || !trips) return null;
+  // A shared link (or "Paste a link"): straight into the Save drawer, link filled in
+  // (Mahlet, 23 Dec). Shared photos keep the screen below.
+  if (!pending.files.length)
+    return (
+      <main className="min-h-dvh" style={{ background: "var(--sj-trips-bg)" }}>
+        <SaveSheet
+          open
+          initialText={pending.text}
+          onClose={() => {
+            void clear();
+            go("trips", true);
+          }}
+        />
+      </main>
+    );
   const sharedSomething = pending.files.length > 0 || !!pending.text.trim();
   const empty = !pending.files.length && !text.trim();
 
