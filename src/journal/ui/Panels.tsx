@@ -28,7 +28,6 @@ import {
   PlanSheet,
   PreviewSheet,
   SavedCard,
-  SavedRow,
   SaveSheet,
   SlantedBands,
   type Band,
@@ -67,7 +66,6 @@ export function PanelScreen({
   trip,
   pill,
   onPill,
-  line,
   panels,
   menu,
   onSave,
@@ -75,7 +73,6 @@ export function PanelScreen({
   trip: Trip;
   pill: string;
   onPill: () => void;
-  line: string;
   panels: Panel[];
   menu: MenuEntry[];
   /** The Save button at the top, beside the camera (Mahlet, 23 Dec). */
@@ -113,7 +110,7 @@ export function PanelScreen({
       <div className="sticky top-0 z-30 h-0">
         <div className="flex items-center px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <button onClick={onPill} className="flex min-h-12 items-center">
-            <span className="flex items-center gap-1 rounded-full px-3 py-1.5 text-[12.5px] font-medium bg-black/40 text-white shadow-[0_2px_10px_rgba(0,0,0,0.3)] ring-1 ring-white/30 backdrop-blur-md">
+            <span className="flex items-center gap-1 rounded-full px-3.5 py-2 text-[13px] font-semibold bg-black/45 text-white shadow-[0_2px_10px_rgba(0,0,0,0.3)] ring-1 ring-white/30 backdrop-blur-md">
               <Icon icon={ArrowLeftIcon} size={13} weight="bold" /> {pill}
             </span>
           </button>
@@ -160,10 +157,6 @@ export function PanelScreen({
           }}
           aria-hidden
         />
-        {/* The trip's latest saves sit over the bottom of the picture, above the question strip. */}
-        <div className="absolute inset-x-0" style={{ bottom: LINE_AREA - 8 }}>
-          <SavedRow tripId={trip.id} />
-        </div>
         {onSave && (
           <button
             onClick={onSave}
@@ -205,7 +198,7 @@ export function PanelScreen({
           className="flex shrink-0 items-end justify-center px-6 pb-3"
           style={{ height: LINE_AREA }}
         >
-          <p className="text-center text-[13.5px] font-semibold">{line}</p>
+          {/* Left empty on purpose (Mahlet, 23 Dec): no words over the picture, so it stays clean. */}
         </div>
         <SlantedBands bands={panels} bottomPad={BAR} />
       </div>
@@ -280,7 +273,6 @@ export function CategoryPanels({ trip }: { trip: Trip }) {
         trip={trip}
         pill={placeName(trip)}
         onPill={() => go("trips")}
-        line="What's it gonna be today?"
         onSave={() => setSaving(true)}
         menu={[
           { label: "Choose categories", onClick: () => setEditing(true) },
@@ -507,10 +499,10 @@ export function TripPanels({
         trip={trip}
         pill={placeName(trip)}
         onPill={() => go("trips/past")}
-        line="What's it gonna be today?"
       onSave={() => setSaving(true)}
         menu={[
           { label: "Save a link", onClick: () => setSaving(true) },
+          { label: "All saved ideas", onClick: () => go(`t/${trip.id}/plan`) },
           { label: "Overview", onClick: () => go(`t/${trip.id}/overview`) },
           { label: "Map", onClick: () => go(`t/${trip.id}/map`) },
           {
