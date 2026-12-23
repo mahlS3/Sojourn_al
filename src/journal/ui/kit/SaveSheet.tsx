@@ -23,7 +23,7 @@ import { placeName } from "../PlacesCarousel";
 import { BottomSheet } from "./BottomSheet";
 import { CategoryArt } from "./CategoryArt";
 
-/** Save form colours (Mahlet, 23 Dec: no mauve, no green): charcoal text, mauve buttons and picks, line drawings for categories. */
+/** Save form colours (Mahlet, 23 Dec: no mauve, no green): charcoal text, mauve buttons and picks, line drawings in dark olive for categories. */
 const INK = "#1C1C1A";
 /** Buttons and the summary bar (Mahlet, 23 Dec: "Not black. Mauve"). */
 const MAUVE = "#8A6274";
@@ -381,7 +381,7 @@ function CatTile({
       className={`relative flex h-24 w-24 shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 shadow-[0_8px_18px_-12px_rgba(23,43,70,0.55)] ${on ? "border-[#8A6274] bg-[#F3EAEE]" : "border-white bg-white"}`}
     >
       {id && icon ? (
-        <CategoryArt id={id} icon={icon} size={34} color={MAUVE} />
+        <CategoryArt id={id} icon={icon} size={34} color="var(--sj-olive)" />
       ) : (
         <span className="h-[34px]" aria-hidden />
       )}

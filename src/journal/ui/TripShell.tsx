@@ -15,7 +15,8 @@ import { db } from "../db";
 import { prettyDate, todayIn } from "../time";
 import { isBucketList } from "../trip";
 import BookingsView from "./BookingsView";
-import BucketView, { SavesView } from "./BucketView";
+import { SavesView } from "./BucketView";
+import SavedView from "./SavedView";
 import BudgetView from "./BudgetView";
 import CaptureSheet from "./CaptureSheet";
 import DayStrip from "./DayStrip";
@@ -320,7 +321,10 @@ export default function TripShell({ route }: { route: string[] }) {
             }
           />
         </header>
-        <div className="sticky top-0 z-30 bg-paper/95 backdrop-blur">
+        <div
+          className={`sticky top-0 z-30 backdrop-blur ${section === "plan" ? "" : "bg-paper/95"}`}
+          style={section === "plan" ? { background: "var(--sj-trips-bg)" } : undefined}
+        >
           {subTabs && (
             <div
               className="flex gap-1 px-4 pb-2 pt-2 lg:px-0 lg:pt-5"
@@ -333,7 +337,7 @@ export default function TripShell({ route }: { route: string[] }) {
                   role="tab"
                   aria-selected={section === t.key}
                   onClick={() => go(t.path, true)}
-                  className={`rounded-full px-3 py-1 text-sm ${section === t.key ? "bg-ink text-paper" : "text-muted hover:bg-ink/5"}`}
+                  className={`min-h-10 rounded-full px-4 py-1.5 text-sm font-medium ${section === t.key ? "bg-[var(--sj-olive)] text-[var(--sj-olive-fg)]" : "text-muted hover:bg-ink/5"}`}
                 >
                   {t.label}
                 </button>
@@ -365,7 +369,10 @@ export default function TripShell({ route }: { route: string[] }) {
           )}
         </div>
 
-        <main className="flex-1 px-4 pb-44 pt-4 lg:px-0 lg:pb-16 lg:pt-6">
+        <main
+          className="flex-1 px-4 pb-44 pt-4 lg:px-0 lg:pb-16 lg:pt-6"
+          style={section === "plan" ? { background: "var(--sj-trips-bg)" } : undefined}
+        >
           {section === "d" && day && (
             <DayView
               trip={trip}
@@ -390,7 +397,9 @@ export default function TripShell({ route }: { route: string[] }) {
               onAdd={() => setCaptureOpen(true)}
             />
           )}
-          {section === "plan" && <BucketView trip={trip} />}
+          {section === "plan" && (
+            <SavedView trip={trip} onAdd={() => setSaving(true)} />
+          )}
           {tab === "journal" &&
             (bucket ? (
               <SavesView trip={trip} />

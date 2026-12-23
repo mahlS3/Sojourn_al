@@ -16,7 +16,7 @@ import {
 import { CategoryIcon } from "./CategoryIcon";
 
 /**
- * The drawing on each category card (Mahlet, 23 Dec: line drawings, option A, in mauve). Phosphor's
+ * The drawing on each category card (Mahlet, 23 Dec: line drawings, option A, in dark olive). Phosphor's
  * duotone weight gives a thin outline with a soft fill, from the icon set the app already uses.
  * Categories of the user's own fall back to their usual icon in the same style.
  */
@@ -37,7 +37,7 @@ export function CategoryArt({
   id,
   icon,
   size = 40,
-  color = "var(--sj-accent)",
+  color = "var(--sj-olive)",
 }: {
   id: string;
   icon: string;
