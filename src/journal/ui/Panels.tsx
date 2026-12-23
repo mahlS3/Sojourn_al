@@ -113,7 +113,7 @@ export function PanelScreen({
       <div className="sticky top-0 z-30 h-0">
         <div className="flex items-center px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <button onClick={onPill} className="flex min-h-12 items-center">
-            <span className="flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-[12.5px] font-medium backdrop-blur-sm">
+            <span className="flex items-center gap-1 rounded-full px-3 py-1.5 text-[12.5px] font-medium bg-black/40 text-white shadow-[0_2px_10px_rgba(0,0,0,0.3)] ring-1 ring-white/30 backdrop-blur-md">
               <Icon icon={ArrowLeftIcon} size={13} weight="bold" /> {pill}
             </span>
           </button>
@@ -150,6 +150,8 @@ export function PanelScreen({
             />
           )}
         </motion.div>
+        {/* A soft dark wash at the top so the back pill and buttons read on bright photos. */}
+        <span className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/45 to-transparent" aria-hidden />
         <span
           className="absolute inset-x-0 bottom-0 h-64"
           style={{
@@ -168,7 +170,7 @@ export function PanelScreen({
             className="absolute right-14 top-[max(0.75rem,env(safe-area-inset-top))] grid h-12 w-12 place-items-center"
             aria-label="Save a link to this trip"
           >
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/20 backdrop-blur-sm">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-black/40 text-white shadow-[0_2px_10px_rgba(0,0,0,0.3)] ring-1 ring-white/30 backdrop-blur-md">
               <Icon icon={BookmarkSimpleIcon} size={16} weight="regular" />
             </span>
           </button>
@@ -181,7 +183,7 @@ export function PanelScreen({
             adding ? "Adding your picture" : "Use my own picture for this place"
           }
         >
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-white/20 backdrop-blur-sm">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-black/40 text-white shadow-[0_2px_10px_rgba(0,0,0,0.3)] ring-1 ring-white/30 backdrop-blur-md">
             <Icon icon={CameraIcon} size={16} weight="regular" />
           </span>
         </button>
