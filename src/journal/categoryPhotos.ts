@@ -26,7 +26,6 @@ export const CATEGORY_PHOTOS: Record<string, { id: string; by: string }> = {
     by: "Micah & Sammie Chaffin",
   },
   events: { id: "photo-1470229722913-7c0e2dbbafd3", by: "Yvette de Wit" },
-  wellness: { id: "photo-1600334089648-b0d9d3028eb2", by: "engin akyurt" },
 };
 
 export const categoryPhotoSrc = (id: string) =>

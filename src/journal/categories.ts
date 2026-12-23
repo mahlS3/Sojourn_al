@@ -1,7 +1,15 @@
 /** Categories a trip is set up with (Mahlet, 22 Dec). Each one is a slanted panel. */
 import type { Item, ItemType } from "./types";
 
-export type Category = { id: string; label: string; icon: string; types?: ItemType[]; tag?: string };
+export type Category = {
+  id: string;
+  label: string;
+  icon: string;
+  types?: ItemType[];
+  tag?: string;
+  /** One line on what goes in it, shown in the picker (Mahlet, 23 Dec). */
+  blurb?: string;
+};
 
 /** Ticked to start. Food includes cafés; Spots is sights and photo spots in one. */
 export const DEFAULT_CATEGORIES = ["food", "activities", "stays", "spots"];
@@ -9,17 +17,76 @@ export const DEFAULT_CATEGORIES = ["food", "activities", "stays", "spots"];
 export const PANEL_CAP = 6;
 
 export const CATALOGUE: Category[] = [
-  { id: "food", label: "Food", icon: "utensils", types: ["food"] },
-  { id: "activities", label: "Activities", icon: "compass", types: ["activity"] },
-  { id: "stays", label: "Stays", icon: "bed", types: ["stay"] },
-  { id: "spots", label: "Spots", icon: "spots", types: ["place"] },
-  { id: "nightlife", label: "Nightlife", icon: "moon", tag: "nightlife" },
-  { id: "nature", label: "Nature", icon: "trees", tag: "nature" },
-  { id: "shopping", label: "Shopping", icon: "bag", tag: "shopping" },
-  { id: "markets", label: "Markets", icon: "store", tag: "markets" },
-  { id: "daytrips", label: "Day trips", icon: "bus", tag: "day trips" },
-  { id: "events", label: "Events", icon: "ticket", tag: "events" },
-  { id: "wellness", label: "Wellness", icon: "leaf", tag: "wellness" },
+  {
+    id: "food",
+    label: "Food",
+    icon: "utensils",
+    types: ["food"],
+    blurb: "Restaurants, cafés and dishes to try",
+  },
+  {
+    id: "activities",
+    label: "Activities",
+    icon: "compass",
+    types: ["activity"],
+    blurb: "Tours, classes and things to do",
+  },
+  {
+    id: "stays",
+    label: "Stays",
+    icon: "bed",
+    types: ["stay"],
+    blurb: "Hotels and places to sleep",
+  },
+  {
+    id: "spots",
+    label: "Spots",
+    icon: "spots",
+    types: ["place"],
+    blurb: "Sights, views and photo spots",
+  },
+  {
+    id: "nightlife",
+    label: "Nightlife",
+    icon: "moon",
+    tag: "nightlife",
+    blurb: "Bars, clubs and late shows",
+  },
+  {
+    id: "nature",
+    label: "Nature",
+    icon: "trees",
+    tag: "nature",
+    blurb: "Hikes, parks and beaches",
+  },
+  {
+    id: "shopping",
+    label: "Shopping",
+    icon: "bag",
+    tag: "shopping",
+    blurb: "Shops and things to bring home",
+  },
+  {
+    id: "markets",
+    label: "Markets",
+    icon: "store",
+    tag: "markets",
+    blurb: "Food, night and flea markets",
+  },
+  {
+    id: "daytrips",
+    label: "Day trips",
+    icon: "bus",
+    tag: "day trips",
+    blurb: "Places to visit out of town",
+  },
+  {
+    id: "events",
+    label: "Events",
+    icon: "ticket",
+    tag: "events",
+    blurb: "Festivals, concerts and games",
+  },
 ];
 
 /** A custom category is stored as "tag:<name>" and matches items with that tag. */
@@ -27,7 +94,13 @@ export function categoryById(id: string): Category {
   const known = CATALOGUE.find((c) => c.id === id);
   if (known) return known;
   const name = id.replace(/^tag:/, "");
-  return { id, label: name.charAt(0).toUpperCase() + name.slice(1), icon: "tag", tag: name.toLowerCase() };
+  return {
+    id,
+    label: name.charAt(0).toUpperCase() + name.slice(1),
+    icon: "tag",
+    tag: name.toLowerCase(),
+    blurb: `Anything you tag ${name.toLowerCase()}`,
+  };
 }
 
 /**
@@ -36,17 +109,31 @@ export function categoryById(id: string): Category {
  * Kept on this device for now; it can move to the account later without changing callers.
  */
 const USUAL_KEY = "sj-usual-categories";
-export function usualCategories(store: Pick<Storage, "getItem"> | null = typeof localStorage === "undefined" ? null : localStorage): string[] {
+export function usualCategories(
+  store: Pick<Storage, "getItem"> | null = typeof localStorage === "undefined"
+    ? null
+    : localStorage,
+): string[] {
   try {
     const raw = store?.getItem(USUAL_KEY);
     const ids = raw ? (JSON.parse(raw) as unknown) : null;
-    if (Array.isArray(ids) && ids.length && ids.every((x) => typeof x === "string")) return ids.slice(0, 12);
+    if (
+      Array.isArray(ids) &&
+      ids.length &&
+      ids.every((x) => typeof x === "string")
+    )
+      return ids.slice(0, 12);
   } catch {
     // Bad or missing value: use the defaults.
   }
   return [...DEFAULT_CATEGORIES];
 }
-export function rememberUsualCategories(ids: string[], store: Pick<Storage, "setItem"> | null = typeof localStorage === "undefined" ? null : localStorage) {
+export function rememberUsualCategories(
+  ids: string[],
+  store: Pick<Storage, "setItem"> | null = typeof localStorage === "undefined"
+    ? null
+    : localStorage,
+) {
   if (!ids.length) return;
   try {
     store?.setItem(USUAL_KEY, JSON.stringify(ids));
@@ -55,16 +142,31 @@ export function rememberUsualCategories(ids: string[], store: Pick<Storage, "set
   }
 }
 
-export function tripCategories(trip: { categories?: string[] | null }): Category[] {
-  return (trip.categories?.length ? trip.categories : DEFAULT_CATEGORIES).map(categoryById);
+export function tripCategories(trip: {
+  categories?: string[] | null;
+}): Category[] {
+  return (trip.categories?.length ? trip.categories : DEFAULT_CATEGORIES).map(
+    categoryById,
+  );
 }
 
 /** Tag-based categories win over the item's kind, so a food stall tagged "markets" sits in Markets. */
-export function itemCategory(item: Pick<Item, "type" | "tags">, cats: Category[]): Category | null {
+export function itemCategory(
+  item: Pick<Item, "type" | "tags">,
+  cats: Category[],
+): Category | null {
   const tags = (item.tags ?? []).map((t) => t.toLowerCase());
-  return cats.find((c) => c.tag && tags.includes(c.tag)) ?? cats.find((c) => c.types?.includes(item.type)) ?? null;
+  return (
+    cats.find((c) => c.tag && tags.includes(c.tag)) ??
+    cats.find((c) => c.types?.includes(item.type)) ??
+    null
+  );
 }
 
-export function inCategory(item: Pick<Item, "type" | "tags">, cat: Category, cats: Category[]) {
+export function inCategory(
+  item: Pick<Item, "type" | "tags">,
+  cat: Category,
+  cats: Category[],
+) {
   return itemCategory(item, cats)?.id === cat.id;
 }

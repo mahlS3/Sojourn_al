@@ -26,13 +26,17 @@ type Feature = {
 };
 
 export async function GET(req: Request) {
-  const q = (new URL(req.url).searchParams.get("q") ?? "").trim().slice(0, 120);
+  const url = new URL(req.url);
+  const q = (url.searchParams.get("q") ?? "").trim().slice(0, 120);
+  // scope=destinations keeps to cities, towns, regions, islands and countries (the trip picker).
+  const destinations = url.searchParams.get("scope") === "destinations";
+  const layers = destinations ? "&layer=city&layer=locality&layer=district&layer=county&layer=state&layer=country" : "";
   if (q.length < 2) return json({ results: [] });
   try {
-    const results = await cached(`places:${q.toLowerCase()}`, 7 * 86400_000, async (): Promise<Hit[]> => {
+    const results = await cached(`places:${destinations ? "d:" : ""}${q.toLowerCase()}`, 7 * 86400_000, async (): Promise<Hit[]> => {
       let data: { features?: Feature[] };
       try {
-        data = (await getJson(`https://photon.komoot.io/api/?limit=5&lang=en&q=${encodeURIComponent(q)}`)) as { features?: Feature[] };
+        data = (await getJson(`https://photon.komoot.io/api/?limit=${destinations ? 8 : 5}&lang=en${layers}&q=${encodeURIComponent(q)}`)) as { features?: Feature[] };
       } catch (e) {
         console.warn("place search: Photon failed, trying Nominatim", e instanceof Error ? e.message : e);
         return nominatim(q);

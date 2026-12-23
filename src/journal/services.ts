@@ -23,6 +23,11 @@ async function getJ<T>(url: string): Promise<T | null> {
 }
 
 /** Matching places, or null when the search service didn't answer. */
+export async function searchDestinations(q: string): Promise<PlaceHit[] | null> {
+  if (q.trim().length < 2) return [];
+  return (await getJ<{ results: PlaceHit[] }>(`/api/places?scope=destinations&q=${encodeURIComponent(q.trim())}`))?.results ?? null;
+}
+
 export async function searchPlaces(q: string): Promise<PlaceHit[] | null> {
   if (q.trim().length < 2) return [];
   return (await getJ<{ results: PlaceHit[] }>(`/api/places?q=${encodeURIComponent(q.trim())}`))?.results ?? null;

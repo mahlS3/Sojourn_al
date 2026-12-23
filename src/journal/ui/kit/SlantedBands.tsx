@@ -1,6 +1,8 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useInView } from "motion/react";
+import { useRef } from "react";
+import { Shine } from "@animate-ui/react/primitives/effects/shine";
 import { Slide } from "@animate-ui/react/primitives/effects/slide";
 import type { ReactNode } from "react";
 
@@ -51,25 +53,70 @@ export function SlantedBands({
               minHeight: `calc(var(--s) + ${i === n - 1 ? 110 + bottomPad : 110}px)`,
             }}
           >
-            <motion.button
-              onClick={b.onClick}
-              whileTap={{ scale: 0.985 }}
-              className="flex w-full flex-col items-center justify-center gap-1.5 active:brightness-110"
-              style={{
-                background: bandTone(i, n),
-                clipPath: "polygon(0 var(--s), 100% 0, 100% 100%, 0 100%)",
-                // The next band covers this one's lower slant, so the part you can see runs from half a
-                // slant down from the top to half a slant up from the bottom: centre the icon in that.
-                paddingTop: "calc(var(--s) / 2)",
-                paddingBottom: i === n - 1 ? bottomPad : "calc(var(--s) / 2)",
-              }}
-            >
-              {b.icon}
-              <span className="text-[11.5px] tracking-wide">{b.label}</span>
-            </motion.button>
+            <BandButton b={b} i={i} n={n} bottomPad={bottomPad} />
           </li>
         </Slide>
       ))}
     </ul>
+  );
+}
+
+/**
+ * One band. So it reads as tappable (Mahlet, 23 Dec), the first time it scrolls into view a soft
+ * light sweeps across it (Animate UI Shine) and its icon gives a small lift (Motion). Both run once
+ * and are off under reduce motion. Pressing it shrinks it a touch.
+ */
+function BandButton({
+  b,
+  i,
+  n,
+  bottomPad,
+}: {
+  b: Band;
+  i: number;
+  n: number;
+  bottomPad: number;
+}) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const seen = useInView(ref, { once: true, amount: 0.6 });
+  return (
+    <motion.button
+      ref={ref}
+      onClick={b.onClick}
+      whileTap={{ scale: 0.97 }}
+      className="relative w-full overflow-hidden active:brightness-110"
+      style={{
+        background: bandTone(i, n),
+        clipPath: "polygon(0 var(--s), 100% 0, 100% 100%, 0 100%)",
+        // The next band covers this one's lower slant, so the part you can see runs from half a
+        // slant down from the top to half a slant up from the bottom: centre the icon in that.
+        paddingTop: "calc(var(--s) / 2)",
+        paddingBottom: i === n - 1 ? bottomPad : "calc(var(--s) / 2)",
+      }}
+    >
+      <Shine
+        enable={seen}
+        color="#ffffff"
+        opacity={0.28}
+        duration={1100}
+        delay={250 + i * 140}
+        deg={-20}
+        className="absolute inset-0"
+      />
+      <span className="relative flex h-full w-full flex-col items-center justify-center gap-1.5">
+        <motion.span
+          initial={false}
+          animate={seen ? { y: [0, -6, 0] } : { y: 0 }}
+          transition={{
+            duration: 0.7,
+            delay: 0.25 + i * 0.14,
+            ease: "easeOut",
+          }}
+        >
+          {b.icon}
+        </motion.span>
+        <span className="text-[11.5px] tracking-wide">{b.label}</span>
+      </span>
+    </motion.button>
   );
 }

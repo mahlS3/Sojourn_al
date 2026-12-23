@@ -27,6 +27,7 @@ import {
   LoadingState,
   PreviewSheet,
   SavedCard,
+  SavedRow,
   SlantedBands,
   type Band,
 } from "./kit";
@@ -145,13 +146,17 @@ export function PanelScreen({
           )}
         </motion.div>
         <span
-          className="absolute inset-x-0 bottom-0 h-40"
+          className="absolute inset-x-0 bottom-0 h-64"
           style={{
             background:
               "linear-gradient(to bottom, transparent, var(--sj-panel-top))",
           }}
           aria-hidden
         />
+        {/* The trip's latest saves sit over the bottom of the picture, above the question strip. */}
+        <div className="absolute inset-x-0" style={{ bottom: LINE_AREA - 8 }}>
+          <SavedRow tripId={trip.id} />
+        </div>
         <button
           onClick={() => fileRef.current?.click()}
           disabled={adding}

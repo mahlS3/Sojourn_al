@@ -76,7 +76,7 @@ function Card({
       aria-label={c.label}
       onClick={() => onToggle(c.id)}
       whileTap={{ scale: 0.97 }}
-      className={`relative block aspect-[16/11] w-full overflow-hidden rounded-2xl border-2 text-left shadow-[0_8px_18px_-10px_rgba(0,0,0,0.5)] ${on ? "border-[var(--sj-accent)]" : "border-white/70"}`}
+      className={`relative block aspect-[4/3] w-full overflow-hidden rounded-2xl border-2 text-left shadow-[0_8px_18px_-10px_rgba(0,0,0,0.5)] ${on ? "border-[var(--sj-accent)]" : "border-white/70"}`}
       style={{
         background:
           "linear-gradient(160deg, var(--sj-panel-1), var(--sj-panel-4))",
@@ -96,9 +96,14 @@ function Card({
           <CategoryIcon icon={c.icon} size={34} />
         </span>
       )}
-      <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-black/10" />
-      <span className="absolute inset-x-0 bottom-0 p-3 text-[15px] font-medium text-white drop-shadow">
-        {c.label}
+      <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10" />
+      <span className="absolute inset-x-0 bottom-0 p-3 text-white drop-shadow">
+        <span className="block text-[15px] font-medium">{c.label}</span>
+        {c.blurb && (
+          <span className="mt-0.5 line-clamp-2 block text-[12px] leading-snug text-white/85">
+            {c.blurb}
+          </span>
+        )}
       </span>
       <span
         aria-hidden

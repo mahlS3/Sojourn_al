@@ -1,7 +1,14 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { BookOpen, FileDown, Link2, MapPinned, Plus, Route } from "lucide-react";
+import {
+  BookOpen,
+  FileDown,
+  Link2,
+  MapPinned,
+  Plus,
+  Route,
+} from "lucide-react";
 import { useCallback, useState } from "react";
 import { db } from "../db";
 import { createTrail, trailStops } from "../trails";
@@ -13,7 +20,14 @@ import WelcomeStack from "./WelcomeStack";
 import WelcomeTimeline from "./WelcomeTimeline";
 import { go, useRoute } from "./hooks";
 import PlacesCarousel, { favouritesFirst, placeName } from "./PlacesCarousel";
-import { BlurBackdrop, EmptyState, SegmentedTabs, btnOlive, outline, raised } from "./kit";
+import {
+  BlurBackdrop,
+  EmptyState,
+  SegmentedTabs,
+  btnOlive,
+  outline,
+  raised,
+} from "./kit";
 import type { Trip } from "../types";
 import { ProfileButton } from "./AppNav";
 import { authClient } from "@/lib/auth-client";
@@ -33,7 +47,9 @@ export const COMMON_ZONES = [
 
 export function allZones(): string[] {
   try {
-    const fn = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf;
+    const fn = (
+      Intl as unknown as { supportedValuesOf?: (k: string) => string[] }
+    ).supportedValuesOf;
     if (fn) return fn("timeZone");
   } catch {
     /* old browser */
@@ -49,10 +65,21 @@ export default function TripsList() {
       .sort((a, b) => {
         const ba = isBucketList(a) ? 1 : 0;
         const bb = isBucketList(b) ? 1 : 0;
-        return ba - bb || b.startDate.localeCompare(a.startDate) || b.createdAt - a.createdAt;
+        return (
+          ba - bb ||
+          b.startDate.localeCompare(a.startDate) ||
+          b.createdAt - a.createdAt
+        );
       }),
   );
-  const routes = useLiveQuery(async () => new Map((await db().routes.toArray()).filter((r) => !r.deleted).map((r) => [r.id, r])));
+  const routes = useLiveQuery(
+    async () =>
+      new Map(
+        (await db().routes.toArray())
+          .filter((r) => !r.deleted)
+          .map((r) => [r.id, r]),
+      ),
+  );
   const route = useRoute();
   const past = route[1] === "past";
   const wantsNew = route.includes("new");
@@ -64,7 +91,10 @@ export default function TripsList() {
   const [seeAll, setSeeAll] = useState(false);
   // The photo of the card in the middle of the carousel fills the blurred backdrop.
   const [focusPhoto, setFocusPhoto] = useState<string | null>(null);
-  const onCurrent = useCallback((t: Trip | undefined) => setFocusPhoto(t?.coverMediaId ?? null), []);
+  const onCurrent = useCallback(
+    (t: Trip | undefined) => setFocusPhoto(t?.coverMediaId ?? null),
+    [],
+  );
 
   function subtitle(t: NonNullable<typeof trips>[number]) {
     const when = isBucketList(t)
@@ -97,183 +127,272 @@ export default function TripsList() {
           onSample={loadTest}
           busy={busy}
         />
-        {open && <NewTripFlow key={`${startDated}`} onClose={() => setOpen(false)} startDated={startDated} />}
+        {open && (
+          <NewTripFlow
+            key={`${startDated}`}
+            onClose={() => setOpen(false)}
+            startDated={startDated}
+          />
+        )}
       </>
     );
 
   return (
-    <main className="relative mx-auto min-h-dvh max-w-md px-5 pb-32 pt-8 lg:max-w-4xl lg:pt-12" style={{ color: "var(--sj-trips-fg)" }}>
+    <main
+      className="relative mx-auto min-h-dvh max-w-md px-5 pb-32 pt-8 lg:max-w-4xl lg:pt-12"
+      style={{ color: "var(--sj-trips-fg)" }}
+    >
       {/* Trips: the Japan carousel layout over a blurred backdrop of the photo in focus, on linen, olive accents (Mahlet, 22 Dec). */}
       <BlurBackdrop mediaId={seeAll ? null : focusPhoto} />
       <div className="relative">
-      <header className="mb-5 flex items-start justify-between">
-        <div>
-          <p className="font-hand text-2xl" style={{ color: "var(--sj-olive)" }}>your trips</p>
-          <h1 className="font-serif text-4xl tracking-tight">Trips</h1>
-        </div>
-        <ProfileButton />
-      </header>
+        <header className="mb-5 flex items-start justify-between">
+          <div>
+            <p
+              className="font-hand text-2xl"
+              style={{ color: "var(--sj-olive)" }}
+            >
+              your trips
+            </p>
+            <h1 className="font-serif text-4xl tracking-tight">Trips</h1>
+          </div>
+          <ProfileButton />
+        </header>
 
-      {/* Bucket list (dreams, no dates) and the trips that happen or happened, kept apart. */}
-      <div className="mb-5">
-        <SegmentedTabs
-          tone="olive"
-          label="Which trips"
-          value={past ? "past" : "bucket"}
-          onChange={(k) => {
-            setSeeAll(false);
-            go(k === "past" ? "trips/past" : "trips", true);
-          }}
-          options={[
-            { key: "bucket", label: "Bucket list" },
-            { key: "past", label: "Past trips" },
-          ]}
-        />
-      </div>
-
-      {trips === undefined ? (
-        <div role="status" className="h-80 animate-pulse rounded-[2rem] bg-ink/10 motion-reduce:animate-none">
-          <span className="sr-only">Loading your trips</span>
+        {/* Bucket list (dreams, no dates) and the trips that happen or happened, kept apart. */}
+        <div className="mb-5">
+          <SegmentedTabs
+            tone="olive"
+            label="Which trips"
+            value={past ? "past" : "bucket"}
+            onChange={(k) => {
+              setSeeAll(false);
+              go(k === "past" ? "trips/past" : "trips", true);
+            }}
+            options={[
+              { key: "bucket", label: "Bucket list" },
+              { key: "past", label: "Past trips" },
+            ]}
+          />
         </div>
-      ) : (
-        (() => {
-          const shown = favouritesFirst(trips.filter((t) => isBucketList(t) !== past));
-          if (!shown.length)
-            return (
-              <EmptyState
-                title={past ? "No trips with dates yet" : "Your bucket list is empty"}
-                body={
-                  past
-                    ? "When a trip has dates, it lands here with its days, photos and journal."
-                    : "Save the places you dream of. Posts from Instagram or TikTok, food and things to do all land in one place."
-                }
-                action={
-                  <button
-                    className={btnOlive}
-                    onClick={() => {
-                      setStartDated(past);
-                      setOpen(true);
-                    }}
-                  >
-                    <Plus size={18} /> {past ? "Start a trip" : "Start a bucket list"}
-                  </button>
-                }
-              />
+
+        {trips === undefined ? (
+          <div
+            role="status"
+            className="h-80 animate-pulse rounded-[2rem] bg-ink/10 motion-reduce:animate-none"
+          >
+            <span className="sr-only">Loading your trips</span>
+          </div>
+        ) : (
+          (() => {
+            const shown = favouritesFirst(
+              trips.filter((t) => isBucketList(t) !== past),
             );
-          return (
-            <>
-              {!seeAll && <PlacesCarousel key={past ? "past" : "bucket"} trips={shown} onCurrent={onCurrent} />}
-              {(seeAll || shown.length > 1) && (
-                <div className="mt-3 flex justify-end">
-                  <button className="min-h-12 px-2 text-sm font-medium underline underline-offset-4" style={{ color: "var(--sj-olive)" }} onClick={() => setSeeAll(!seeAll)}>
-                    {seeAll ? "Back to the carousel" : `See all ${shown.length}`}
-                  </button>
-                </div>
-              )}
-              {seeAll && (
-                <ul className="grid grid-cols-2 gap-3">
-                  {shown.map((t) => (
-                    <li key={t.id}>
-                      <button onClick={() => go(`t/${t.id}`)} className={`${raised} block w-full overflow-hidden text-left`} style={outline}>
-                        {t.coverMediaId ? (
-                          <Thumb mediaId={t.coverMediaId} className="aspect-square w-full" />
-                        ) : (
-                          <span className="grid aspect-square w-full place-items-center bg-ink/5 font-serif text-4xl">{placeName(t).slice(0, 1)}</span>
-                        )}
-                        <span className="block p-3">
-                          <span className="block truncate font-serif text-lg leading-tight">{placeName(t)}</span>
-                          <span className="block truncate text-xs text-muted">{t.title === placeName(t) ? subtitle(t) : t.title}</span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
-          );
-        })()
-      )}
-
-      {!!routes?.size && (
-        <section className="mt-8">
-          <p className="mb-2 font-hand text-xl" style={{ color: "var(--sj-olive)" }}>your trails</p>
-          <ul className="space-y-2">
-            {[...routes.values()].map((r) => {
-              const stops = trips ? trailStops(trips, r.id) : [];
+            if (!shown.length)
               return (
-                <li key={r.id}>
-                  <button
-                    onClick={() => go(`trail/${r.id}`)}
-                    className={`${raised} flex w-full items-center gap-3 p-4 text-left`}
-                  >
-                    <Route size={20} className="shrink-0" style={{ color: "var(--sj-olive)" }} />
-                    <div className="min-w-0">
-                      <p className="truncate font-serif text-xl">{r.title}</p>
-                      <p className="truncate text-sm" style={{ color: "var(--sj-trips-fg-soft)" }}>{stops.length ? stops.map((t) => t.title).join(" → ") : "No places yet"}</p>
-                    </div>
-                  </button>
-                </li>
+                <EmptyState
+                  title={
+                    past
+                      ? "No trips with dates yet"
+                      : "Your bucket list is empty"
+                  }
+                  body={
+                    past
+                      ? "When a trip has dates, it lands here with its days, photos and journal."
+                      : "Save the places you dream of. Posts from Instagram or TikTok, food and things to do all land in one place."
+                  }
+                  action={
+                    <button
+                      className={btnOlive}
+                      onClick={() => {
+                        setStartDated(past);
+                        setOpen(true);
+                      }}
+                    >
+                      <Plus size={18} />{" "}
+                      {past ? "Start a trip" : "Start a bucket list"}
+                    </button>
+                  }
+                />
               );
-            })}
-          </ul>
-        </section>
-      )}
+            return (
+              <>
+                {!seeAll && (
+                  <PlacesCarousel
+                    key={past ? "past" : "bucket"}
+                    trips={shown}
+                    onCurrent={onCurrent}
+                  />
+                )}
+                {(seeAll || shown.length > 1) && (
+                  <div className="mt-3 flex justify-end">
+                    <button
+                      className="min-h-12 px-2 text-sm font-medium underline underline-offset-4"
+                      style={{ color: "var(--sj-olive)" }}
+                      onClick={() => setSeeAll(!seeAll)}
+                    >
+                      {seeAll
+                        ? "Back to the carousel"
+                        : `See all ${shown.length}`}
+                    </button>
+                  </div>
+                )}
+                {seeAll && (
+                  <ul className="grid grid-cols-2 gap-3">
+                    {shown.map((t) => (
+                      <li key={t.id}>
+                        <button
+                          onClick={() => go(`t/${t.id}`)}
+                          className={`${raised} block w-full overflow-hidden text-left`}
+                          style={outline}
+                        >
+                          {t.coverMediaId ? (
+                            <Thumb
+                              mediaId={t.coverMediaId}
+                              className="aspect-square w-full"
+                            />
+                          ) : (
+                            <span className="grid aspect-square w-full place-items-center bg-ink/5 font-serif text-4xl">
+                              {placeName(t).slice(0, 1)}
+                            </span>
+                          )}
+                          <span className="block p-3">
+                            <span className="block truncate font-serif text-lg leading-tight">
+                              {placeName(t)}
+                            </span>
+                            <span className="block truncate text-xs text-muted">
+                              {t.title === placeName(t) ? subtitle(t) : t.title}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            );
+          })()
+        )}
 
-      <div className="mt-8 flex flex-col gap-3 text-ink sm:grid sm:grid-cols-2">
-        <button
-          className={btnOlive}
-          onClick={() => {
-            setStartDated(true);
-            setOpen(true);
-          }}
-        >
-          <Plus size={18} /> New trip
-        </button>
-        {naming ? (
-          <form
-            className="flex gap-2"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const t = await createTrail(trailName);
-              setNaming(false);
-              setTrailName("");
-              go(`trail/${t.id}`);
+        {!!routes?.size && (
+          <section className="mt-8">
+            <p
+              className="mb-2 font-hand text-xl"
+              style={{ color: "var(--sj-olive)" }}
+            >
+              your trails
+            </p>
+            <ul className="space-y-2">
+              {[...routes.values()].map((r) => {
+                const stops = trips ? trailStops(trips, r.id) : [];
+                return (
+                  <li key={r.id}>
+                    <button
+                      onClick={() => go(`trail/${r.id}`)}
+                      className={`${raised} flex w-full items-center gap-3 p-4 text-left`}
+                    >
+                      <Route
+                        size={20}
+                        className="shrink-0"
+                        style={{ color: "var(--sj-olive)" }}
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate font-serif text-xl">{r.title}</p>
+                        <p
+                          className="truncate text-sm"
+                          style={{ color: "var(--sj-trips-fg-soft)" }}
+                        >
+                          {stops.length
+                            ? stops.map((t) => t.title).join(" → ")
+                            : "No places yet"}
+                        </p>
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        <div className="mt-8 flex flex-col gap-3 text-ink sm:grid sm:grid-cols-2">
+          <button
+            className={btnOlive}
+            onClick={() => {
+              // From the Bucket list tab it starts as Someday; from Past trips, with dates.
+              setStartDated(past);
+              setOpen(true);
             }}
           >
-            <input className={input} value={trailName} onChange={(e) => setTrailName(e.target.value)} placeholder="Trail name, like Iberia someday" aria-label="New trail name" autoFocus />
-            <button className={btnGhost}>Start</button>
-          </form>
-        ) : (
-          <button className={btnGhost} onClick={() => setNaming(true)}>
-            <Route size={16} /> New trail
+            <Plus size={18} /> New trip
           </button>
-        )}
-        <button className={btnGhost} onClick={() => go("share")}>
-          <Link2 size={16} /> Paste a link from Instagram or TikTok
-        </button>
-        <button className={btnGhost} onClick={() => go("import")}>
-          <FileDown size={16} /> Import all my saved posts
-        </button>
-        {!!trips?.length && (
-          <button className={btnGhost} onClick={() => go("places")}>
-            <MapPinned size={16} /> Map of everything I saved
+          {naming ? (
+            <form
+              className="flex gap-2"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const t = await createTrail(trailName);
+                setNaming(false);
+                setTrailName("");
+                go(`trail/${t.id}`);
+              }}
+            >
+              <input
+                className={input}
+                value={trailName}
+                onChange={(e) => setTrailName(e.target.value)}
+                placeholder="Trail name, like Iberia someday"
+                aria-label="New trail name"
+                autoFocus
+              />
+              <button className={btnGhost}>Start</button>
+            </form>
+          ) : (
+            <button className={btnGhost} onClick={() => setNaming(true)}>
+              <Route size={16} /> New trail
+            </button>
+          )}
+          <button className={btnGhost} onClick={() => go("share")}>
+            <Link2 size={16} /> Paste a link from Instagram or TikTok
           </button>
-        )}
-        {!trips?.some((t) => t.title === "Bangkok" && t.startDate === "2026-12-01") && (
-          <button className={btnGhost} onClick={loadTest} disabled={busy}>
-            <BookOpen size={16} /> {busy ? "Loading…" : "Load the Bangkok test trip"}
+          <button className={btnGhost} onClick={() => go("import")}>
+            <FileDown size={16} /> Import all my saved posts
           </button>
-        )}
+          {!!trips?.length && (
+            <button className={btnGhost} onClick={() => go("places")}>
+              <MapPinned size={16} /> Map of everything I saved
+            </button>
+          )}
+          {!trips?.some(
+            (t) => t.title === "Bangkok" && t.startDate === "2026-12-01",
+          ) && (
+            <button className={btnGhost} onClick={loadTest} disabled={busy}>
+              <BookOpen size={16} />{" "}
+              {busy ? "Loading…" : "Load the Bangkok test trip"}
+            </button>
+          )}
+        </div>
       </div>
-
-      </div>
-      {open && <NewTripFlow key={`${startDated}`} onClose={() => setOpen(false)} startDated={startDated} />}
+      {open && (
+        <NewTripFlow
+          key={`${startDated}`}
+          onClose={() => setOpen(false)}
+          startDated={startDated}
+        />
+      )}
     </main>
   );
 }
 
 /** First visit: a dark hero where the photos stack up, one button, then what's inside on scroll. */
-function Welcome({ onStart, onSample, busy }: { onStart: () => void; onSample: () => void; busy: boolean }) {
+function Welcome({
+  onStart,
+  onSample,
+  busy,
+}: {
+  onStart: () => void;
+  onSample: () => void;
+  busy: boolean;
+}) {
   const session = authClient.useSession();
   return (
     <main className="min-h-dvh bg-navy-deep text-cream">
@@ -282,13 +401,18 @@ function Welcome({ onStart, onSample, busy }: { onStart: () => void; onSample: (
           sojourn<span className="text-cream/50">(al)</span>
         </span>
         {!session.isPending && !session.data?.user && (
-          <button className="text-sm text-cream/70 underline-offset-4 hover:underline" onClick={() => go("settings")}>
+          <button
+            className="text-sm text-cream/70 underline-offset-4 hover:underline"
+            onClick={() => go("settings")}
+          >
             Sign in
           </button>
         )}
       </header>
       <section className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-md flex-col items-center justify-center gap-8 px-5 pb-10 text-center">
-        <p className="font-serif text-4xl tracking-tight sm:text-5xl">Where to next?</p>
+        <p className="font-serif text-4xl tracking-tight sm:text-5xl">
+          Where to next?
+        </p>
         <WelcomeStack />
         <button
           className="rounded-full bg-cream px-8 py-3 font-medium text-navy-deep transition hover:bg-white"
@@ -300,11 +424,14 @@ function Welcome({ onStart, onSample, busy }: { onStart: () => void; onSample: (
       <section className="mx-auto max-w-md px-5 pb-24">
         <p className="font-hand text-2xl text-[#F0A091]">what&apos;s inside</p>
         <WelcomeTimeline />
-        <button className="mt-14 text-sm text-cream/60 underline underline-offset-4" onClick={onSample} disabled={busy}>
+        <button
+          className="mt-14 text-sm text-cream/60 underline underline-offset-4"
+          onClick={onSample}
+          disabled={busy}
+        >
           Or look around a sample trip to Bangkok
         </button>
       </section>
     </main>
   );
 }
-

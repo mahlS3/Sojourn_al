@@ -16,3 +16,5 @@ export { GridCard, CardGrid, CoverImage, ChoiceCard } from "./GridCard";
 export { BlurBackdrop } from "./BlurBackdrop";
 export { BottomSheet } from "./BottomSheet";
 export { CategoryGrid } from "./CategoryGrid";
+export { PlaceSearch, matchCountries, type PlacePick } from "./PlaceSearch";
+export { SavedRow } from "./SavedRow";
