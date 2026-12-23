@@ -9,7 +9,6 @@ import {
   type Category,
 } from "../categories";
 import { db } from "../db";
-import { isBucketList } from "../trip";
 import type { Item, Trip } from "../types";
 import { btnPrimary } from "./bits";
 import { go } from "./hooks";
@@ -20,7 +19,6 @@ import {
   PlanSheet,
   PreviewSheet,
   SavedCard,
-  SegmentedTabs,
 } from "./kit";
 
 const OLIVE = "var(--sj-olive)";
@@ -38,7 +36,6 @@ export default function SavedView({
   onAdd: () => void;
 }) {
   const cats = tripCategories(trip);
-  const bucket = isBucketList(trip);
   const items = useLiveQuery(
     async () =>
       (await db().items.where("tripId").equals(trip.id).toArray())
@@ -52,7 +49,6 @@ export default function SavedView({
     [],
   );
   const [filter, setFilter] = useState<string>("all");
-  const [mode, setMode] = useState<"cat" | "days">("cat");
   const [peek, setPeek] = useState<Item | null>(null);
   const [planning, setPlanning] = useState<Item | null>(null);
 
@@ -91,8 +87,6 @@ export default function SavedView({
     </h2>
   );
 
-  const maxDay = Math.max(0, ...items.map((i) => i.roughDay ?? 0));
-  const dayCount = Math.max(3, maxDay);
 
   return (
     <div style={{ color: "var(--sj-trips-fg)" }}>
@@ -162,23 +156,7 @@ export default function SavedView({
             })}
           </div>
 
-          {bucket && (
-            <div className="mt-3">
-              <SegmentedTabs
-                label="Sort saves"
-                tone="olive"
-                value={mode}
-                onChange={setMode}
-                options={[
-                  { key: "cat", label: "By category" },
-                  { key: "days", label: "Rough days" },
-                ]}
-              />
-            </div>
-          )}
-
-          {mode === "cat" || !bucket ? (
-            filter === "all" ? (
+          {filter === "all" ? (
               <>
                 {cats.map((c) => {
                   const list = shown.filter((i) => catOf(i)?.id === c.id);
@@ -198,35 +176,7 @@ export default function SavedView({
               </>
             ) : (
               <ul className="mt-4">{shown.map(card)}</ul>
-            )
-          ) : (
-            <>
-              {Array.from({ length: dayCount }, (_, n) => n + 1).map((n) => {
-                const list = shown.filter((i) => i.roughDay === n);
-                return (
-                  <section key={n}>
-                    {heading(`Day ${n}`, list.length)}
-                    {list.length ? (
-                      <ul>{list.map(card)}</ul>
-                    ) : (
-                      <p className="text-sm" style={{ color: "var(--sj-trips-fg-soft)" }}>
-                        Nothing yet. Tap the bookmark on a save to put it on Day {n}.
-                      </p>
-                    )}
-                  </section>
-                );
-              })}
-              {(() => {
-                const list = shown.filter((i) => !i.roughDay);
-                return list.length ? (
-                  <section>
-                    {heading("Not on a day yet", list.length)}
-                    <ul>{list.map(card)}</ul>
-                  </section>
-                ) : null;
-              })()}
-            </>
-          )}
+            )}
         </>
       )}
 
