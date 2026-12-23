@@ -19,3 +19,5 @@ export { CategoryGrid } from "./CategoryGrid";
 export { PlaceSearch, matchCountries, type PlacePick } from "./PlaceSearch";
 export { SavedRow } from "./SavedRow";
 export { SaveSheet } from "./SaveSheet";
+export { WeekStrip } from "./WeekStrip";
+export { PlanSheet } from "./PlanSheet";

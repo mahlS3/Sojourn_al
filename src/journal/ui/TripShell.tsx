@@ -1,7 +1,15 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowLeft, BookOpen, CalendarDays, Compass, Ticket, Wallet, Plus } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  CalendarDays,
+  Compass,
+  Ticket,
+  Wallet,
+  Plus,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { db } from "../db";
 import { prettyDate, todayIn } from "../time";
@@ -11,6 +19,7 @@ import BucketView, { SavesView } from "./BucketView";
 import BudgetView from "./BudgetView";
 import CaptureSheet from "./CaptureSheet";
 import DayStrip from "./DayStrip";
+import { WeekStrip } from "./kit";
 import DayView from "./DayView";
 import InboxView from "./InboxView";
 import ItemDetail from "./ItemDetail";
@@ -40,9 +49,13 @@ export default function TripShell({ route }: { route: string[] }) {
     ]);
     return {
       inbox: items.filter((i) => !i.deleted && !i.dayId).length,
-      undated: media.filter((m) => !m.deleted && !m.dayId && !m.deviceOnly).length,
+      undated: media.filter((m) => !m.deleted && !m.dayId && !m.deviceOnly)
+        .length,
       filled: new Set(
-        [...items.filter((i) => !i.deleted), ...media.filter((m) => !m.deleted && !m.deviceOnly)]
+        [
+          ...items.filter((i) => !i.deleted),
+          ...media.filter((m) => !m.deleted && !m.deviceOnly),
+        ]
           .map((x) => x.dayId)
           .filter((x): x is string => !!x),
       ),
@@ -58,8 +71,14 @@ export default function TripShell({ route }: { route: string[] }) {
   const currentDate = section === "d" ? arg : null;
   useEffect(() => {
     if (!currentDate || !stripRef.current) return;
-    const el = stripRef.current.querySelector<HTMLElement>(`[data-date="${currentDate}"]`);
-    el?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    const el = stripRef.current.querySelector<HTMLElement>(
+      `[data-date="${currentDate}"]`,
+    );
+    el?.scrollIntoView({
+      block: "nearest",
+      inline: "center",
+      behavior: "smooth",
+    });
   }, [currentDate]);
 
   if (trip === undefined)
@@ -73,19 +92,28 @@ export default function TripShell({ route }: { route: string[] }) {
   if (trip === null)
     return (
       <main className="mx-auto max-w-md p-8 text-center">
-        <p className="font-serif text-2xl">This trip isn&apos;t on this device.</p>
-        <p className="mt-2 text-sm text-muted">It may have been deleted, or it was made on another phone. Sign in on Profile to bring your backed-up trips here.</p>
+        <p className="font-serif text-2xl">
+          This trip isn&apos;t on this device.
+        </p>
+        <p className="mt-2 text-sm text-muted">
+          It may have been deleted, or it was made on another phone. Sign in on
+          Profile to bring your backed-up trips here.
+        </p>
         <button className="mt-4 underline" onClick={() => go("trips")}>
           Back to trips
         </button>
       </main>
     );
 
-  const day = currentDate ? days.find((d) => d.date === currentDate) : undefined;
+  const day = currentDate
+    ? days.find((d) => d.date === currentDate)
+    : undefined;
   const dayIndex = day ? days.indexOf(day) : -1;
 
   const bucket = isBucketList(trip);
-  const planPath = bucket ? `t/${trip.id}/panels` : `t/${trip.id}/d/${currentDate ?? days[0]?.date ?? ""}`;
+  const planPath = bucket
+    ? `t/${trip.id}/panels`
+    : `t/${trip.id}/d/${currentDate ?? days[0]?.date ?? ""}`;
   // Five tabs for every trip. Older links (info, note, saves, undated) land on the tab they belong to.
   const TAB_OF: Record<string, string> = {
     overview: "overview",
@@ -107,11 +135,41 @@ export default function TripShell({ route }: { route: string[] }) {
   };
   const tab = TAB_OF[section ?? ""] ?? "plan";
   const tabs = [
-    { key: "overview", label: "Overview", icon: Compass, path: `t/${trip.id}/overview`, n: undefined as number | undefined },
-    { key: "plan", label: "Plan", icon: CalendarDays, path: planPath, n: bucket ? undefined : counts?.inbox },
-    { key: "bookings", label: "Bookings", icon: Ticket, path: `t/${trip.id}/bookings`, n: undefined },
-    { key: "budget", label: "Budget", icon: Wallet, path: `t/${trip.id}/budget`, n: undefined },
-    { key: "journal", label: "Journal", icon: BookOpen, path: `t/${trip.id}/journal`, n: bucket ? undefined : counts?.undated },
+    {
+      key: "overview",
+      label: "Overview",
+      icon: Compass,
+      path: `t/${trip.id}/overview`,
+      n: undefined as number | undefined,
+    },
+    {
+      key: "plan",
+      label: "Plan",
+      icon: CalendarDays,
+      path: planPath,
+      n: bucket ? undefined : counts?.inbox,
+    },
+    {
+      key: "bookings",
+      label: "Bookings",
+      icon: Ticket,
+      path: `t/${trip.id}/bookings`,
+      n: undefined,
+    },
+    {
+      key: "budget",
+      label: "Budget",
+      icon: Wallet,
+      path: `t/${trip.id}/budget`,
+      n: undefined,
+    },
+    {
+      key: "journal",
+      label: "Journal",
+      icon: BookOpen,
+      path: `t/${trip.id}/journal`,
+      n: bucket ? undefined : counts?.undated,
+    },
   ];
   const subTabs =
     tab === "plan" && section !== "i" && section !== "cat"
@@ -123,13 +181,20 @@ export default function TripShell({ route }: { route: string[] }) {
           ]
         : [
             { key: "d", label: "Days", path: planPath },
-            { key: "inbox", label: counts?.inbox ? `Ideas (${counts.inbox})` : "Ideas", path: `t/${trip.id}/inbox` },
+            {
+              key: "inbox",
+              label: counts?.inbox ? `Ideas (${counts.inbox})` : "Ideas",
+              path: `t/${trip.id}/inbox`,
+            },
             { key: "map", label: "Map", path: `t/${trip.id}/map` },
           ]
       : null;
 
   // Name and icon of the page behind each panel, for its green band header.
-  const catTitle = section === "cat" && arg ? (tripCategories(trip).find((c) => c.id === arg) ?? categoryById(arg)) : null;
+  const catTitle =
+    section === "cat" && arg
+      ? (tripCategories(trip).find((c) => c.id === arg) ?? categoryById(arg))
+      : null;
   const PAGES: Record<string, { title: string; icon?: string }> = {
     d: { title: "Itinerary", icon: "route" },
     inbox: { title: "Itinerary", icon: "route" },
@@ -146,22 +211,45 @@ export default function TripShell({ route }: { route: string[] }) {
     note: { title: "Pinned note" },
     i: { title: "Saved place" },
   };
-  const page = catTitle ? { title: catTitle.label, icon: catTitle.icon } : (PAGES[section ?? ""] ?? { title: trip.title });
+  const page = catTitle
+    ? { title: catTitle.label, icon: catTitle.icon }
+    : (PAGES[section ?? ""] ?? { title: trip.title });
 
   if (section === "panels")
-    return bucket ? <CategoryPanels trip={trip} /> : <TripPanels trip={trip} firstDay={days.find((d) => d.date === todayIn(trip.timeZone))?.date ?? days[0]?.date ?? null} />;
+    return bucket ? (
+      <CategoryPanels trip={trip} />
+    ) : (
+      <TripPanels
+        trip={trip}
+        firstDay={
+          days.find((d) => d.date === todayIn(trip.timeZone))?.date ??
+          days[0]?.date ??
+          null
+        }
+      />
+    );
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col lg:max-w-6xl lg:flex-row lg:gap-10 lg:px-6">
       {/* Desktop: the trip and its five tabs sit in a sidebar instead of the bottom bar. */}
       <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:gap-1 lg:py-6">
-        <button className="mb-3 flex items-center gap-1.5 self-start rounded-full px-2 py-1 text-sm text-muted hover:bg-ink/5" onClick={() => go("trips")}>
+        <button
+          className="mb-3 flex items-center gap-1.5 self-start rounded-full px-2 py-1 text-sm text-muted hover:bg-ink/5"
+          onClick={() => go("trips")}
+        >
           <ArrowLeft size={16} /> All trips
         </button>
-        <button className="mb-5 px-2 text-left" onClick={() => go(`t/${trip.id}/panels`)}>
-          <p className="font-serif text-3xl leading-tight tracking-tight">{trip.title}</p>
+        <button
+          className="mb-5 px-2 text-left"
+          onClick={() => go(`t/${trip.id}/panels`)}
+        >
+          <p className="font-serif text-3xl leading-tight tracking-tight">
+            {trip.title}
+          </p>
           <p className="mt-1 text-sm text-muted">
-            {bucket ? "Bucket list · no dates yet" : `${prettyDate(trip.startDate, false)} – ${prettyDate(trip.endDate, false)}`}
+            {bucket
+              ? "Bucket list · no dates yet"
+              : `${prettyDate(trip.startDate, false)} – ${prettyDate(trip.endDate, false)}`}
           </p>
         </button>
         <nav aria-label="Trip">
@@ -179,7 +267,9 @@ export default function TripShell({ route }: { route: string[] }) {
                     <Icon size={18} strokeWidth={active ? 2.2 : 1.8} />
                     <span className="flex-1">{t.label}</span>
                     {!!t.n && (
-                      <span className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold ${active ? "bg-paper text-ink" : "bg-accent text-white"}`}>
+                      <span
+                        className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold ${active ? "bg-paper text-ink" : "bg-accent text-white"}`}
+                      >
                         {t.n}
                       </span>
                     )}
@@ -198,66 +288,114 @@ export default function TripShell({ route }: { route: string[] }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col lg:max-w-2xl">
-      {/* Phones: the page behind a panel gets a green band header with a pill back to the panels. */}
-      <header className="lg:hidden">
-        <PageBand
-          back={placeName(trip)}
-          onBack={() => go(`t/${trip.id}/panels`)}
-          icon={page.icon ? <CategoryIcon icon={page.icon} size={28} weight="light" /> : undefined}
-          title={page.title}
-          sub={bucket ? "Bucket list" : `${prettyDate(trip.startDate, false)} – ${prettyDate(trip.endDate, false)}`}
-        />
-      </header>
-      <div className="sticky top-0 z-30 bg-paper/95 backdrop-blur">
-        {subTabs && (
-          <div className="flex gap-1 px-4 pb-2 pt-2 lg:px-0 lg:pt-5" role="tablist" aria-label="Plan views">
-            {subTabs.map((t) => (
-              <button
-                key={t.key}
-                role="tab"
-                aria-selected={section === t.key}
-                onClick={() => go(t.path, true)}
-                className={`rounded-full px-3 py-1 text-sm ${section === t.key ? "bg-ink text-paper" : "text-muted hover:bg-ink/5"}`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        )}
-        {section === "d" && (
-          <DayStrip
-            stripRef={stripRef}
-            days={days}
-            current={currentDate}
-            today={todayIn(trip.timeZone)}
-            filled={counts?.filled}
-            onPick={(d) => go(`t/${trip.id}/d/${d.date}`, true)}
+        {/* Phones: the page behind a panel gets a green band header with a pill back to the panels. */}
+        <header className="lg:hidden">
+          <PageBand
+            back={placeName(trip)}
+            onBack={() => go(`t/${trip.id}/panels`)}
+            icon={
+              page.icon ? (
+                <CategoryIcon icon={page.icon} size={28} weight="light" />
+              ) : undefined
+            }
+            title={page.title}
+            sub={
+              bucket
+                ? "Bucket list"
+                : `${prettyDate(trip.startDate, false)} – ${prettyDate(trip.endDate, false)}`
+            }
           />
-        )}
-      </div>
+        </header>
+        <div className="sticky top-0 z-30 bg-paper/95 backdrop-blur">
+          {subTabs && (
+            <div
+              className="flex gap-1 px-4 pb-2 pt-2 lg:px-0 lg:pt-5"
+              role="tablist"
+              aria-label="Plan views"
+            >
+              {subTabs.map((t) => (
+                <button
+                  key={t.key}
+                  role="tab"
+                  aria-selected={section === t.key}
+                  onClick={() => go(t.path, true)}
+                  className={`rounded-full px-3 py-1 text-sm ${section === t.key ? "bg-ink text-paper" : "text-muted hover:bg-ink/5"}`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {section === "d" && (
+            <div className="lg:hidden">
+              <WeekStrip
+                days={days}
+                current={currentDate}
+                today={todayIn(trip.timeZone)}
+                filled={counts?.filled}
+                onPick={(d) => go(`t/${trip.id}/d/${d.date}`, true)}
+              />
+            </div>
+          )}
+          {section === "d" && (
+            <div className="hidden lg:block">
+              <DayStrip
+                stripRef={stripRef}
+                days={days}
+                current={currentDate}
+                today={todayIn(trip.timeZone)}
+                filled={counts?.filled}
+                onPick={(d) => go(`t/${trip.id}/d/${d.date}`, true)}
+              />
+            </div>
+          )}
+        </div>
 
-      <main className="flex-1 px-4 pb-44 pt-4 lg:px-0 lg:pb-16 lg:pt-6">
-        {section === "d" && day && (
-          <DayView
-            trip={trip}
-            day={day}
-            dayNumber={dayIndex + 1}
-            onPrev={dayIndex > 0 ? () => go(`t/${trip.id}/d/${days[dayIndex - 1].date}`, true) : undefined}
-            onNext={dayIndex < days.length - 1 ? () => go(`t/${trip.id}/d/${days[dayIndex + 1].date}`, true) : undefined}
-          />
-        )}
-                {section === "cat" && arg && <CategoryList trip={trip} catId={arg} onAdd={() => setCaptureOpen(true)} />}
-        {section === "plan" && <BucketView trip={trip} />}
-        {tab === "journal" && (bucket ? <SavesView trip={trip} /> : <JournalView trip={trip} days={days} />)}
-        {section === "inbox" && <InboxView trip={trip} days={days} />}
-        {section === "bookings" && <BookingsView trip={trip} />}
-        {section === "budget" && <BudgetView trip={trip} />}
-        {section === "map" && <MapView trip={trip} />}
-        {section === "note" && <PinnedNoteView trip={trip} />}
-        {section === "i" && arg && <ItemDetail trip={trip} itemId={arg} days={days} />}
-        {section === "settings" && <TripSettings trip={trip} />}
-        {(section === "info" || section === "overview") && <TripInfo trip={trip} />}
-      </main>
+        <main className="flex-1 px-4 pb-44 pt-4 lg:px-0 lg:pb-16 lg:pt-6">
+          {section === "d" && day && (
+            <DayView
+              trip={trip}
+              day={day}
+              dayNumber={dayIndex + 1}
+              onPrev={
+                dayIndex > 0
+                  ? () => go(`t/${trip.id}/d/${days[dayIndex - 1].date}`, true)
+                  : undefined
+              }
+              onNext={
+                dayIndex < days.length - 1
+                  ? () => go(`t/${trip.id}/d/${days[dayIndex + 1].date}`, true)
+                  : undefined
+              }
+            />
+          )}
+          {section === "cat" && arg && (
+            <CategoryList
+              trip={trip}
+              catId={arg}
+              onAdd={() => setCaptureOpen(true)}
+            />
+          )}
+          {section === "plan" && <BucketView trip={trip} />}
+          {tab === "journal" &&
+            (bucket ? (
+              <SavesView trip={trip} />
+            ) : (
+              <JournalView trip={trip} days={days} />
+            ))}
+          {section === "inbox" && <InboxView trip={trip} days={days} />}
+          {section === "bookings" && <BookingsView trip={trip} />}
+          {section === "budget" && <BudgetView trip={trip} />}
+          {section === "map" && <MapView trip={trip} />}
+          {section === "note" && <PinnedNoteView trip={trip} />}
+          {section === "i" && arg && (
+            <ItemDetail trip={trip} itemId={arg} days={days} />
+          )}
+          {section === "settings" && <TripSettings trip={trip} />}
+          {(section === "info" || section === "overview") && (
+            <TripInfo trip={trip} />
+          )}
+        </main>
       </div>
 
       <div className="pointer-events-none fixed inset-x-0 bottom-28 z-40 mx-auto flex max-w-md lg:hidden justify-end px-4 pb-[env(safe-area-inset-bottom)]">
@@ -270,12 +408,11 @@ export default function TripShell({ route }: { route: string[] }) {
         </button>
       </div>
 
-
       <CaptureSheet
         open={captureOpen}
         onClose={() => setCaptureOpen(false)}
         trip={trip}
-        day={section === "d" ? day ?? null : null}
+        day={section === "d" ? (day ?? null) : null}
       />
     </div>
   );

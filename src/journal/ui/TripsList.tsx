@@ -1,6 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
+import { BookmarkSimpleIcon } from "@phosphor-icons/react";
 import {
   BookOpen,
   FileDown,
@@ -157,7 +158,21 @@ export default function TripsList() {
             </p>
             <h1 className="font-serif text-4xl tracking-tight">Trips</h1>
           </div>
-          <ProfileButton />
+          <div className="flex items-center">
+            <button
+              onClick={() => setSaving(true)}
+              className="grid h-12 w-12 place-items-center rounded-full"
+              aria-label="Save a link"
+            >
+              <span
+                className="grid h-10 w-10 place-items-center rounded-full bg-card shadow-sm"
+                style={{ color: "var(--sj-olive)" }}
+              >
+                <BookmarkSimpleIcon size={18} />
+              </span>
+            </button>
+            <ProfileButton />
+          </div>
         </header>
 
         {/* Bucket list (dreams, no dates) and the trips that happen or happened, kept apart. */}

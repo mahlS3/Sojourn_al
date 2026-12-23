@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, CameraIcon, ListIcon, PlusIcon } from "./kit/icons";
+import { ArrowLeftIcon, BookmarkSimpleIcon, CameraIcon, ListIcon, PlusIcon } from "./kit/icons";
 import { useLiveQuery } from "dexie-react-hooks";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef, useState } from "react";
@@ -25,6 +25,7 @@ import {
   EmptyState,
   Icon,
   LoadingState,
+  PlanSheet,
   PreviewSheet,
   SavedCard,
   SavedRow,
@@ -69,6 +70,7 @@ export function PanelScreen({
   line,
   panels,
   menu,
+  onSave,
 }: {
   trip: Trip;
   pill: string;
@@ -76,6 +78,8 @@ export function PanelScreen({
   line: string;
   panels: Panel[];
   menu: MenuEntry[];
+  /** The Save button at the top, beside the camera (Mahlet, 23 Dec). */
+  onSave?: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pic = templatePicture(trip.id);
@@ -158,6 +162,17 @@ export function PanelScreen({
         <div className="absolute inset-x-0" style={{ bottom: LINE_AREA - 8 }}>
           <SavedRow tripId={trip.id} />
         </div>
+        {onSave && (
+          <button
+            onClick={onSave}
+            className="absolute right-14 top-[max(0.75rem,env(safe-area-inset-top))] grid h-12 w-12 place-items-center"
+            aria-label="Save a link to this trip"
+          >
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/20 backdrop-blur-sm">
+              <Icon icon={BookmarkSimpleIcon} size={16} weight="regular" />
+            </span>
+          </button>
+        )}
         <button
           onClick={() => fileRef.current?.click()}
           disabled={adding}
@@ -264,6 +279,7 @@ export function CategoryPanels({ trip }: { trip: Trip }) {
         pill={placeName(trip)}
         onPill={() => go("trips")}
         line="What's it gonna be today?"
+        onSave={() => setSaving(true)}
         menu={[
           { label: "Choose categories", onClick: () => setEditing(true) },
           { label: "Save a link", onClick: () => setSaving(true) },
@@ -399,6 +415,7 @@ export function CategoryList({
     [],
   );
   const [peek, setPeek] = useState<Item | null>(null);
+  const [planning, setPlanning] = useState<Item | null>(null);
   const list = items
     ?.filter((i) => inCategory(i, cat, cats))
     .sort(
@@ -434,11 +451,7 @@ export function CategoryList({
               place={where(i)}
               onOpen={() => open(i)}
               onPreview={() => setPeek(i)}
-              onToggleSaved={() =>
-                patch("items", i.id, {
-                  status: i.status === "planned" ? "idea" : "planned",
-                })
-              }
+              onToggleSaved={() => setPlanning(i)}
             />
           ))}
         </ul>
@@ -457,7 +470,16 @@ export function CategoryList({
             : undefined
         }
         onOpen={() => peek && open(peek)}
+        onPlan={() => {
+          setPlanning(peek);
+          setPeek(null);
+        }}
         onClose={() => setPeek(null)}
+      />
+      <PlanSheet
+        trip={trip}
+        item={planning}
+        onClose={() => setPlanning(null)}
       />
     </div>
   );
@@ -484,6 +506,7 @@ export function TripPanels({
         pill={placeName(trip)}
         onPill={() => go("trips/past")}
         line="What's it gonna be today?"
+      onSave={() => setSaving(true)}
         menu={[
           { label: "Save a link", onClick: () => setSaving(true) },
           { label: "Overview", onClick: () => go(`t/${trip.id}/overview`) },

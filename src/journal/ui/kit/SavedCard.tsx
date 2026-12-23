@@ -36,14 +36,24 @@ export function SavedCard({
       navigator.vibrate?.(10);
       onPreview();
     },
-    { threshold: 450, cancelOnMovement: 10, onStart: () => (previewed.current = false) },
+    {
+      threshold: 450,
+      cancelOnMovement: 10,
+      onStart: () => (previewed.current = false),
+    },
   );
   const planned = item.status === "planned";
   return (
     <li className="group relative flex items-center gap-3 py-2.5">
       {/* A thin line joins the pictures down the list, as in the day-list reference. */}
-      <span aria-hidden className="absolute bottom-0 top-0 w-px bg-ink/15 group-first:top-1/2 group-last:bottom-1/2" style={{ left: "calc(3rem + 0.75rem + 1.75rem)" }} />
-      <span className="w-12 shrink-0 text-right text-xs font-medium text-muted">{item.roughDay ? `Day ${item.roughDay}` : ""}</span>
+      <span
+        aria-hidden
+        className="absolute bottom-0 top-0 w-px bg-ink/15 group-first:top-1/2 group-last:bottom-1/2"
+        style={{ left: "calc(3rem + 0.75rem + 1.75rem)" }}
+      />
+      <span className="w-12 shrink-0 text-right text-xs font-medium text-muted">
+        {item.roughDay ? `Day ${item.roughDay}` : ""}
+      </span>
       <button
         {...bind()}
         onClick={() => {
@@ -53,9 +63,14 @@ export function SavedCard({
         className="flex min-h-14 min-w-0 flex-1 select-none items-center gap-3 text-left [-webkit-touch-callout:none]"
         aria-label={`${item.title}. Tap to open, press and hold to preview.`}
       >
-        <ItemPicture item={item} className="relative h-14 w-14 shrink-0 rounded-xl ring-4 ring-paper" />
+        <ItemPicture
+          item={item}
+          className="relative h-14 w-14 shrink-0 rounded-xl ring-4 ring-paper"
+        />
         <span className="min-w-0">
-          <span className="block truncate font-serif text-lg leading-snug">{item.title}</span>
+          <span className="block truncate font-serif text-lg leading-snug">
+            {item.title}
+          </span>
           <span className="flex items-center gap-2 text-xs text-muted">
             {category && <CategoryChip label={category} />}
             {place && <span className="truncate">{place}</span>}
@@ -65,10 +80,18 @@ export function SavedCard({
       <button
         onClick={onToggleSaved}
         aria-pressed={planned}
-        aria-label={planned ? `Planned: ${item.title}. Tap to undo.` : `Mark ${item.title} as planned`}
+        aria-label={
+          planned
+            ? `Planned: ${item.title}. Tap to move it or take it off the plan.`
+            : `Add ${item.title} to the plan`
+        }
         className="grid h-12 w-12 shrink-0 place-items-center rounded-full hover:bg-ink/5"
       >
-        <Icon icon={BookmarkSimpleIcon} size={22} weight={planned ? "fill" : "light"} />
+        <Icon
+          icon={BookmarkSimpleIcon}
+          size={22}
+          weight={planned ? "fill" : "light"}
+        />
       </button>
     </li>
   );
