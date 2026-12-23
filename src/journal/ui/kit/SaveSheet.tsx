@@ -3,11 +3,13 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useMemo, useState } from "react";
 import {
+  BookmarkSimpleIcon,
   CheckIcon,
   ClipboardTextIcon,
   LinkSimpleIcon,
   PlusIcon,
 } from "@phosphor-icons/react";
+import { motion } from "motion/react";
 import { capturePaste } from "../../capture";
 import { categoryPatch, tripCategories, type Category } from "../../categories";
 import { db, patch } from "../../db";
@@ -19,7 +21,12 @@ import { btnGhost, btnPrimary, input } from "../bits";
 import { go } from "../hooks";
 import { placeName } from "../PlacesCarousel";
 import { BottomSheet } from "./BottomSheet";
-import { CategoryIcon } from "./CategoryIcon";
+import { CategoryArt } from "./CategoryArt";
+
+/** Save form colours (Mahlet, 23 Dec: no mauve, no green): charcoal text, mauve buttons and picks, line drawings for categories. */
+const INK = "#1C1C1A";
+/** Buttons and the summary bar (Mahlet, 23 Dec: "Not black. Mauve"). */
+const MAUVE = "#8A6274";
 
 /**
  * The one Save button's sheet (Mahlet, 23 Dec): paste a link, pick the trip, and optionally a
@@ -125,34 +132,66 @@ export function SaveSheet({
     }
   }
 
-  const chip = (on: boolean) =>
-    `flex min-h-12 shrink-0 items-center gap-2 rounded-full border px-4 text-sm transition ${
+  const card =
+    "rounded-2xl bg-white p-4 shadow-[0_8px_20px_-14px_rgba(23,43,70,0.55)]";
+  const step = (n: number, label: string, extra?: string) => (
+    <p className="mb-2.5 flex items-baseline gap-2 text-sm font-semibold">
+      <span className="font-serif text-base" style={{ color: INK }}>
+        #{String(n).padStart(2, "0")}
+      </span>
+      {label}
+      {extra && (
+        <span className="font-normal" style={{ color: "var(--sj-trips-fg-soft)" }}>
+          {extra}
+        </span>
+      )}
+    </p>
+  );
+  const pill = (on: boolean) =>
+    `flex min-h-12 shrink-0 items-center gap-2 rounded-full border-2 px-4 text-sm font-medium transition ${
       on
-        ? "border-transparent bg-[var(--sj-accent)] text-[var(--sj-accent-fg)]"
-        : "border-ink/15 bg-white"
+        ? "border-[#8A6274] bg-[#8A6274] text-[#FFF9F3]"
+        : "border-white bg-white shadow-[0_6px_16px_-12px_rgba(23,43,70,0.5)]"
     }`;
+  const where =
+    chosenId === "new"
+      ? newName.trim() || "a new bucket list"
+      : chosen
+        ? placeName(chosen)
+        : "…";
 
   return (
     <BottomSheet
       open={open}
       onOpenChange={(o) => !o && close()}
+      linen
+      kicker={done ? "All set" : "Save"}
       title={done ? "Saved" : "Save a link"}
     >
       {done ? (
-        <div className="space-y-4">
-          <p className="flex items-center gap-2 text-[15px]">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--sj-accent)] text-[var(--sj-accent-fg)]">
-              <CheckIcon size={16} weight="bold" />
+        <div className="space-y-5">
+          <div className={`${card} flex items-center gap-3`}>
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#8A6274] text-[#FFF9F3]">
+              <CheckIcon size={20} weight="bold" />
             </span>
-            Saved to {placeName(done.trip)}
-            {done.cat ? ` · ${done.cat.label}` : " · uncategorised"}
-          </p>
+            <p className="text-[15px]">
+              Saved to <strong>{placeName(done.trip)}</strong>
+              {done.cat ? (
+                <>
+                  {" "}
+                  in <strong>{done.cat.label}</strong>
+                </>
+              ) : (
+                ", uncategorised"
+              )}
+            </p>
+          </div>
           <div className="flex gap-3">
-            <button className={btnGhost} onClick={reset}>
+            <button className={`${btnGhost} min-w-28`} onClick={reset}>
               Save another
             </button>
             <button
-              className={`${btnPrimary} flex-1`}
+              className={`${btnPrimary} flex-1 !bg-[#8A6274] !text-[#FFF9F3]`}
               onClick={() => {
                 const to = done.cat
                   ? `t/${done.trip.id}/cat/${encodeURIComponent(done.cat.id)}`
@@ -166,50 +205,49 @@ export function SaveSheet({
           </div>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-6">
           <div>
-            <label
-              htmlFor="save-link"
-              className="mb-1.5 block text-sm font-medium"
-            >
-              Link
-            </label>
-            <div className="flex gap-2">
+            {step(1, "Link")}
+            <div className={`${card} flex items-center gap-2 p-2 pl-4`}>
+              <LinkSimpleIcon size={18} className="shrink-0" style={{ color: INK }} />
+              <label htmlFor="save-link" className="sr-only">
+                Link
+              </label>
               <input
                 id="save-link"
-                className={input}
+                className="min-h-12 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-[var(--sj-trips-fg-soft)]"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="Paste from Instagram, TikTok, Maps or anywhere"
+                placeholder="Paste from Instagram, TikTok, Maps…"
                 inputMode="url"
                 autoComplete="off"
               />
               <button
                 type="button"
-                className={`${btnGhost} shrink-0 px-4`}
+                className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold"
+                style={{ background: MAUVE, color: "#FFF9F3" }}
                 onClick={pasteFromClipboard}
                 aria-label="Paste from clipboard"
               >
-                <ClipboardTextIcon size={18} />
+                <ClipboardTextIcon size={16} /> Paste
               </button>
             </div>
             {urls.length > 0 && (
-              <ul className="mt-2 space-y-1">
+              <ul className="mt-2 flex flex-wrap gap-1.5">
                 {urls.map((u) => (
                   <li
                     key={u}
-                    className="flex items-center gap-2 truncate text-sm text-muted"
+                    className="flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium"
+                    style={{ background: "rgba(28,28,26,0.07)", color: INK }}
                   >
-                    <LinkSimpleIcon size={14} className="shrink-0" />
-                    <span className="truncate">
-                      {linkKind(u) === "instagram"
-                        ? "Instagram"
-                        : linkKind(u) === "tiktok"
-                          ? "TikTok"
-                          : linkKind(u) === "google_maps"
-                            ? "Google Maps"
-                            : new URL(u).hostname}
-                    </span>
+                    <CheckIcon size={13} weight="bold" />
+                    {linkKind(u) === "instagram"
+                      ? "Instagram"
+                      : linkKind(u) === "tiktok"
+                        ? "TikTok"
+                        : linkKind(u) === "google_maps"
+                          ? "Google Maps"
+                          : new URL(u).hostname}
                   </li>
                 ))}
               </ul>
@@ -218,11 +256,11 @@ export function SaveSheet({
 
           {!fixedTrip && (
             <div>
-              <p className="mb-1.5 text-sm font-medium">Trip</p>
+              {step(2, "Trip")}
               <div
                 role="radiogroup"
                 aria-label="Trip"
-                className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {trips?.map((t) => (
                   <button
@@ -231,10 +269,10 @@ export function SaveSheet({
                     role="radio"
                     aria-checked={chosenId === t.id}
                     onClick={() => setTripId(t.id)}
-                    className={chip(chosenId === t.id)}
+                    className={pill(chosenId === t.id)}
                   >
                     {placeName(t)}
-                    <span className="text-xs opacity-70">
+                    <span className="text-xs opacity-75">
                       {isBucketList(t) ? "Bucket list" : "Trip"}
                     </span>
                   </button>
@@ -244,14 +282,14 @@ export function SaveSheet({
                   role="radio"
                   aria-checked={chosenId === "new"}
                   onClick={() => setTripId("new")}
-                  className={chip(chosenId === "new")}
+                  className={pill(chosenId === "new")}
                 >
-                  <PlusIcon size={14} /> New bucket list
+                  <PlusIcon size={14} weight="bold" /> New bucket list
                 </button>
               </div>
               {chosenId === "new" && (
                 <input
-                  className={`${input} mt-2`}
+                  className={`${input} mt-2 border-white bg-white shadow-[0_6px_18px_-14px_rgba(23,43,70,0.5)]`}
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Where? Like Lisbon"
@@ -262,74 +300,52 @@ export function SaveSheet({
           )}
 
           <div>
-            <p className="mb-1.5 text-sm font-medium">
-              Category{" "}
-              <span className="font-normal text-muted">(optional)</span>
-            </p>
+            {step(fixedTrip ? 2 : 3, "Category", "optional")}
             <div
               role="radiogroup"
               aria-label="Category"
-              className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="-mx-5 flex gap-2.5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
-              <button
-                type="button"
-                role="radio"
-                aria-checked={!catId}
-                onClick={() => setCatId(null)}
-                className={chip(!catId)}
-              >
-                None
-              </button>
+              <CatTile on={!catId} label="None" onClick={() => setCatId(null)} />
               {cats.map((c) => (
-                <button
+                <CatTile
                   key={c.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={catId === c.id}
+                  on={catId === c.id}
+                  label={c.label}
+                  id={c.id}
+                  icon={c.icon}
                   onClick={() => setCatId(c.id)}
-                  className={chip(catId === c.id)}
-                >
-                  <CategoryIcon
-                    icon={c.icon}
-                    size={18}
-                    weight={catId === c.id ? "regular" : "light"}
-                  />
-                  {c.label}
-                </button>
+                />
               ))}
             </div>
           </div>
 
           {/* What will happen, in plain words, so the chosen category is always in view. */}
-          <p className="rounded-2xl bg-[color-mix(in_srgb,var(--sj-olive)_10%,transparent)] px-4 py-3 text-sm">
-            Saving to{" "}
-            <strong>
-              {chosenId === "new"
-                ? newName.trim() || "a new bucket list"
-                : chosen
-                  ? placeName(chosen)
-                  : "…"}
-            </strong>
-            {cat ? (
-              <>
-                {" "}
-                in <strong>{cat.label}</strong>
-              </>
-            ) : (
-              ", uncategorised"
-            )}
-          </p>
+          <div
+            className="flex items-center gap-3 rounded-2xl px-4 py-3.5 text-[15px]"
+            style={{ background: MAUVE, color: "#FFF9F3" }}
+            aria-live="polite"
+          >
+            <BookmarkSimpleIcon size={20} weight="fill" className="shrink-0" />
+            <p>
+              Saving to <strong>{where}</strong>
+              {cat ? (
+                <>
+                  {" "}
+                  in <strong>{cat.label}</strong>
+                </>
+              ) : (
+                ", uncategorised"
+              )}
+            </p>
+          </div>
           {err && (
-            <p
-              role="alert"
-              className="text-sm"
-              style={{ color: "var(--sj-accent)" }}
-            >
+            <p role="alert" className="text-sm" style={{ color: "#8A6274" }}>
               {err}
             </p>
           )}
           <button
-            className={`${btnPrimary} w-full`}
+            className={`${btnPrimary} min-h-12 w-full !bg-[#8A6274] text-[15px] !text-[#FFF9F3]`}
             onClick={save}
             disabled={busy || !text.trim()}
           >
@@ -338,5 +354,45 @@ export function SaveSheet({
         </div>
       )}
     </BottomSheet>
+  );
+}
+
+/** A small card for a category with its line drawing; the picked one gets a light mauve fill, a mauve edge and a check. */
+function CatTile({
+  on,
+  label,
+  id,
+  icon,
+  onClick,
+}: {
+  on: boolean;
+  label: string;
+  id?: string;
+  icon?: string;
+  onClick: () => void;
+}) {
+  return (
+    <motion.button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      onClick={onClick}
+      whileTap={{ scale: 0.96 }}
+      className={`relative flex h-24 w-24 shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 shadow-[0_8px_18px_-12px_rgba(23,43,70,0.55)] ${on ? "border-[#8A6274] bg-[#F3EAEE]" : "border-white bg-white"}`}
+    >
+      {id && icon ? (
+        <CategoryArt id={id} icon={icon} size={34} color={MAUVE} />
+      ) : (
+        <span className="h-[34px]" aria-hidden />
+      )}
+      <span className="max-w-full truncate px-2 text-[13px] font-semibold">
+        {label}
+      </span>
+      {on && (
+        <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-[#8A6274] text-[#FFF9F3]">
+          <CheckIcon size={13} weight="bold" />
+        </span>
+      )}
+    </motion.button>
   );
 }

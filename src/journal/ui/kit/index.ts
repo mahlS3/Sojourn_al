@@ -3,6 +3,7 @@ export { raised, outline, btnAccent, btnOlive } from "./surface";
 export { EmptyState, LoadingState } from "./States";
 export { CategoryChip } from "./CategoryChip";
 export { CategoryIcon } from "./CategoryIcon";
+export { CategoryArt } from "./CategoryArt";
 export { Icon } from "./Icon";
 export { SegmentedTabs } from "./SegmentedTabs";
 export { SlantedBands, bandTone, type Band } from "./SlantedBands";
