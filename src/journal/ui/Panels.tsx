@@ -141,6 +141,7 @@ export function PanelScreen({
         activeSnapPoint={snap}
         setActiveSnapPoint={setSnap}
         direction="bottom"
+        handleOnly
       >
         <Drawer.Portal>
           <Drawer.Content
@@ -156,10 +157,15 @@ export function PanelScreen({
             <Drawer.Description className="sr-only">
               Drag up to see every category, down to see the picture.
             </Drawer.Description>
+            {/* Only this top strip drags the drawer (and a tap on it opens or lowers it), so a tap
+                on a panel is always a tap: on phones, letting the panels drag too swallowed taps. */}
             <Drawer.Handle
-              className="mx-auto mt-3 mb-1 h-1.5 w-11 shrink-0 rounded-full bg-white/50"
+              preventCycle={false}
+              className="relative flex !h-9 !w-full shrink-0 items-center justify-center !rounded-none !bg-transparent !opacity-100"
               aria-label={full ? "Pull down to see the picture" : "Pull up to see every category"}
-            />
+            >
+              <span className="h-1.5 w-11 rounded-full bg-white/60" aria-hidden />
+            </Drawer.Handle>
             <div className={`flex-1 ${full ? "overflow-y-auto" : "overflow-hidden"} [scrollbar-width:none]`}>
               <SlantedBands bands={panels} bottomPad={BAR} />
             </div>
