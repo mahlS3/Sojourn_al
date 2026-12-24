@@ -37,6 +37,7 @@ import {
 } from "./bits";
 import { go, usePlaces } from "./hooks";
 import { HoursChip } from "./kit/PlaceHours";
+import { Stars } from "./kit/Stars";
 
 type DayData = {
   items: Item[];
@@ -261,17 +262,17 @@ export default function DayView({
     >
       <div className="mb-4 flex items-end justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
             Day {String(dayNumber).padStart(2, "0")} · {prettyDate(day.date)}
           </p>
           <input
-            className="w-full bg-transparent font-serif text-3xl tracking-tight outline-none placeholder:text-ink/30"
+            className="w-full bg-transparent font-serif text-[1.55rem] tracking-tight outline-none placeholder:text-ink/30"
             value={day.title}
             placeholder="Name this day"
             onChange={(e) => patch("days", day.id, { title: e.target.value })}
           />
         </div>
-        <div className="flex shrink-0 gap-1">
+        <div className="hidden shrink-0 gap-1 lg:flex">
           <button
             className="rounded-full p-2 hover:bg-ink/5 disabled:opacity-30"
             onClick={onPrev}
@@ -339,8 +340,10 @@ export default function DayView({
             e.kind === "item" ? (
               <Fragment key={e.item.id}>
                 {legs.has(e.item.id) && (
-                  <li className="relative -my-1 pl-1 text-xs text-muted">
-                    ↓ {legs.get(e.item.id)}
+                  <li className="relative -my-1 flex gap-3 text-[11px] text-muted">
+                    <span className="w-11 shrink-0" />
+                    <span className="w-14 shrink-0" />
+                    <span>↓ {legs.get(e.item.id)}</span>
                   </li>
                 )}
                 <ItemRow
@@ -356,12 +359,15 @@ export default function DayView({
                 />
               </Fragment>
             ) : (
-              <li key={`p${idx}`} className="relative">
-                <span className="absolute -left-[22px] top-2 h-2.5 w-2.5 rounded-full border border-ink/30 bg-paper" />
-                <p className="mb-1 text-xs text-muted">
-                  {e.t ?? "No time"} · photos
-                </p>
-                <div className="grid grid-cols-4 gap-1.5">
+              <li key={`p${idx}`} className="relative flex gap-3 py-3">
+                <span className="w-11 shrink-0 pt-0.5 text-right text-[11px] font-medium tabular-nums text-muted">
+                  {e.t ?? ""}
+                </span>
+                <span className="relative flex w-14 shrink-0 justify-center" aria-hidden>
+                  <span className="absolute inset-y-[-12px] left-1/2 w-px -translate-x-1/2 bg-[var(--sj-accent)]/50" />
+                  <span className="relative mt-1 h-2.5 w-2.5 rounded-full border border-[var(--sj-accent)] bg-[var(--sj-trips-bg)]" />
+                </span>
+                <div className="grid min-w-0 flex-1 grid-cols-3 gap-1.5">
                   {e.media.map((m) => (
                     <PhotoTile key={m.id} media={m} />
                   ))}
@@ -560,13 +566,13 @@ export function ItemRow({
     <li
       className={`relative flex items-stretch gap-3 ${item.status === "skipped" ? "opacity-50" : ""}`}
     >
-      <span className="w-14 shrink-0 pt-6 text-right text-[12px] font-medium tabular-nums text-muted">
+      <span className="w-11 shrink-0 pt-5 text-right text-[11px] font-medium tabular-nums text-muted">
         {item.startTime ?? ""}
         {item.endTime && (
           <span className="block text-[11px] font-normal">{item.endTime}</span>
         )}
       </span>
-      <span className="relative flex w-16 shrink-0 flex-col items-center">
+      <span className="relative flex w-14 shrink-0 flex-col items-center">
         <span
           className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[var(--sj-accent)]/50"
           aria-hidden
@@ -575,12 +581,12 @@ export function ItemRow({
           {photos[0] ? (
             <Thumb
               mediaId={photos[0].id}
-              className="h-16 w-16 rounded-2xl shadow-sm"
+              className="h-14 w-14 rounded-2xl shadow-sm"
             />
           ) : (
             <ItemPicture
               item={item}
-              className="h-16 w-16 rounded-2xl bg-white shadow-sm"
+              className="h-14 w-14 rounded-2xl bg-white shadow-sm"
             />
           )}
           {flagged && (
@@ -593,13 +599,13 @@ export function ItemRow({
       </span>
       <button
         onClick={() => go(`t/${trip.id}/i/${item.id}`)}
-        className="min-w-0 flex-1 border-b border-ink/10 py-4 text-left"
+        className="min-w-0 flex-1 border-b border-ink/10 py-3.5 text-left"
       >
-        <p className="font-serif text-[17px] leading-snug">{item.title}</p>
+        <p className="font-serif text-[15px] leading-snug">{item.title}</p>
         {place &&
           place.name.trim().toLowerCase() !==
             item.title.trim().toLowerCase() && (
-            <p className="mt-0.5 truncate text-sm text-muted">{place.name}</p>
+            <p className="mt-0.5 truncate text-[13px] text-muted">{place.name}</p>
           )}
         {date && place && (
           <div className="mt-1.5">
@@ -618,6 +624,7 @@ export function ItemRow({
               {item.hardTimeChecked ? "time checked" : "hard time"}
             </span>
           )}
+          {!!review?.rating && <Stars value={review.rating} size={11} />}
           {review?.verdict && (
             <span>
               {review.verdict === "go_back"
@@ -636,7 +643,7 @@ export function ItemRow({
         </div>
       </button>
       <span
-        className="flex items-start pt-5 text-[var(--sj-accent)]"
+        className="flex items-start pt-4 text-[var(--sj-accent)]"
         aria-hidden
       >
         <BookmarkSimpleIcon

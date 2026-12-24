@@ -1,5 +1,8 @@
 "use client";
 
+import { Stars } from "./Stars";
+import { useRatings } from "../itinerary/data";
+
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import { PlusIcon } from "@phosphor-icons/react";
@@ -36,6 +39,7 @@ export function AddFromSaved({
         .sort((a, b) => b.createdAt - a.createdAt),
     [trip.id],
   );
+  const ratings = useRatings(trip.id);
   const [filter, setFilter] = useState("all");
   const catOf = (i: Item) => itemCategory(i, cats);
   const shown =
@@ -110,6 +114,7 @@ export function AddFromSaved({
                         <CategoryArt id={catOf(i)!.id} icon={catOf(i)!.icon} size={14} />
                       )}
                       {catOf(i)?.label ?? "Not sorted"}
+                      {!!ratings?.get(i.id) && <Stars value={ratings.get(i.id)!} size={11} />}
                     </span>
                   </span>
                   <span

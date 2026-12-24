@@ -34,6 +34,10 @@ import { placeName } from "./PlacesCarousel";
 import { categoryById, tripCategories } from "../categories";
 import TripInfo from "./TripInfo";
 import TripSettings from "./TripSettings";
+import { readLayout, saveLayout, useDayCovers, type ItinLayout } from "./itinerary/data";
+import { WheelView } from "./itinerary/WheelView";
+import { HighlightsView } from "./itinerary/HighlightsView";
+import { SegmentedTabs } from "./kit/SegmentedTabs";
 import { go, useDays, useTrip } from "./hooks";
 
 export default function TripShell({ route }: { route: string[] }) {
@@ -42,6 +46,9 @@ export default function TripShell({ route }: { route: string[] }) {
   const days = useDays(tripId);
   const [captureOpen, setCaptureOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Itinerary layout: Sideways (one day at a time), Wheel, or Highlights for a trip that's over.
+  const [layoutPick, setLayoutPick] = useState<ItinLayout | null>(null);
+  const covers = useDayCovers(tripId, days);
   // Leaving the page (a link or the phone's back button) closes the save form.
   useEffect(() => {
     const shut = () => setSaving(false);
@@ -118,6 +125,21 @@ export default function TripShell({ route }: { route: string[] }) {
     ? days.find((d) => d.date === currentDate)
     : undefined;
   const dayIndex = day ? days.indexOf(day) : -1;
+  const ended = !!trip.endDate && trip.endDate < todayIn(trip.timeZone);
+  const layout: ItinLayout = layoutPick ?? readLayout(ended);
+  const setLayout = (v: ItinLayout) => {
+    saveLayout(v);
+    setLayoutPick(v);
+  };
+  const openDay = (date: string) => {
+    setLayoutPick("sideways");
+    go(`t/${trip.id}/d/${date}`, true);
+  };
+  const layoutOptions: { key: ItinLayout; label: string }[] = [
+    ...(ended ? [{ key: "highlights" as const, label: "Highlights" }] : []),
+    { key: "wheel", label: "Wheel" },
+    { key: "sideways", label: "Sideways" },
+  ];
 
   const bucket = isBucketList(trip);
   const planPath = bucket
@@ -331,8 +353,8 @@ export default function TripShell({ route }: { route: string[] }) {
           />
         </header>
         <div
-          className={`sticky top-0 z-30 backdrop-blur ${section === "plan" || section === "days" ? "" : "bg-paper/95"}`}
-          style={section === "plan" || section === "days" ? { background: "var(--sj-trips-bg)" } : undefined}
+          className={`sticky top-0 z-30 backdrop-blur ${section === "plan" || section === "days" || section === "d" ? "" : "bg-paper/95"}`}
+          style={section === "plan" || section === "days" || section === "d" ? { background: "var(--sj-trips-bg)" } : undefined}
         >
           {subTabs && (
             <div
@@ -354,6 +376,17 @@ export default function TripShell({ route }: { route: string[] }) {
             </div>
           )}
           {section === "d" && (
+            <div className="px-4 pb-2 lg:px-0">
+              <SegmentedTabs
+                label="Itinerary layout"
+                tone="olive"
+                options={layoutOptions}
+                value={layout}
+                onChange={setLayout}
+              />
+            </div>
+          )}
+          {section === "d" && layout === "sideways" && (
             <div className="lg:hidden">
               <WeekStrip
                 days={days}
@@ -364,7 +397,7 @@ export default function TripShell({ route }: { route: string[] }) {
               />
             </div>
           )}
-          {section === "d" && (
+          {section === "d" && layout === "sideways" && (
             <div className="hidden lg:block">
               <DayStrip
                 stripRef={stripRef}
@@ -380,9 +413,16 @@ export default function TripShell({ route }: { route: string[] }) {
 
         <main
           className="flex-1 px-4 pb-44 pt-4 lg:px-0 lg:pb-16 lg:pt-6"
-          style={section === "plan" || section === "days" ? { background: "var(--sj-trips-bg)" } : undefined}
+          style={section === "d" && layout === "highlights" ? { background: "#1C1C1A" } : section === "plan" || section === "days" || section === "d" ? { background: "var(--sj-trips-bg)" } : undefined}
         >
-          {section === "d" && day && (
+          {section === "d" && layout !== "sideways" && covers && (
+            layout === "wheel" ? (
+              <WheelView trip={trip} covers={covers} onOpenDay={openDay} />
+            ) : (
+              <HighlightsView trip={trip} covers={covers} onOpenDay={openDay} />
+            )
+          )}
+          {section === "d" && layout === "sideways" && day && (
             <DayView
               trip={trip}
               day={day}

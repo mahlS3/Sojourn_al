@@ -39,17 +39,27 @@ export function WeekStrip({
     current ??
     (today && first && last && today >= first && today <= last ? today : first);
   const [week, setWeek] = useState(() => (anchor ? mondayOf(anchor) : null));
+  // The week follows the chosen day, so the arrows (which move a day) can cross into the next week.
+  const [seen, setSeen] = useState(current);
+  if (current !== seen) {
+    setSeen(current);
+    if (current) setWeek(mondayOf(current));
+  }
   if (!week || !first || !last) return null;
   const byDate = new Map(days.map((d) => [d.date, d]));
   const dates = Array.from({ length: 7 }, (_, i) => addDays(week, i));
   const mid = dateParts(dates[3]);
-  const canBack = mondayOf(first) < week;
-  const canNext = addDays(week, 7) <= last;
+  // The arrows move one day (Mahlet, 24 Dec); with no day chosen yet they move a week.
+  const at = current ? days.findIndex((d) => d.date === current) : -1;
+  const canBack = at >= 0 ? at > 0 : mondayOf(first) < week;
+  const canNext = at >= 0 ? at < days.length - 1 : addDays(week, 7) <= last;
+  const back = () => (at >= 0 ? onPick(days[at - 1]) : setWeek(addDays(week, -7)));
+  const next = () => (at >= 0 ? onPick(days[at + 1]) : setWeek(addDays(week, 7)));
   return (
     <div className="px-4 pt-1 pb-3">
       <div className="mb-2 flex items-center justify-between">
         <p
-          className="font-serif text-[1.65rem] leading-none"
+          className="font-serif text-[1.35rem] leading-none"
           style={{ color: "var(--sj-trips-fg)" }}
         >
           {MONTH_LONG[mid.mo]}
@@ -62,8 +72,8 @@ export function WeekStrip({
             type="button"
             className="grid h-12 w-12 place-items-center rounded-full disabled:opacity-25"
             disabled={!canBack}
-            onClick={() => setWeek(addDays(week, -7))}
-            aria-label="Previous week"
+            onClick={back}
+            aria-label={at >= 0 ? "Previous day" : "Previous week"}
           >
             <CaretLeftIcon size={18} />
           </button>
@@ -71,8 +81,8 @@ export function WeekStrip({
             type="button"
             className="grid h-12 w-12 place-items-center rounded-full disabled:opacity-25"
             disabled={!canNext}
-            onClick={() => setWeek(addDays(week, 7))}
-            aria-label="Next week"
+            onClick={next}
+            aria-label={at >= 0 ? "Next day" : "Next week"}
           >
             <CaretRightIcon size={18} />
           </button>
@@ -97,7 +107,7 @@ export function WeekStrip({
                 className="flex w-full flex-col items-center gap-1 disabled:opacity-25"
               >
                 <span className="text-[11px] text-muted">{LETTERS[i]}</span>
-                <span className="relative grid h-11 w-11 place-items-center">
+                <span className="relative grid h-10 w-10 place-items-center">
                   {on && (
                     <motion.span
                       layoutId="week-strip-dot"
@@ -110,7 +120,7 @@ export function WeekStrip({
                     />
                   )}
                   <span
-                    className={`relative font-serif text-lg tabular-nums ${on ? "text-[var(--sj-accent-fg)]" : date === today ? "underline decoration-[var(--sj-accent)] underline-offset-4" : ""}`}
+                    className={`relative font-serif text-[16px] tabular-nums ${on ? "text-[var(--sj-accent-fg)]" : date === today ? "underline decoration-[var(--sj-accent)] underline-offset-4" : ""}`}
                   >
                     {dateParts(date).d}
                   </span>
