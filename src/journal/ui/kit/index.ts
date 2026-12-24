@@ -26,3 +26,4 @@ export { AddFromSaved } from "./AddFromSaved";
 export { QuickSave, SavedNote, type SavedTo } from "./QuickSave";
 export { DocCard, DocIcon, MineTag } from "./DocCard";
 export { Toggle } from "./Toggle";
+export { HoursChip, PlaceInfo, usePlaceDetails } from "./PlaceHours";

@@ -12,6 +12,7 @@ import { addPlace, OWNER } from "../trip";
 import { ITEM_STATUSES, type Day, type Item, type Trip, type Verdict } from "../types";
 import { KIND_LABEL, STATUS_LABEL, Thumb, btnGhost, input, label } from "./bits";
 import { go } from "./hooks";
+import { PlaceInfo } from "./kit/PlaceHours";
 
 export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId: string; days: Day[] }) {
   const data = useLiveQuery(async () => {
@@ -331,6 +332,17 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
                 </li>
               </ul>
             )}
+          </div>
+        )}
+        {place && place.lat != null && (
+          <div className="mt-3">
+            <PlaceInfo
+              place={place}
+              date={days.find((d) => d.id === item.dayId)?.date ?? null}
+              time={item.startTime}
+              country={trip.destination?.countryCode}
+              onMove={(t) => set({ startTime: t })}
+            />
           </div>
         )}
       </div>

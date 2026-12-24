@@ -46,3 +46,18 @@ export function fetchRate(from: string, to: string, date?: string) {
   const qs = new URLSearchParams({ from, to, ...(date ? { date } : {}) });
   return getJ<{ rate: number; date: string; source: string }>(`/api/fx?${qs}`);
 }
+
+export type PlaceDetails = import("@/lib/osm-details").PlaceDetails;
+
+/** Hours, website and phone from OpenStreetMap, kept on the phone for two weeks so the map isn't asked twice. */
+export async function placeDetails(p: { id: string; name: string; lat: number | null; lng: number | null }): Promise<PlaceDetails | null | "none"> {
+  if (p.lat == null || p.lng == null) return "none";
+  const { db } = await import("./db");
+  const key = `pd:${p.id}:${p.lat.toFixed(4)},${p.lng.toFixed(4)}`;
+  const hit = (await db().meta.get(key))?.value as { at: number; details: PlaceDetails | null } | undefined;
+  if (hit && Date.now() - hit.at < 14 * 86400_000) return hit.details ?? "none";
+  const r = await getJ<{ details: PlaceDetails | null }>(`/api/place-details?${new URLSearchParams({ lat: String(p.lat), lng: String(p.lng), name: p.name })}`);
+  if (!r) return hit ? (hit.details ?? "none") : null; // offline or the map is busy: use an old answer if there is one
+  await db().meta.put({ key, value: { at: Date.now(), details: r.details } });
+  return r.details ?? "none";
+}

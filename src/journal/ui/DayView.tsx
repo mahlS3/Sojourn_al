@@ -36,6 +36,7 @@ import {
   money,
 } from "./bits";
 import { go, usePlaces } from "./hooks";
+import { HoursChip } from "./kit/PlaceHours";
 
 type DayData = {
   items: Item[];
@@ -351,6 +352,7 @@ export default function DayView({
                   photos={photosByItem.get(e.item.id) ?? []}
                   review={reviews.get(e.item.id)}
                   cost={costs.find((c) => c.itemId === e.item.id)}
+                  date={day.date}
                 />
               </Fragment>
             ) : (
@@ -538,6 +540,7 @@ export function ItemRow({
   photos,
   review,
   cost,
+  date,
 }: {
   trip: Trip;
   item: Item;
@@ -545,6 +548,8 @@ export function ItemRow({
   photos: Media[];
   review?: Review;
   cost?: Cost;
+  /** The day's date, so the row can say if the place is closed then. */
+  date?: string | null;
 }) {
   const flagged =
     item.status === "needs_confirming" ||
@@ -596,6 +601,11 @@ export function ItemRow({
             item.title.trim().toLowerCase() && (
             <p className="mt-0.5 truncate text-sm text-muted">{place.name}</p>
           )}
+        {date && place && (
+          <div className="mt-1.5">
+            <HoursChip place={place} date={date} time={item.startTime} country={trip.destination?.countryCode} />
+          </div>
+        )}
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
           {item.status !== "planned" && item.status !== "done" && (
             <StatusPill status={item.status} />
