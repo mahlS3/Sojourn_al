@@ -1,14 +1,8 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import {
-  BookOpen,
-  FileDown,
-  Link2,
-  MapPinned,
-  Plus,
-  Route,
-} from "lucide-react";
+import { BookOpen, Plus, Route } from "lucide-react";
+import { DotsThreeIcon, DownloadSimpleIcon, MapTrifoldIcon, PathIcon, PlusIcon } from "@phosphor-icons/react";
 import { useCallback, useState } from "react";
 import { db } from "../db";
 import { createTrail, trailStops } from "../trails";
@@ -22,6 +16,7 @@ import { go, useRoute } from "./hooks";
 import PlacesCarousel, { favouritesFirst, placeName } from "./PlacesCarousel";
 import {
   BlurBackdrop,
+  BottomSheet,
   EmptyState,
   QuickSave,
   BucketAdd,
@@ -97,6 +92,7 @@ export default function TripsList() {
   const [seeAll, setSeeAll] = useState(false);
   const [saving, setSaving] = useState(false);
   const [quickSaved, setQuickSaved] = useState<SavedTo | null>(null);
+  const [more, setMore] = useState(false);
   const [added, setAdded] = useState<{ text: string; tripId: string } | null>(null);
   // The photo of the card in the middle of the carousel fills the blurred backdrop.
   const [focusPhoto, setFocusPhoto] = useState<string | null>(null);
@@ -164,7 +160,28 @@ export default function TripsList() {
             </p>
             <h1 className="font-serif text-4xl tracking-tight">Trips</h1>
           </div>
-          <div className="flex items-center">
+          <div className="flex items-center gap-1">
+            <button
+              aria-label="More"
+              onClick={() => setMore(true)}
+              className="grid h-12 w-12 place-items-center rounded-full"
+            >
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-card shadow-sm" style={{ border: "1px solid var(--sj-outline)" }}>
+                <DotsThreeIcon size={22} weight="bold" />
+              </span>
+            </button>
+            <button
+              aria-label="New trip"
+              onClick={() => {
+                setStartDated(past);
+                setOpen(true);
+              }}
+              className="grid h-12 w-12 place-items-center rounded-full"
+            >
+              <span className="grid h-10 w-10 place-items-center rounded-full text-white shadow-sm" style={{ background: "var(--sj-olive)" }}>
+                <PlusIcon size={20} weight="bold" />
+              </span>
+            </button>
             <ProfileButton />
           </div>
         </header>
@@ -352,25 +369,20 @@ export default function TripsList() {
           </section>
         )}
 
-        <div className="mt-8 flex flex-col gap-3 text-ink sm:grid sm:grid-cols-2">
-          <button
-            className={btnOlive}
-            onClick={() => {
-              // From the Bucket list tab it starts as Someday; from Past trips, with dates.
-              setStartDated(past);
-              setOpen(true);
-            }}
-          >
-            <Plus size={18} /> New trip
-          </button>
+      </div>
+      <SaveSheet open={saving} onClose={() => setSaving(false)} />
+      <BottomSheet open={more} onOpenChange={setMore} title="More" linen>
+        <div className="space-y-2.5 pb-2">
           {naming ? (
             <form
               className="flex gap-2"
               onSubmit={async (e) => {
                 e.preventDefault();
+                if (!trailName.trim()) return;
                 const t = await createTrail(trailName);
                 setNaming(false);
                 setTrailName("");
+                setMore(false);
                 go(`trail/${t.id}`);
               }}
             >
@@ -385,32 +397,25 @@ export default function TripsList() {
               <button className={btnGhost}>Start</button>
             </form>
           ) : (
-            <button className={btnGhost} onClick={() => setNaming(true)}>
-              <Route size={16} /> New trail
-            </button>
+            <MoreRow icon={<PathIcon size={24} weight="duotone" color="var(--sj-olive)" />} title="New trail" sub="Link trips into one route" onClick={() => setNaming(true)} />
           )}
-          <button className={btnGhost} onClick={() => setSaving(true)}>
-            <Link2 size={16} /> Save a link
-          </button>
-          <button className={btnGhost} onClick={() => go("import")}>
-            <FileDown size={16} /> Import all my saved posts
-          </button>
+          <MoreRow icon={<DownloadSimpleIcon size={24} weight="duotone" color="var(--sj-olive)" />} title="Import saved posts" sub="From Instagram or TikTok" onClick={() => go("import")} />
           {!!trips?.length && (
-            <button className={btnGhost} onClick={() => go("places")}>
-              <MapPinned size={16} /> Map of everything I saved
-            </button>
+            <MoreRow icon={<MapTrifoldIcon size={24} weight="duotone" color="var(--sj-olive)" />} title="Map of everything I saved" sub="All your saves on one map" onClick={() => go("places")} />
           )}
-          {!trips?.some(
-            (t) => t.title === "Bangkok" && t.startDate === "2026-12-01",
-          ) && (
-            <button className={btnGhost} onClick={loadTest} disabled={busy}>
-              <BookOpen size={16} />{" "}
-              {busy ? "Loading…" : "Load the Bangkok test trip"}
-            </button>
+          {!trips?.some((t) => t.title === "Bangkok" && t.startDate === "2026-12-01") && (
+            <MoreRow
+              icon={<BookOpen size={22} style={{ color: "var(--sj-olive)" }} />}
+              title={busy ? "Loading…" : "Load the Bangkok test trip"}
+              sub="A sample trip to try things out"
+              onClick={() => {
+                setMore(false);
+                void loadTest();
+              }}
+            />
           )}
         </div>
-      </div>
-      <SaveSheet open={saving} onClose={() => setSaving(false)} />
+      </BottomSheet>
       {open && (
         <NewTripFlow
           key={`${startDated}`}
@@ -472,5 +477,17 @@ function Welcome({
         </button>
       </section>
     </main>
+  );
+}
+
+function MoreRow({ icon, title, sub, onClick }: { icon: React.ReactNode; title: string; sub: string; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className={`${raised} flex w-full items-center gap-3 px-4 py-3 text-left`}>
+      {icon}
+      <span className="min-w-0">
+        <span className="block font-semibold">{title}</span>
+        <span className="block text-sm" style={{ color: "var(--sj-trips-fg-soft)" }}>{sub}</span>
+      </span>
+    </button>
   );
 }

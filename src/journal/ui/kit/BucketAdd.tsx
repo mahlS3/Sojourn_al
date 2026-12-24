@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { addIdea, flagOf, listForPlace, parseAdd } from "../../bucket-add";
 import { fetchPreview } from "../../capture";
+import { COUNTRIES, countryByCode } from "../../countries";
 import { searchDestinations, type PlaceHit } from "../../services";
 import type { LinkPreview } from "../../types";
 
@@ -15,14 +16,48 @@ const chipOff = "inline-flex items-center gap-1.5 rounded-full border border-das
 
 const placeLabel = (h: PlaceHit) => [h.name, h.country && h.country !== h.name ? h.country : null].filter(Boolean).join(", ");
 
-/** Search places as the person types, a moment after they stop. */
+/** Places travellers search for most, ranked first. Coordinates are looked up when one is picked. */
+const POPULAR: [string, string][] = [
+  ["Bangkok", "TH"], ["Bali", "ID"], ["Paris", "FR"], ["London", "GB"], ["Tokyo", "JP"], ["Kyoto", "JP"], ["Osaka", "JP"], ["Seoul", "KR"],
+  ["Lisbon", "PT"], ["Porto", "PT"], ["Rome", "IT"], ["Florence", "IT"], ["Venice", "IT"], ["Barcelona", "ES"], ["Madrid", "ES"], ["Seville", "ES"],
+  ["Amsterdam", "NL"], ["Berlin", "DE"], ["Prague", "CZ"], ["Vienna", "AT"], ["Budapest", "HU"], ["Istanbul", "TR"], ["Athens", "GR"], ["Santorini", "GR"],
+  ["Dubai", "AE"], ["Marrakesh", "MA"], ["Cairo", "EG"], ["Cape Town", "ZA"], ["Zanzibar", "TZ"], ["Nairobi", "KE"], ["Addis Ababa", "ET"],
+  ["New York", "US"], ["Los Angeles", "US"], ["San Francisco", "US"], ["Mexico City", "MX"], ["Cancún", "MX"], ["Rio de Janeiro", "BR"], ["Buenos Aires", "AR"],
+  ["Singapore", "SG"], ["Hong Kong", "HK"], ["Hanoi", "VN"], ["Ho Chi Minh City", "VN"], ["Chiang Mai", "TH"], ["Phuket", "TH"], ["Kuala Lumpur", "MY"],
+  ["Sydney", "AU"], ["Melbourne", "AU"], ["Reykjavík", "IS"], ["Edinburgh", "GB"], ["Dublin", "IE"],
+];
+
+/** Popular places, capitals and countries that start with the words typed, so "Bang" offers Bangkok before Banga. */
+function knownPlaces(q: string): PlaceHit[] {
+  const n = q.trim().toLowerCase();
+  if (n.length < 2) return [];
+  const out: PlaceHit[] = [];
+  const fold = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  for (const [name, code] of POPULAR) {
+    const c = countryByCode(code);
+    if (c && fold(name).startsWith(fold(n)) && c.lat != null && c.lng != null)
+      out.push({ name, area: c.name, lat: c.lat, lng: c.lng, country: c.name, countryCode: c.code, kind: "capital" });
+  }
+  for (const c of COUNTRIES) {
+    if (c.capital?.toLowerCase().startsWith(n) && c.lat != null && c.lng != null && !out.some((o) => o.name === c.capital))
+      out.push({ name: c.capital, area: c.name, lat: c.lat, lng: c.lng, country: c.name, countryCode: c.code, kind: "capital" });
+    if (c.name.toLowerCase().startsWith(n) && c.lat != null && c.lng != null)
+      out.push({ name: c.name, area: null, lat: c.lat, lng: c.lng, country: c.name, countryCode: c.code, kind: "country" });
+  }
+  return out.slice(0, 3);
+}
+
+/** Search places as the person types, a moment after they stop. Well-known places come first. */
 function usePlaceSearch(q: string | null) {
   const [res, setRes] = useState<{ q: string; hits: PlaceHit[] } | null>(null);
   useEffect(() => {
     if (!q || q.trim().length < 2) return;
     let live = true;
     const t = setTimeout(async () => {
-      const hits = (await searchDestinations(q)) ?? [];
+      const known = knownPlaces(q);
+      const found = (await searchDestinations(q)) ?? [];
+      const seen = new Set(known.map((h) => `${h.name.toLowerCase()}|${h.countryCode}`));
+      const hits = [...known, ...found.filter((h) => !seen.has(`${h.name.toLowerCase()}|${h.countryCode}`))];
       if (live) setRes({ q, hits: hits.slice(0, 4) });
     }, 300);
     return () => {
@@ -45,6 +80,15 @@ export function BucketAdd({ onAdded }: { onAdded: (msg: { text: string; tripId: 
   const [preview, setPreview] = useState<{ url: string; p: LinkPreview | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const whereRef = useRef<HTMLInputElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(true);
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", down);
+    return () => document.removeEventListener("pointerdown", down);
+  }, []);
 
   const parsed = parseAdd(text);
   // What to look up: the words after "in" when there are some, the whole text otherwise, nothing for a link alone.
@@ -69,8 +113,16 @@ export function BucketAdd({ onAdded }: { onAdded: (msg: { text: string; tripId: 
     setPreview(null);
   }
 
-  async function addPlace(h: PlaceHit) {
+  /** A capital from the country list carries the country's middle point; find the city itself. */
+  async function exact(h: PlaceHit): Promise<PlaceHit> {
+    if (h.kind !== "capital") return h;
+    const found = (await searchDestinations(`${h.name}, ${h.country}`)) ?? [];
+    return found.find((f) => f.countryCode === h.countryCode) ?? h;
+  }
+
+  async function addPlace(picked: PlaceHit) {
     setBusy(true);
+    const h = await exact(picked);
     const { trip, made } = await listForPlace(h);
     setBusy(false);
     reset();
@@ -91,18 +143,21 @@ export function BucketAdd({ onAdded }: { onAdded: (msg: { text: string; tripId: 
   const ideaText = parsed.where && !where ? parsed.what : parsed.what;
 
   return (
-    <div className="space-y-2.5">
+    <div ref={boxRef} className="relative z-30">
       <div className="relative">
         <input
           className={`${field} pr-11`}
           placeholder="Add a place, an idea or a link"
           aria-label="Add to your bucket list"
           value={text}
+          onFocus={() => setOpen(true)}
           onChange={(e) => {
             setText(e.target.value);
             setWhere(null);
+            setOpen(true);
           }}
           onKeyDown={(e) => {
+            if (e.key === "Escape") setOpen(false);
             if (e.key === "Enter" && hasIdea && !busy) {
               e.preventDefault();
               void addIt();
@@ -117,14 +172,14 @@ export function BucketAdd({ onAdded }: { onAdded: (msg: { text: string; tripId: 
       </div>
 
       <AnimatePresence initial={false}>
-        {text.trim().length > 1 && (
+        {open && text.trim().length > 1 && (
           <motion.div
             key="panel"
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18 }}
-            className="overflow-hidden rounded-2xl border border-[var(--sj-outline)] bg-white text-[var(--sj-trips-fg)] shadow-[0_6px_18px_-12px_rgba(23,43,70,0.35)]"
+            className="absolute inset-x-0 top-full mt-2 max-h-[60dvh] overflow-y-auto rounded-2xl border border-[var(--sj-outline)] bg-white text-[var(--sj-trips-fg)] shadow-[0_18px_40px_-14px_rgba(23,43,70,0.45)]"
           >
             {preview?.url === parsed.url && parsed.url && (
               <div className="flex items-center gap-3 border-b border-[var(--sj-outline)] p-3">
@@ -179,8 +234,8 @@ export function BucketAdd({ onAdded }: { onAdded: (msg: { text: string; tripId: 
                     <button
                       className={row}
                       disabled={busy}
-                      onClick={() => {
-                        setWhere(h);
+                      onClick={async () => {
+                        setWhere(await exact(h));
                         setAskWhere(false);
                       }}
                     >
