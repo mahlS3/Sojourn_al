@@ -130,6 +130,7 @@ body {
   --sj-dark-fg-soft: #A9ADB7;
   /* Slanted panels: sampled from the green reference, top to bottom. White text passes 4.5:1 on all. */
   --sj-panel-top: #3C5734;
+  --sj-drawer: #2C4226;      /* deeper olive under the trip picture, for contrast (Mahlet, 24 Dec) */
   --sj-panel-1: #617D57;
   --sj-panel-2: #526D4A;
   --sj-panel-3: #41583B;

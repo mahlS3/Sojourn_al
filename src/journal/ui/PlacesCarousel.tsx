@@ -1,5 +1,7 @@
 "use client";
 
+import { sceneFor, tripArt } from "../trip-art";
+
 import useEmblaCarousel from "embla-carousel-react";
 import { useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -129,7 +131,14 @@ export default function PlacesCarousel({ trips, onCurrent }: { trips: Trip[]; on
                   sub={bucket ? "Bucket list" : `${prettyDate(t.startDate, false)} – ${prettyDate(t.endDate, false)}`}
                   active={on}
                   favourite={!!t.favourite}
-                  picture={t.coverMediaId ? <Thumb mediaId={t.coverMediaId} size="preview" className="h-full w-full" /> : undefined}
+                  picture={
+                    t.coverMediaId ? (
+                      <Thumb mediaId={t.coverMediaId} size="preview" className="h-full w-full" />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element -- an inline SVG drawing
+                      <img src={tripArt(sceneFor(t), t.id, t.destination?.countryCode)} alt="" aria-hidden className="h-full w-full object-cover object-bottom" draggable={false} />
+                    )
+                  }
                   onOpen={() => (on ? go(`t/${t.id}`) : api?.scrollTo(i))}
                   onFavourite={() => void toggleFavourite(t)}
                 />

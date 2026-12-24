@@ -21,7 +21,7 @@ import {
 } from "../categories";
 import { db } from "../db";
 import type { Item, Trip } from "../types";
-import { Thumb, btnGhost, btnPrimary, input } from "./bits";
+import { btnGhost, btnPrimary, input } from "./bits";
 import { go } from "./hooks";
 import {
   CategoryGrid,
@@ -37,6 +37,7 @@ import {
 } from "./kit";
 import { placeName } from "./PlacesCarousel";
 import { PHOTOS } from "../photos";
+import { GROUND, sceneFor, tripArt } from "../trip-art";
 
 export { CategoryIcon };
 
@@ -78,7 +79,8 @@ export function PanelScreen({
   panels: Panel[];
 }) {
   const [editing, setEditing] = useState(false);
-  const pic = templatePicture(trip.id);
+  // Mahlet, 24 Dec: no photo on top, an illustration of the place instead (style A, with buildings).
+  const art = tripArt(sceneFor(trip), trip.id, trip.destination?.countryCode);
   const BAR = 76; // our bottom bar
   const TOP = 76; // room kept above the open drawer for the back and Edit buttons
   // Where the drawer rests: the first band and the next one peeking, as before (32vw of slant
@@ -92,7 +94,7 @@ export function PanelScreen({
   const [snap, setSnap] = useState<number | string | null>(snaps[0]);
   const full = snap === 1;
   return (
-    <div className="fixed inset-0 z-20 mx-auto max-w-md overflow-hidden text-white" style={{ background: "var(--sj-panel-top)" }}>
+    <div className="fixed inset-0 z-20 mx-auto max-w-md overflow-hidden text-white" style={{ background: GROUND }}>
       {/* The picture fills the screen behind the drawer. */}
       <motion.div
         className="absolute inset-0"
@@ -104,12 +106,16 @@ export function PanelScreen({
         }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
-        {trip.coverMediaId ? (
-          <Thumb mediaId={trip.coverMediaId} size="preview" className="h-full w-full" alt={pill} />
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={pic.url} alt={pic.alt} className="h-full w-full object-cover" draggable={false} />
-        )}
+        {/* The picture ends in light ground just above where the drawer rests, so the two stand apart. */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- an inline SVG drawing */}
+        <img
+          src={art}
+          alt=""
+          aria-hidden
+          className="absolute inset-x-0 top-0 w-full object-cover object-bottom"
+          style={{ height: `calc(100dvh - ${peek - BAR}px + 40px)` }}
+          draggable={false}
+        />
       </motion.div>
 
       {/* Back and Edit stay at the top, above the picture and the open drawer. */}
@@ -148,7 +154,7 @@ export function PanelScreen({
             className="fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-md flex-col overflow-hidden rounded-t-[28px] text-white shadow-[0_-10px_28px_-10px_rgba(0,0,0,0.55)] outline-none"
             style={{
               height: `calc(100dvh - ${TOP}px)`,
-              background: "var(--sj-panel-top)",
+              background: "var(--sj-drawer)",
               ["--s" as string]: "32vw",
             }}
             onOpenAutoFocus={(e) => e.preventDefault()}
