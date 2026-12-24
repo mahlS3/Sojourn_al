@@ -1,5 +1,7 @@
 "use client";
 
+import { somedayList } from "../../bucket-add";
+
 import { useLiveQuery } from "dexie-react-hooks";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
@@ -29,7 +31,6 @@ const OLIVE = "var(--sj-olive)";
 const OLIVE_FG = "var(--sj-olive-fg)";
 const SOFT = "var(--sj-trips-fg-soft)";
 const raised = "shadow-[0_8px_20px_-14px_rgba(23,43,70,0.55)]";
-const LATER = "Saved for later";
 
 export type SavedTo = { trip: Trip; cat: Category | null };
 
@@ -89,12 +90,9 @@ export function QuickSave({
     chosenId === "new" ? newName.trim() || "a new bucket list" : chosen ? placeName(chosen) : "";
 
   /** "Save without a trip": items always belong to a list, so these go in one bucket list kept
-   * for them, Saved for later, made the first time it's needed. */
+   * for them, Someday, made the first time it's needed. */
   async function laterList(): Promise<Trip> {
-    const found = trips?.find((t) => t.title === LATER && isBucketList(t));
-    if (found) return found;
-    const here = guessTimeZone();
-    return createTrip({ title: LATER, startDate: "", endDate: "", timeZone: here, homeTimeZone: here });
+    return somedayList();
   }
 
   async function pasteFromClipboard() {

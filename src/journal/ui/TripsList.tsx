@@ -24,6 +24,8 @@ import {
   BlurBackdrop,
   EmptyState,
   QuickSave,
+  BucketAdd,
+  BucketGroups,
   SavedNote,
   SaveSheet,
   type SavedTo,
@@ -95,6 +97,7 @@ export default function TripsList() {
   const [seeAll, setSeeAll] = useState(false);
   const [saving, setSaving] = useState(false);
   const [quickSaved, setQuickSaved] = useState<SavedTo | null>(null);
+  const [added, setAdded] = useState<{ text: string; tripId: string } | null>(null);
   // The photo of the card in the middle of the carousel fills the blurred backdrop.
   const [focusPhoto, setFocusPhoto] = useState<string | null>(null);
   const onCurrent = useCallback(
@@ -169,10 +172,25 @@ export default function TripsList() {
         {/* The quicker save (Mahlet, 23 Dec): paste a link here, the category and trip chips
             appear under it, then one Save. No need to open a trip first. */}
         <div className="mb-5">
-          {quickSaved ? (
-            <SavedNote saved={quickSaved} onAgain={() => setQuickSaved(null)} />
+          {past ? (
+            quickSaved ? (
+              <SavedNote saved={quickSaved} onAgain={() => setQuickSaved(null)} />
+            ) : (
+              <QuickSave compact onSaved={setQuickSaved} />
+            )
           ) : (
-            <QuickSave compact onSaved={setQuickSaved} />
+            <>
+              {/* The bucket list's one add box (Mahlet, 24 Dec): a place, an idea or a link. */}
+              <BucketAdd onAdded={setAdded} />
+              {added && (
+                <p role="status" className="mt-2 flex items-center justify-between gap-2 px-1 text-sm" style={{ color: "var(--sj-olive)" }}>
+                  <span>{added.text}</span>
+                  <button className="font-semibold underline underline-offset-4" onClick={() => go(`t/${added.tripId}`)}>
+                    Open
+                  </button>
+                </p>
+              )}
+            </>
           )}
         </div>
 
@@ -290,6 +308,8 @@ export default function TripsList() {
             );
           })()
         )}
+
+        {!past && <BucketGroups />}
 
         {!!routes?.size && (
           <section className="mt-8">
