@@ -38,20 +38,20 @@ export default function ImportView() {
     setGroups(null);
     setMade(null);
     if (file.size > 400_000_000) {
-      setMsg("That file is too big to open on a phone. Ask for the download again with only “Saved” ticked, or with media quality set to low.");
+      setMsg("Too big for a phone. Download again with only Saved ticked, or low media quality.");
       return;
     }
     setReading(true);
     try {
       const found = readExportFiles(await readImportFile(file));
       if (!found.length) {
-        setMsg("I couldn't find any saved posts in that file. Instagram keeps them under Saved, and TikTok under Favorites.");
+        setMsg("No saved posts in that file. Look for Saved (Instagram) or Favorites (TikTok).");
       } else {
         setGroups(found);
         setPick(Object.fromEntries(found.map((g) => [g.key, { on: true, to: NEW }])));
       }
     } catch {
-      setMsg("That file didn't open. Pick the .zip you downloaded, or a file from inside it.");
+      setMsg("That file didn't open. Pick the .zip, or a file inside it.");
     }
     setReading(false);
   }
@@ -105,17 +105,17 @@ export default function ImportView() {
       {!groups && !made && (
         <>
           <p className="text-sm leading-relaxed text-ink/80">
-            Instagram and TikTok don&apos;t let other apps read your saves, but they will send you a copy. Download it, then pick it here. It&apos;s read on your phone.
+            Download your saves from Instagram or TikTok, then pick the file here. It stays on your phone.
           </p>
           <section className="space-y-1 text-sm">
             <h2 className="font-medium">From Instagram</h2>
             <p className="text-ink/80">
-              Settings, then Accounts Centre, then Your information and permissions, then Download your information. Choose “Some of your information”, tick Saved, and pick JSON with low media quality. Instagram emails you when it&apos;s ready.
+              Settings › Accounts Centre › Your information and permissions › Download your information. Tick Saved, pick JSON, low quality.
             </p>
           </section>
           <section className="space-y-1 text-sm">
             <h2 className="font-medium">From TikTok</h2>
-            <p className="text-ink/80">Settings and privacy, then Account, then Download your data. Pick JSON. It can take a few days.</p>
+            <p className="text-ink/80">Settings and privacy › Account › Download your data. Pick JSON.</p>
           </section>
           <label className={`${btnPrimary} w-full cursor-pointer`}>
             <FileDown size={16} /> {reading ? "Reading…" : "Pick the download"}
@@ -188,7 +188,7 @@ export default function ImportView() {
               </li>
             ))}
           </ul>
-          <p className="text-xs text-muted">Saves already in a list weren&apos;t added twice. Each one is tagged “imported”.</p>
+          <p className="text-xs text-muted">No doubles. Each is tagged “imported”.</p>
         </>
       )}
     </main>

@@ -73,7 +73,7 @@ export default function BucketView({ trip }: { trip: Trip }) {
         <p className="text-sm text-muted">
           {trip.startDate
             ? "Everything saved for this trip: links, places, food and things to do."
-            : "Collect links, places, food and things to do. Give it dates whenever the trip is real."}
+            : "Collect places and ideas. Add dates later."}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {!trip.startDate && (
@@ -169,7 +169,7 @@ export default function BucketView({ trip }: { trip: Trip }) {
                 ))}
             </ul>
           </section>
-          <p className="text-xs text-muted">When you add dates in trip settings, Day 1 becomes the first day of the trip, and so on.</p>
+          <p className="text-xs text-muted">Add dates and Day 1 becomes the first day.</p>
         </>
       )}
     </div>
@@ -393,7 +393,7 @@ export function SavesView({ trip }: { trip: Trip }) {
       </button>
       {media.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-ink/20 p-6 text-center text-muted">
-          Nothing saved yet. Add screenshots from Instagram, TikTok or anywhere else.
+          Nothing saved yet. Add a screenshot.
         </p>
       ) : (
         <ul className="grid grid-cols-3 gap-2">

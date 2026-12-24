@@ -35,7 +35,7 @@ export default function JoinView({ token }: { token: string }) {
       await setSyncUser(userId);
       await pullFromStart();
       if (await db().trips.get(body.tripId)) go(`t/${body.tripId}/overview`, true);
-      else setMsg("You've joined. The trip will appear in your trips once it finishes downloading.");
+      else setMsg("Joined. The trip will appear shortly.");
     })().catch(() => setMsg("That didn't work. Check the signal and open the link again."));
   }, [userId, online, token]);
 
@@ -46,7 +46,7 @@ export default function JoinView({ token }: { token: string }) {
         <p className="text-muted">Joining needs a signal. Open the link again once you&apos;re online.</p>
       ) : session.isPending ? null : !userId ? (
         <>
-          <p className="text-muted">You&apos;ve been invited to plan a trip. Sign in or create an account to join.</p>
+          <p className="text-muted">You&apos;re invited to plan a trip. Sign in to join.</p>
           <AccountSection />
         </>
       ) : (

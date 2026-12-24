@@ -47,7 +47,7 @@ export default function BookingsView({ trip }: { trip: Trip }) {
     <div className="space-y-6">
       <div>
         <h1 className="hidden font-serif text-3xl lg:block">Bookings</h1>
-        <p className="text-sm text-muted">Flights, stays, trains and tickets, in date order. They&apos;re on your phone, so they open with no signal.</p>
+        <p className="text-sm text-muted">In date order. Opens with no signal.</p>
       </div>
 
       {!editing && !pasting && (
@@ -88,7 +88,7 @@ export default function BookingsView({ trip }: { trip: Trip }) {
           ))}
         </ul>
       ) : (
-        !editing && !pasting && <p className="text-sm text-muted">No bookings yet. Add one, or paste the confirmation email and I&apos;ll fill it in.</p>
+        !editing && !pasting && <p className="text-sm text-muted">No bookings yet. Add one or paste the email.</p>
       )}
 
       <Documents trip={trip} docs={data.docs} bookings={data.items} />
@@ -159,7 +159,7 @@ function PasteBox({ trip, onCancel, onRead }: { trip: Trip; onCancel: () => void
   return (
     <section className={`${card} space-y-3`}>
       <p className="font-medium">Paste a confirmation email</p>
-      <p className="text-sm text-muted">Copy the email from your mail app and paste it here. It&apos;s read on your phone and not sent anywhere. Check what I fill in before saving.</p>
+      <p className="text-sm text-muted">Paste the confirmation email. It stays on your phone. Check it before saving.</p>
       <textarea className={`${input} min-h-40`} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the email here" aria-label="Confirmation email" />
       <div className="flex gap-2">
         <button
@@ -333,7 +333,7 @@ function Documents({ trip, docs, bookings }: { trip: Trip; docs: { id: string; n
     <section className="space-y-3">
       <div>
         <h2 className="font-serif text-2xl">Documents</h2>
-        <p className="text-sm text-muted">Tickets, visas, insurance, passport copies. They stay on this phone only, so they open with no signal and are never backed up or shared.</p>
+        <p className="text-sm text-muted">Phone only. Never backed up or shared.</p>
       </div>
       <input
         ref={fileRef}

@@ -114,7 +114,7 @@ export default function CaptureSheet({
           </div>
           <p className="px-1 text-xs text-muted">
             {bucket
-              ? "Pictures go to Saves. Links and notes go to the plan, where you can sort them."
+              ? "Pictures go to Saves. Links and notes go to the plan."
               : `Photos are placed by the time they were taken. Links go to the inbox${day ? ", notes go on this day" : ""}.`}
           </p>
         </div>
@@ -126,7 +126,7 @@ export default function CaptureSheet({
             className={`${input} min-h-32`}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Paste an Instagram, TikTok or Google Maps link, and add a note if you like"
+            placeholder="Paste a link or write a note"
             autoFocus
           />
           <div className="flex gap-2">

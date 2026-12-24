@@ -29,7 +29,7 @@ export default function AppSettings() {
       <button className="flex items-center gap-2 text-sm text-muted" onClick={() => go("")}>
         <ArrowLeft size={16} /> Home
       </button>
-      <h1 className="font-serif text-3xl">Profile and settings</h1>
+      <h1 className="font-serif text-3xl">Settings</h1>
 
       <AccountSection />
 
@@ -40,27 +40,27 @@ export default function AppSettings() {
       {isTestCopy() && <SampleTrips />}
 
       <section className="space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4">
-        <p className="font-medium">Storage on this phone</p>
+        <p className="font-medium">Storage</p>
         <p className="text-sm text-muted">
-          Using {mb(est?.usage)} of about {mb(est?.quota)}.
+          {mb(est?.usage)} of {mb(est?.quota)} used
         </p>
         <p className="text-sm">
           {persisted
-            ? "The browser has agreed to keep your trips even when space runs low."
-            : "The browser may clear trip data if the phone runs low on space. Adding the app to your home screen helps."}
+            ? "Kept safe on this phone."
+            : "May be cleared if space runs low."}
         </p>
         {!persisted && (
           <button className={btnGhost} onClick={async () => setPersisted(await askForPersistentStorage())}>
-            Ask the browser to keep my data
+            Keep my data
           </button>
         )}
       </section>
 
       <section className="space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4">
-        <p className="font-medium">A copy you keep</p>
-        <p className="text-sm text-muted">Download your notes, plans and reviews as a file (not the photo files), whether or not you sign in.</p>
+        <p className="font-medium">Backup file</p>
+        <p className="text-sm text-muted">Notes, plans and reviews. No photos.</p>
         <button className={btnGhost} onClick={async () => download(await exportJson(), "sojournal-backup.json")}>
-          Download all trips as a file
+          Download
         </button>
       </section>
     </main>
@@ -77,13 +77,12 @@ function NearbyNudge() {
   if (on === null) return null;
   return (
     <section className="space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4">
-      <p className="font-medium">Nudge me near saved places</p>
+      <p className="font-medium">Nearby alerts</p>
       <p className="text-sm text-muted">
-        When you&apos;re within a few minutes&apos; walk of something you saved, Sojournal asks if you want to go. It needs your location and
-        notifications. Your location is only checked while the app is open, stays on this phone and is never saved or sent.
+        A heads-up when a save is a short walk away. Your location stays on this phone.
       </p>
       {!nudgeSupported() ? (
-        <p className="text-sm">This browser can&apos;t do this.</p>
+        <p className="text-sm">Not available in this browser.</p>
       ) : (
         <button
           className={btnGhost}
@@ -105,7 +104,7 @@ function NearbyNudge() {
           {on ? "Turn off" : "Turn on"}
         </button>
       )}
-      {on && <p className="text-sm">On. You can turn it off any time.</p>}
+      {on && <p className="text-sm">On</p>}
       {msg && <p className="text-sm">{msg}</p>}
     </section>
   );
@@ -118,7 +117,7 @@ function CalmMotion() {
       <label className="flex min-h-12 items-center justify-between gap-4">
         <span>
           <span className="block font-medium">Calm motion</span>
-          <span className="block text-sm text-muted">Tones down the sliding cards and the rising tab circle. Your phone&apos;s reduce-motion setting is always followed too.</span>
+          <span className="block text-sm text-muted">Less movement on screen.</span>
         </span>
         <input type="checkbox" className="h-6 w-6 shrink-0 accent-[var(--ink)]" checked={calm} onChange={(e) => setCalmMotion(e.target.checked)} />
       </label>
@@ -133,9 +132,9 @@ function SampleTrips() {
   const [count, setCount] = useState(() => sampleTripIds().size);
   return (
     <section className="space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4">
-      <p className="font-medium">Sample trips (test copy only)</p>
+      <p className="font-medium">Sample trips</p>
       <p className="text-sm text-muted">
-        Adds 4 bucket lists and 2 past trips with photos, categories, saved places, a budget and journal entries. They stay on this phone and never back up.
+        4 bucket lists and 2 trips to try things out. Test copy only.
       </p>
       <div className="flex flex-wrap gap-2">
         <button

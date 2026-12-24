@@ -107,7 +107,7 @@ export default function SavedView({
         <EmptyState
           icon={<CategoryArt id="spots" icon="spots" size={26} color={OLIVE} />}
           title="Nothing saved yet"
-          body="Save a post from Instagram or TikTok, a map link or a note. It shows up here, sorted by category."
+          body="Save a post, map link or note."
           action={
             <button className={btnPrimary} onClick={onAdd}>
               <PlusIcon size={18} weight="bold" aria-hidden /> Save something

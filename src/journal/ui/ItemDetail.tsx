@@ -178,7 +178,7 @@ export default function ItemDetail({ trip, itemId, days }: { trip: Trip; itemId:
         <input type="checkbox" className="mt-0.5" checked={!!item.private} onChange={(e) => set({ private: e.target.checked })} />
         <span>
           <span className="font-medium">Only me</span>
-          <span className="block text-muted">Left out of shared links, and hidden from anyone planning this trip with you.</span>
+          <span className="block text-muted">Hidden from shared links and fellow planners.</span>
         </span>
       </label>
 

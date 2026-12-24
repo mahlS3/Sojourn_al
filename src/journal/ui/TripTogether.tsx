@@ -54,7 +54,7 @@ export default function TripTogether({ trip }: { trip: Trip }) {
     return (
       <section className={card}>
         <p className="font-medium">Share this trip</p>
-        <p className="text-sm text-muted">Send a read-only link, or invite people to plan it with you. Both need an account, so the trip is backed up first.</p>
+        <p className="text-sm text-muted">Share a view-only link, or plan together. Needs an account.</p>
         <button className={btnGhost} onClick={() => go("settings")}>
           Sign in or create an account
         </button>
@@ -119,8 +119,7 @@ function ShareLink({ trip }: { trip: Trip }) {
         <Link2 size={17} /> Share a read-only link
       </p>
       <p className="text-sm text-muted">
-        Anyone with the link can see the plan, without an account. Bookings, documents, money and the pinned note are never on it, and nor is
-        anything you mark &ldquo;Only me&rdquo;.
+        Shows the plan only. No bookings, documents, money, notes or &ldquo;Only me&rdquo; items.
       </p>
       <fieldset className="space-y-1.5 text-sm">
         <label className="flex items-center gap-2">
@@ -208,7 +207,7 @@ function PlanTogether({ trip }: { trip: Trip }) {
       </p>
       {!g.owner && !g.member ? (
         <>
-          <p className="text-sm text-muted">Invite friends to add ideas, move stops and log costs with you. Everyone needs an account.</p>
+          <p className="text-sm text-muted">Friends add ideas, move stops and log costs. Each needs an account.</p>
           <button
             className={btnPrimary}
             disabled={busy}
@@ -247,7 +246,7 @@ function PlanTogether({ trip }: { trip: Trip }) {
           {g.owner &&
             (inviteUrl ? (
               <>
-                <p className="text-sm text-muted">Send this to people you want to plan with. Anyone with it can join after signing in, so stop it once everyone&apos;s in.</p>
+                <p className="text-sm text-muted">Anyone with this link can join. Stop it once everyone&apos;s in.</p>
                 <CopyOrShare url={inviteUrl} title={`Plan ${trip.title} with me`} />
                 <button className={btnGhost} disabled={busy} onClick={() => act({ action: "stopInvite" })}>
                   Stop the invite link
@@ -258,7 +257,7 @@ function PlanTogether({ trip }: { trip: Trip }) {
                 Make a new invite link
               </button>
             ))}
-          <p className="text-xs text-muted">Everyone sees the plan, bookings, costs and the pinned note. Documents stay on each phone, and anything marked &ldquo;Only me&rdquo; stays with whoever marked it.</p>
+          <p className="text-xs text-muted">Everyone sees plan, bookings, costs and notes. Documents and &ldquo;Only me&rdquo; items stay private.</p>
         </>
       )}
       {err && <p className="text-sm text-accent">{err}</p>}

@@ -184,7 +184,7 @@ export function JournalTab() {
         <Empty
           icon={<BookOpen size={22} />}
           title="No journal entries yet"
-          body="Each trip keeps its own journal and photo gallery. Start a trip and your entries show up here."
+          body="Start a trip and your entries show up here."
           action={
             <button className={btnPrimary} onClick={() => go("trips")}>
               Start a trip
@@ -220,7 +220,7 @@ export function CompanionsView() {
       <Empty
         icon={<Users size={22} />}
         title="Fellow travellers are coming"
-        body="Soon you'll connect with friends here and see the trips you share. For now, you can invite people from inside a trip."
+        body="Coming soon. Invite people from inside a trip for now."
         action={
           <button className={btnPrimary} onClick={() => go("trips")}>
             Go to my trips

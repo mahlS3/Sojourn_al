@@ -268,7 +268,7 @@ export default function NewTripFlow({
     people: [
       "Companions",
       "Who's coming?",
-      "Pick anyone coming along, or send a link. You can skip this and add people later.",
+      "Pick people or send a link. You can skip this.",
     ],
     categories: [
       "What you'll save",

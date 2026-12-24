@@ -39,7 +39,7 @@ export default function TripSettings({ trip }: { trip: Trip }) {
       if (!addingDates) return setMsg("Saved.");
       // The bucket list becomes a real trip: ideas with a rough day move onto those days.
       await setTripDates(next, start, end);
-      setMsg("Saved. The trip has dates now, and ideas with a rough day are on those days.");
+      setMsg("Saved. Ideas moved onto their days.");
       return go(`t/${trip.id}`, true);
     }
     await syncDays(next);
@@ -98,7 +98,7 @@ export default function TripSettings({ trip }: { trip: Trip }) {
           <CurrencySelect id="sc" value={currency} onChange={setCurrency} />
         </div>
       </div>
-      <p className="text-xs text-muted">Changing the time zone doesn&apos;t move photos you already added. Their times stay as they were read.</p>
+      <p className="text-xs text-muted">Photos already added keep their times.</p>
       {msg && <p className="text-sm">{msg}</p>}
       <button className={`${btnPrimary} w-full`} type="submit">
         Save

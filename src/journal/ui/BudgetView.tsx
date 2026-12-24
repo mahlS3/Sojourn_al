@@ -157,7 +157,7 @@ function Rates({ trip, missing }: { trip: Trip; missing: string[] }) {
           {missing.join(", ")} {missing.length > 1 ? "aren't" : "isn't"} counted yet. Type a rate and {missing.length > 1 ? "they" : "it"} will be.
         </p>
       )}
-      <p className="text-sm text-muted">A rate you type here is used whenever there&apos;s no rate from the day you added the cost.</p>
+      <p className="text-sm text-muted">Used when there&apos;s no rate for that day.</p>
       {typed.length > 0 && (
         <ul className="divide-y divide-ink/10 text-sm">
           {typed.map(([code, rate]) => (
@@ -266,7 +266,7 @@ function Spending({ trip, costs }: { trip: Trip; costs: { id: string; actualAmou
                 </li>
               ))}
           </ul>
-          <p className="text-xs text-muted">Other currencies use the European Central Bank rate on the day you add them, or the rate you typed.</p>
+          <p className="text-xs text-muted">Converted at that day&apos;s rate, or yours.</p>
         </>
       )}
     </section>

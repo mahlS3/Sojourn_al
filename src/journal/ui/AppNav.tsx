@@ -246,7 +246,7 @@ export function ProfileButton() {
   return (
     <button
       onClick={() => go("settings")}
-      aria-label="Profile and settings"
+      aria-label="Settings"
       className="grid h-12 w-12 shrink-0 place-items-center rounded-full"
     >
       <span

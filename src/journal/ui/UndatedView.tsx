@@ -61,7 +61,7 @@ export default function UndatedView({ trip, days }: { trip: Trip; days: Day[] })
       <div>
         <h1 className="font-serif text-3xl">Undated photos</h1>
         <p className="text-sm text-muted">
-          These came without a date, often from WhatsApp or screenshots. Sojournal never guesses a day for them. Pick photos, then tap a day.
+          No date found. Pick photos, then tap a day.
         </p>
       </div>
 

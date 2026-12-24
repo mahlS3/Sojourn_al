@@ -55,7 +55,7 @@ export default function TrailMap({ stops }: { stops: Trip[] }) {
   return (
     <div className="space-y-1">
       <div ref={box} className="h-64 w-full overflow-hidden rounded-2xl border border-ink/10" />
-      {!online && <p className="text-xs text-muted">You&apos;re offline, so parts of the map you haven&apos;t seen won&apos;t load.</p>}
+      {!online && <p className="text-xs text-muted">Offline. New areas won&apos;t load.</p>}
       {pinned.length < stops.length && <p className="text-xs text-muted">{stops.length - pinned.length} without a destination yet, so not on the map.</p>}
     </div>
   );

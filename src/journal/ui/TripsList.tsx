@@ -215,8 +215,8 @@ export default function TripsList() {
                   }
                   body={
                     past
-                      ? "When a trip has dates, it lands here with its days, photos and journal."
-                      : "Save the places you dream of. Posts from Instagram or TikTok, food and things to do all land in one place."
+                      ? "Dated trips land here."
+                      : "Save the places you dream of."
                   }
                   action={
                     <button

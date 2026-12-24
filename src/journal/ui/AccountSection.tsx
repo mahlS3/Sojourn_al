@@ -15,11 +15,11 @@ function DeleteAccount() {
       className="text-accent"
       disabled={busy}
       onClick={async () => {
-        if (!confirm("Delete your account and everything backed up online? Trips on this device stay here.")) return;
+        if (!confirm("Delete your account and its online backup? Trips on this phone stay.")) return;
         setBusy(true);
         try {
           const res = await fetch("/api/account", { method: "DELETE", credentials: "same-origin" });
-          if (!res.ok) return alert("That didn't work. Try again when there's signal.");
+          if (!res.ok) return alert("That didn't work. Try again with signal.");
           await setSyncUser(null);
           await authClient.signOut().catch(() => {});
           location.reload();
@@ -56,7 +56,7 @@ export default function AccountSection() {
     <section className="space-y-3 rounded-2xl border border-ink/10 bg-card p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-medium">Online backup is on</p>
+          <p className="font-medium">Backup on</p>
           <p className="truncate text-sm text-muted">Signed in as {user.email}</p>
         </div>
         {state?.error ? <CloudOff size={22} className="text-accent" /> : <CloudCheck size={22} className="text-ink" />}
@@ -65,14 +65,13 @@ export default function AccountSection() {
         {state?.running
           ? "Backing up…"
           : state?.error
-            ? `The last try didn't finish: ${state.error}. It tries again by itself.`
+            ? `Didn't finish: ${state.error}. Trying again.`
             : waiting
-              ? `${counts?.changes ? `${counts.changes} change${counts.changes > 1 ? "s" : ""}` : ""}${counts?.changes && counts?.photos ? " and " : ""}${counts?.photos ? `${counts.photos} photo${counts.photos > 1 ? "s" : ""}` : ""} waiting to go up.`
+              ? `${counts?.changes ? `${counts.changes} change${counts.changes > 1 ? "s" : ""}` : ""}${counts?.changes && counts?.photos ? " and " : ""}${counts?.photos ? `${counts.photos} photo${counts.photos > 1 ? "s" : ""}` : ""} to back up`
               : `Backed up ${ago(state?.lastOk ?? null)}.`}
       </p>
       <p className="text-xs text-muted">
-        Trips, notes, plans and small copies of photos are kept online. Full-size originals and anything marked “on this phone only” stay
-        here. Sign in on another phone or computer to see the same trips.
+        Full-size photos and &ldquo;phone only&rdquo; items stay on this phone.
       </p>
       <div className="flex gap-2">
         <button className={btnGhost} onClick={() => void syncNow()} disabled={!!state?.running}>
@@ -90,7 +89,7 @@ export default function AccountSection() {
       </div>
       <div className="flex items-center justify-between border-t border-ink/10 pt-3 text-sm">
         <button className="text-muted underline" onClick={() => go("privacy")}>
-          Your data in the app
+          Your data
         </button>
         <DeleteAccount />
       </div>
@@ -101,7 +100,7 @@ export default function AccountSection() {
 function ForgotPassword({ email }: { email: string }) {
   const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
   if (state === "sent")
-    return <p className="text-sm text-muted">If there&apos;s an account for {email.trim()}, a link to choose a new password is on its way. It works for an hour.</p>;
+    return <p className="text-sm text-muted">If there&apos;s an account for {email.trim()}, a reset link is on its way. It works for an hour.</p>;
   return (
     <p className="text-sm">
       <button
@@ -121,7 +120,7 @@ function ForgotPassword({ email }: { email: string }) {
       >
         {state === "busy" ? "Sending…" : "Forgot your password?"}
       </button>
-      {state === "error" && <span className="text-accent"> Type your email above first, then tap this again.</span>}
+      {state === "error" && <span className="text-accent"> Type your email first.</span>}
     </p>
   );
 }
@@ -137,7 +136,7 @@ function SignInForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr("");
-    if (mode === "up" && password.length < 8) return setErr("Use at least 8 characters for the password.");
+    if (mode === "up" && password.length < 8) return setErr("Use 8 or more characters.");
     setBusy(true);
     try {
       const res =
@@ -148,7 +147,7 @@ function SignInForm() {
         const m = res.error.message ?? "";
         return setErr(
           /exist/i.test(m)
-            ? "There's already an account with that email. Try signing in."
+            ? "That email has an account. Sign in instead."
             : /invalid/i.test(m)
               ? "That email and password don't match."
               : m || "That didn't work. Try again.",
@@ -160,7 +159,7 @@ function SignInForm() {
         void syncNow();
       }
     } catch {
-      setErr("You seem to be offline. Try again when there's signal.");
+      setErr("You're offline. Try again with signal.");
     } finally {
       setBusy(false);
     }
@@ -168,9 +167,9 @@ function SignInForm() {
 
   return (
     <section className="space-y-3 rounded-2xl border border-ink/10 bg-card p-4">
-      <p className="font-medium">Back up your trips</p>
+      <p className="font-medium">Sign in</p>
       <p className="text-sm text-muted">
-        Everything lives on this phone until you sign in. With an account, your trips are backed up and open on any device.
+        Back up your trips and open them anywhere.
       </p>
       <div className="inline-flex rounded-full border border-ink/15 p-1 text-sm" role="tablist">
         {(
@@ -224,15 +223,13 @@ function SignInForm() {
         </div>
         {err && <p className="text-sm text-accent">{err}</p>}
         <button className={`${btnPrimary} w-full`} type="submit" disabled={busy}>
-          {busy ? "One moment…" : mode === "up" ? "Create account and back up" : "Sign in and restore"}
+          {busy ? "One moment…" : mode === "up" ? "Create account" : "Sign in"}
         </button>
         {mode === "in" && <ForgotPassword email={email} />}
         <p className="text-xs text-muted">
-          See{" "}
           <button type="button" className="underline" onClick={() => go("privacy")}>
-            what&apos;s kept and where
+            Your data
           </button>
-          . You can delete your account any time.
         </p>
       </form>
     </section>

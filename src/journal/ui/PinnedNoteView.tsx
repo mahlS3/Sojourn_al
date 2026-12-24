@@ -42,7 +42,7 @@ export default function PinnedNoteView({ trip }: { trip: Trip }) {
     <div className="space-y-4">
       <div>
         <h1 className="font-serif text-3xl">Pinned note</h1>
-        <p className="text-sm text-muted">Food phrases, emergency numbers, the hotel address. It works with no signal.</p>
+        <p className="text-sm text-muted">Phrases, numbers, addresses. Works offline.</p>
       </div>
       <textarea
         className="min-h-[50vh] w-full rounded-2xl border border-ink/15 bg-card p-4 font-mono text-[15px] leading-relaxed outline-none focus:border-ink/50"
@@ -65,7 +65,7 @@ export default function PinnedNoteView({ trip }: { trip: Trip }) {
           </button>
           <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => attach(e.target.files)} />
         </div>
-        <p className="mt-1 text-xs text-muted">For passport and visa scans. These never upload, even once backup is on.</p>
+        <p className="mt-1 text-xs text-muted">Passport and visa scans. Never uploaded.</p>
         {!!note?.attachmentIds.length && (
           <div className="mt-3 grid grid-cols-3 gap-1.5">
             {note.attachmentIds.map((id) => (

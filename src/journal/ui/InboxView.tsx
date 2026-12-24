@@ -23,11 +23,11 @@ export default function InboxView({ trip, days }: { trip: Trip; days: Day[] }) {
     <div className="space-y-4">
       <div>
         <h1 className="hidden font-serif text-3xl lg:block">Inbox</h1>
-        <p className="text-sm text-muted">Ideas and saved links. Give each one a day when you know where it fits.</p>
+        <p className="text-sm text-muted">Give each idea a day when you&apos;re ready.</p>
       </div>
       {items.length === 0 && (
         <p className="rounded-2xl border border-dashed border-ink/20 p-6 text-center text-muted">
-          Nothing waiting. Paste an Instagram, TikTok or Google Maps link with the + button.
+          Nothing waiting. Tap + to paste a link.
         </p>
       )}
       <ul className="space-y-3">

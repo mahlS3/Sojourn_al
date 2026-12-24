@@ -102,7 +102,7 @@ export function QuickSave({
       const t = await navigator.clipboard.readText();
       if (t) setText((prev) => (prev ? `${prev}\n${t}` : t));
     } catch {
-      setErr("Paste it into the box instead; this browser didn't let us read the clipboard.");
+      setErr("Paste it into the box instead.");
     }
   }
 

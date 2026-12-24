@@ -178,7 +178,7 @@ export default function MapView({ trip }: { trip: Trip }) {
         ))}
       </div>
       )}
-      {!online && <p className="text-sm text-muted">You&apos;re offline, so map tiles you haven&apos;t seen won&apos;t load. Pins still show.</p>}
+      {!online && <p className="text-sm text-muted">Offline. Pins still show.</p>}
       <div ref={box} className="h-[60vh] w-full overflow-hidden rounded-2xl border border-ink/10" />
       <p className="text-xs text-muted">
         {dayId

@@ -112,7 +112,7 @@ export default function TrailView({ id }: { id: string }) {
 
       <form onSubmit={addPlace} className="space-y-2 rounded-2xl border border-ink/10 bg-card/70 p-4">
         <p className="font-medium">Add a place</p>
-        <p className="text-sm text-muted">It starts as a bucket list on this trail. Give it dates when it&apos;s real.</p>
+        <p className="text-sm text-muted">Starts as a bucket list. Add dates later.</p>
         <CountrySelect value={country} onChange={setCountry} />
         <input className={input} value={place} onChange={(e) => setPlace(e.target.value)} placeholder="City or place (optional)" aria-label="City or place" />
         <button className={`${btnPrimary} w-full`} disabled={busy || (!country && !place.trim())}>

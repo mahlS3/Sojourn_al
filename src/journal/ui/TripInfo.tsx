@@ -252,7 +252,7 @@ function VisaNote({ trip }: { trip: Trip }) {
           onChange={(e) => patch("trips", trip.id, { visaCheckedOn: e.target.value || null })}
         />
       </div>
-      <p className="text-xs text-muted">Rules change and depend on your passport. Check the destination&apos;s official government site before you book.</p>
+      <p className="text-xs text-muted">Rules change. Check the official site before you book.</p>
     </section>
   );
 }
@@ -345,7 +345,7 @@ function RouteCard({ trip }: { trip: Trip }) {
   return (
     <section className={card}>
       <p className="font-medium">Trail</p>
-      <p className="text-sm text-muted">Collect trips and bucket lists into one trail, like Lisbon, then Porto, then Seville.</p>
+      <p className="text-sm text-muted">Link trips into one route.</p>
       <select
         className={input}
         aria-label="Trail"
