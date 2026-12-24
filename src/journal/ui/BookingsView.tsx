@@ -7,12 +7,16 @@ import { useRef, useState } from "react";
 import { guessBooking } from "../booking-text";
 import { BOOKING_EMOJI, BOOKING_LABEL, bookingTitle, deleteBooking, saveBooking, sortBookings, type BookingInput } from "../bookings";
 import { db } from "../db";
-import { addDocs, DOC_LABEL, openDoc, removeDoc, sizeLabel, updateDoc } from "../docs";
+import { addDocs, DOC_LABEL, docTitle, expiresLabel, moveDoc, MY_DOCS, openDoc, PERSONAL_KINDS, removeDoc, sizeLabel, updateDoc } from "../docs";
 import { formatMoney } from "../money";
 import { BOOKING_KINDS, DOC_KINDS, type DocKind, type Item, type Trip } from "../types";
 import { prettyDate } from "../time";
 import { btnGhost, btnPrimary, input, label } from "./bits";
 import { CurrencySelect } from "./Pickers";
+import { DocCard, DocIcon, MineTag, Toggle } from "./kit";
+import { go } from "./hooks";
+
+const SHOW_MINE = "sj-show-my-docs";
 
 const card = `${raised} p-4`;
 
@@ -26,10 +30,12 @@ export default function BookingsView({ trip }: { trip: Trip }) {
     const items = (await db().items.where("tripId").equals(trip.id).toArray()).filter((i) => !i.deleted && i.booking);
     const costs = (await db().costs.where("tripId").equals(trip.id).toArray()).filter((c) => !c.deleted && c.itemId);
     const docs = (await db().docs.where("tripId").equals(trip.id).toArray()).sort((a, b) => a.createdAt - b.createdAt);
-    return { items: sortBookings(items), costs, docs };
+    const mine = (await db().docs.where("tripId").equals(MY_DOCS).toArray()).sort((a, b) => a.createdAt - b.createdAt);
+    return { items: sortBookings(items), costs, docs, mine };
   }, [trip.id]);
   const [editing, setEditing] = useState<{ id?: string; value: BookingInput } | null>(null);
   const [pasting, setPasting] = useState(false);
+  const [showMine, setShowMine] = useState(() => typeof window !== "undefined" && localStorage.getItem(SHOW_MINE) === "1");
 
   if (!data) return null;
   const priceOf = (id: string) => data.costs.find((c) => c.itemId === id);
@@ -49,6 +55,18 @@ export default function BookingsView({ trip }: { trip: Trip }) {
         <h1 className="hidden font-serif text-3xl lg:block">Bookings</h1>
         <p className="text-sm text-muted">In date order. Opens with no signal.</p>
       </div>
+
+      <Toggle
+        label="Show my documents"
+        hint="From your profile"
+        checked={showMine}
+        onChange={(v) => {
+          setShowMine(v);
+          localStorage.setItem(SHOW_MINE, v ? "1" : "0");
+        }}
+      />
+
+      <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">This trip</h2>
 
       {!editing && !pasting && (
         <div className="grid grid-cols-2 gap-2">
@@ -92,6 +110,8 @@ export default function BookingsView({ trip }: { trip: Trip }) {
       )}
 
       <Documents trip={trip} docs={data.docs} bookings={data.items} />
+
+      {showMine && <MyDocs docs={data.mine} />}
     </div>
   );
 }
@@ -121,7 +141,7 @@ function BookingCard({
   return (
     <li className={card}>
       <div className="flex items-start gap-3">
-        <span className="text-2xl" aria-hidden>{BOOKING_EMOJI[b.kind]}</span>
+        <DocIcon booking={b.kind} />
         <div className="min-w-0 flex-1">
           <p className="font-medium leading-snug">{item.title}</p>
           <p className="text-sm text-muted">{when}</p>
@@ -352,20 +372,21 @@ function Documents({ trip, docs, bookings }: { trip: Trip; docs: { id: string; n
       </button>
       {msg && <p className="text-sm text-accent">{msg}</p>}
       {docs.length > 0 && (
-        <ul className="divide-y divide-ink/10 rounded-2xl border border-ink/10 bg-card/80">
+        <ul className="space-y-2.5">
           {docs.map((d) => (
-            <li key={d.id} className="space-y-2 p-3">
-              <div className="flex items-center gap-2">
-                <FileText size={18} className="shrink-0 text-muted" />
-                <button className="min-w-0 flex-1 text-left" onClick={() => openDoc(d.id)}>
-                  <span className="block truncate text-sm font-medium underline decoration-ink/20">{d.name}</span>
-                  <span className="block text-xs text-muted">{sizeLabel(d.size)}</span>
-                </button>
-                <button className="rounded-full p-1.5 text-muted hover:bg-cream" aria-label={`Delete ${d.name}`} onClick={() => confirm(`Delete ${d.name} from this phone?`) && removeDoc(d.id)}>
+            <DocCard
+              key={d.id}
+              icon={<DocIcon doc={d.kind} />}
+              title={docTitle(d.name)}
+              sub={`${DOC_LABEL[d.kind]} · ${sizeLabel(d.size)}`}
+              onOpen={() => openDoc(d.id)}
+              right={
+                <button className="rounded-full p-2 text-muted hover:bg-cream" aria-label={`Delete ${d.name}`} onClick={() => confirm(`Delete ${d.name} from this phone?`) && removeDoc(d.id)}>
                   <Trash2 size={15} />
                 </button>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
+              }
+            >
+              <div className="mt-2 grid grid-cols-2 gap-2">
                 <select aria-label={`Kind of ${d.name}`} className="rounded-full border border-ink/15 bg-card px-3 py-1.5 text-sm" value={d.kind} onChange={(e) => updateDoc(d.id, { kind: e.target.value as DocKind })}>
                   {DOC_KINDS.map((k) => (
                     <option key={k} value={k}>{DOC_LABEL[k]}</option>
@@ -378,10 +399,36 @@ function Documents({ trip, docs, bookings }: { trip: Trip; docs: { id: string; n
                   ))}
                 </select>
               </div>
-            </li>
+              {PERSONAL_KINDS.includes(d.kind) && d.kind !== "other" && (
+                <button className="mt-2 text-sm font-medium text-[var(--sj-olive)]" onClick={() => moveDoc(d.id, MY_DOCS)}>
+                  Move to My documents
+                </button>
+              )}
+            </DocCard>
           ))}
         </ul>
       )}
+    </section>
+  );
+}
+
+/** The person's own documents, shown in a trip when the switch is on. Edited in the profile. */
+function MyDocs({ docs }: { docs: { id: string; name: string; kind: DocKind; expires?: string | null }[] }) {
+  return (
+    <section className="space-y-3">
+      <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">My documents</h2>
+      {docs.length ? (
+        <ul className="space-y-2.5">
+          {docs.map((d) => (
+            <DocCard key={d.id} icon={<DocIcon doc={d.kind} />} title={docTitle(d.name)} sub={expiresLabel(d.expires) ?? DOC_LABEL[d.kind]} onOpen={() => openDoc(d.id)} right={<MineTag />} />
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-muted">None yet.</p>
+      )}
+      <button className="text-sm font-medium text-[var(--sj-olive)]" onClick={() => go("docs")}>
+        {docs.length ? "Edit in your profile" : "Add them in your profile"}
+      </button>
     </section>
   );
 }

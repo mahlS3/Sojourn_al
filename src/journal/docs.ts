@@ -15,6 +15,12 @@ export const DOC_LABEL: Record<DocKind, string> = {
   other: "Other",
 };
 
+/** tripId used for the person's own documents (passport, ID…), kept in their profile for every trip. */
+export const MY_DOCS = "me";
+
+/** Kinds that belong to the person rather than one trip. */
+export const PERSONAL_KINDS: DocKind[] = ["passport", "insurance", "other"];
+
 export const MAX_DOC_BYTES = 25 * 1024 * 1024;
 
 /** Guesses the kind from the file name, so most files need no picking. */
@@ -57,7 +63,7 @@ export async function addDocs(
   return { added, tooBig };
 }
 
-export async function updateDoc(id: string, changes: Partial<Pick<DocRow, "name" | "kind" | "itemId">>) {
+export async function updateDoc(id: string, changes: Partial<Pick<DocRow, "name" | "kind" | "itemId" | "tripId" | "expires">>) {
   await db().docs.update(id, changes);
 }
 
@@ -78,6 +84,23 @@ export async function openDoc(id: string) {
     a.click();
   }
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+/** Moves a trip document into My documents, or back to a trip. */
+export async function moveDoc(id: string, tripId: string) {
+  await db().docs.update(id, { tripId, itemId: null });
+}
+
+/** "Expires Mar 2031" from YYYY-MM. */
+export function expiresLabel(ym?: string | null) {
+  if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return null;
+  const [y, m] = ym.split("-").map(Number);
+  return `Expires ${new Date(y, m - 1, 1).toLocaleString("en", { month: "short" })} ${y}`;
+}
+
+/** The name to show, without ".pdf" or ".png" on the end. */
+export function docTitle(name: string) {
+  return name.replace(/\.[a-z0-9]{2,5}$/i, "") || name;
 }
 
 export function sizeLabel(bytes: number) {

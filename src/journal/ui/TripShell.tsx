@@ -215,7 +215,7 @@ export default function TripShell({ route }: { route: string[] }) {
     journal: { title: "Journal and gallery", icon: "journal" },
     saves: { title: "Journal and gallery", icon: "journal" },
     undated: { title: "Journal and gallery", icon: "journal" },
-    bookings: { title: "Bookings and documents", icon: "documents" },
+    bookings: { title: "Trip documents", icon: "documents" },
     settings: { title: "Trip settings" },
     overview: { title: "Overview" },
     info: { title: "Overview" },

@@ -232,7 +232,7 @@ export type PinnedNote = Base & {
 export const DOC_KINDS = ["ticket", "booking", "visa", "passport", "insurance", "other"] as const;
 export type DocKind = (typeof DOC_KINDS)[number];
 
-/** A trip document (ticket, visa, insurance…). Kept on this phone only, so it opens with no signal. */
+/** A document (ticket, visa, insurance…). tripId is a trip, or MY_DOCS for the person's own documents. Kept on this phone only. */
 export type DocRow = {
   id: string;
   tripId: string;
@@ -243,6 +243,8 @@ export type DocRow = {
   size: number;
   blob: Blob;
   createdAt: number;
+  /** When it runs out, as YYYY-MM (passports, insurance). Optional. */
+  expires?: string | null;
 };
 
 export type BlobRow = { key: string; mediaId: string; size: "original" | "preview" | "thumb"; blob: Blob };

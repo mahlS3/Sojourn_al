@@ -8,6 +8,7 @@ import JoinView from "./JoinView";
 import TrailView from "./TrailView";
 import AppSettings from "./AppSettings";
 import PrivacyView from "./PrivacyView";
+import MyDocumentsView from "./MyDocumentsView";
 import ShareView from "./ShareView";
 import TripShell from "./TripShell";
 import TripsList from "./TripsList";
@@ -63,7 +64,7 @@ export default function JournalApp() {
           Offline. Everything still saves on this phone{waiting ? `, and ${waiting} change${waiting > 1 ? "s" : ""} will back up when you're back online` : ""}.
         </div>
       )}
-      {top === "t" ? <TripShell route={route} /> : top === "trips" ? <TripsList /> : top === "journal" ? <JournalTab /> : top === "companions" ? <CompanionsView /> : top === "settings" ? <AppSettings /> : top === "privacy" ? <PrivacyView /> : top === "share" ? <ShareView /> : top === "places" ? <AllPlacesMap /> : top === "trail" && route[1] ? <TrailView id={route[1]} /> : top === "import" ? <ImportView /> : top === "join" && route[1] ? <JoinView token={route[1]} /> : <HomeView />}
+      {top === "t" ? <TripShell route={route} /> : top === "trips" ? <TripsList /> : top === "journal" ? <JournalTab /> : top === "companions" ? <CompanionsView /> : top === "settings" ? <AppSettings /> : top === "privacy" ? <PrivacyView /> : top === "docs" ? <MyDocumentsView /> : top === "share" ? <ShareView /> : top === "places" ? <AllPlacesMap /> : top === "trail" && route[1] ? <TrailView id={route[1]} /> : top === "import" ? <ImportView /> : top === "join" && route[1] ? <JoinView token={route[1]} /> : <HomeView />}
       {top !== "share" && top !== "join" && <AppNav active={tabForRoute(top)} />}
     </AppMotion>
   );

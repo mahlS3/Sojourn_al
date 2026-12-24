@@ -453,7 +453,7 @@ export function TripPanels({
           },
           {
             key: "bookings",
-            label: "Bookings and documents",
+            label: "Trip documents",
             icon: <CategoryIcon icon="documents" />,
             onClick: () => go(`t/${trip.id}/bookings`),
           },

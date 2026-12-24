@@ -31,6 +31,17 @@ export default function AppSettings() {
       </button>
       <h1 className="font-serif text-3xl">Settings</h1>
 
+      <button
+        onClick={() => go("docs")}
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-card/70 p-4 text-left"
+      >
+        <span>
+          <span className="block font-medium">My documents</span>
+          <span className="block text-sm text-muted">Passport, ID, insurance. Phone only.</span>
+        </span>
+        <span aria-hidden className="text-muted">›</span>
+      </button>
+
       <AccountSection />
 
       <NearbyNudge />
