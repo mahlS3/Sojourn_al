@@ -143,6 +143,15 @@ export function guessBooking(text: string, yearHint?: number): BookingGuess {
     price = parseAmount(b);
   }
 
+  // E-tickets often list "Departure: … Bangkok (BKK)" and "Arrival: … Chiang Mai (CNX)" on their own lines.
+  if (!from || !to) {
+    const dep = text.match(/\b(?:depart(?:ure|s|ing)?)\b[^\n]*?([\p{L} .'-]{2,40}?)\s*\(([A-Z]{3})\)/iu);
+    const arr = text.match(/\b(?:arriv(?:al|es|ing)?)\b[^\n]*?([\p{L} .'-]{2,40}?)\s*\(([A-Z]{3})\)/iu);
+    if (dep && arr) {
+      from = `${dep[1].trim()} (${dep[2]})`;
+      to = `${arr[1].trim()} (${arr[2]})`;
+    }
+  }
   return {
     kind,
     ref,

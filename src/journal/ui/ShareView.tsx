@@ -3,6 +3,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { ClipboardPaste } from "lucide-react";
 import { useEffect, useState } from "react";
+import { holdSharedPdf, isPdf } from "../pdf-text";
 import { capturePaste, fetchPreview } from "../capture";
 import { db } from "../db";
 import { findUrls, linkKind } from "../links";
@@ -123,9 +124,17 @@ export default function ShareView() {
         trip = await createTrip({ title: newName, startDate: "", endDate: "", timeZone: here, homeTimeZone: here });
       }
       if (!trip) return;
-      if (pending.files.length) await importPhotos(trip, pending.files);
-      if (text.trim()) await capturePaste(trip.id, null, text);
+      // A booking PDF goes to the trip's documents to be read; pictures go to the journal.
+      const pdf = pending.files.find(isPdf);
+      const pictures = pending.files.filter((f) => !isPdf(f));
+      if (pictures.length) await importPhotos(trip, pictures);
+      if (text.trim() && !pdf) await capturePaste(trip.id, null, text);
       await clear();
+      if (pdf) {
+        holdSharedPdf(pdf);
+        go(`t/${trip.id}/bookings`, true);
+        return;
+      }
       const bucket = isBucketList(trip);
       const where = bucket ? (text.trim() ? "plan" : "saves") : text.trim() && !pending.files.length ? "inbox" : "";
       go(`t/${trip.id}/${where}`, true);
@@ -187,7 +196,9 @@ export default function ShareView() {
           ))}
           {pending.files.length > 0 && (
             <p className="rounded-2xl border border-ink/10 bg-card p-3 text-sm">
-              {pending.files.length} picture{pending.files.length > 1 ? "s" : ""}
+              {pending.files.some(isPdf)
+                ? `${pending.files.find(isPdf)!.name}: the booking will be read so you can check it`
+                : `${pending.files.length} picture${pending.files.length > 1 ? "s" : ""}`}
             </p>
           )}
         </div>
@@ -249,7 +260,7 @@ export default function ShareView() {
         </button>
         {!empty && (
           <button className={`${btnPrimary} flex-1`} onClick={add} disabled={busy || !chosen || (chosen === "new" && !newName.trim())}>
-            {busy ? "Adding…" : "Add"}
+            {busy ? "Adding…" : pending.files.some(isPdf) ? "Read the booking" : "Add"}
           </button>
         )}
       </div>

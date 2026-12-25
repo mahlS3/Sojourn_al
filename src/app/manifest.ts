@@ -16,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
       { src: "/icons/icon-512-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
-    // Android: "Share to Sojournal" from Instagram, TikTok, Maps or Photos.
+    // Android: "Share to Sojournal" from Instagram, TikTok, Maps or Photos, and booking PDFs from mail or files.
     share_target: {
       action: "/app/share",
       method: "POST",
@@ -25,7 +25,7 @@ export default function manifest(): MetadataRoute.Manifest {
         title: "title",
         text: "text",
         url: "url",
-        files: [{ name: "media", accept: ["image/*"] }],
+        files: [{ name: "media", accept: ["image/*", "application/pdf", ".pdf"] }],
       },
     },
   } as MetadataRoute.Manifest;

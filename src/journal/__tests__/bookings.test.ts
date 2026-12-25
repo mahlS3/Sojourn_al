@@ -8,6 +8,18 @@ import { createTrip, setTripDates } from "../trip";
 import type { Cost } from "../types";
 
 describe("pasted confirmations", () => {
+  it("reads an e-ticket with Departure and Arrival lines (text taken from a PDF)", () => {
+    const g = guessBooking(
+      "Your flight booking is confirmed\nBooking reference: K7Q26Q\nFlight SL 628\nDeparture: Mon 6 Oct 2026 08:45 Bangkok (BKK)\nArrival: Mon 6 Oct 2026 10:05 Chiang Mai (CNX)\nSeat 23A\nTotal paid: THB 2,450",
+      2026,
+    );
+    expect(g.kind).toBe("flight");
+    expect(g.ref).toBe("K7Q26Q");
+    expect(g.from).toBe("Bangkok (BKK)");
+    expect(g.to).toBe("Chiang Mai (CNX)");
+    expect(g.date).toBe("2026-10-06");
+    expect(g.startTime).toBe("08:45");
+  });
   it("reads a flight", () => {
     const g = guessBooking(
       `Your flight is confirmed

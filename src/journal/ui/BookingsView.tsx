@@ -2,8 +2,10 @@
 
 import { raised } from "./kit/surface";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ClipboardPaste, Copy, FileText, Paperclip, Pencil, Plus, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { Copy, FileText, Paperclip, Pencil, Plus, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ClipboardTextIcon, FilePdfIcon } from "@phosphor-icons/react";
+import { isPdf, pdfText, takeSharedPdf } from "../pdf-text";
 import { guessBooking } from "../booking-text";
 import { BOOKING_EMOJI, BOOKING_LABEL, bookingTitle, deleteBooking, saveBooking, sortBookings, type BookingInput } from "../bookings";
 import { db } from "../db";
@@ -20,6 +22,27 @@ const SHOW_MINE = "sj-show-my-docs";
 
 const card = `${raised} p-4`;
 
+/** What the reader found in a pasted email or a PDF's text, as a booking to check. */
+function readBooking(trip: Trip, text: string): BookingInput {
+  const yearHint = Number((trip.startDate || new Date().toISOString()).slice(0, 4));
+  const g = guessBooking(text, yearHint);
+  return {
+    kind: g.kind,
+    ref: g.ref,
+    provider: g.provider,
+    from: g.from,
+    to: g.to,
+    date: g.date,
+    endDate: g.endDate,
+    endTime: g.endTime,
+    startTime: g.startTime,
+    title: "",
+    note: "",
+    price: g.price,
+    currency: g.currency ?? trip.currency,
+  };
+}
+
 function emptyInput(trip: Trip): BookingInput {
   return { kind: "flight", ref: "", provider: "", from: "", to: "", date: null, endDate: null, endTime: null, startTime: null, title: "", note: "", price: null, currency: trip.currency };
 }
@@ -33,8 +56,38 @@ export default function BookingsView({ trip }: { trip: Trip }) {
     const mine = (await db().docs.where("tripId").equals(MY_DOCS).toArray()).sort((a, b) => a.createdAt - b.createdAt);
     return { items: sortBookings(items), costs, docs, mine };
   }, [trip.id]);
-  const [editing, setEditing] = useState<{ id?: string; value: BookingInput } | null>(null);
+  const [editing, setEditing] = useState<{ id?: string; value: BookingInput; files?: File[]; source?: string } | null>(null);
   const [pasting, setPasting] = useState(false);
+  const [reading, setReading] = useState(false);
+  const pdfRef = useRef<HTMLInputElement>(null);
+
+  // A booking PDF: read its text on the phone, fill in what we can, and attach the file.
+  async function readPdf(file: File) {
+    setPasting(false);
+    setReading(true);
+    try {
+      let text = "";
+      try {
+        text = await pdfText(file);
+      } catch {
+        text = "";
+      }
+      const value = text ? readBooking(trip, text) : emptyInput(trip);
+      setEditing({ value, files: [file], source: text ? `Read from ${file.name}` : `${file.name} has no text to read, so fill it in` });
+    } finally {
+      setReading(false);
+    }
+  }
+
+  // A PDF shared into Sojournal from another app lands here.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const f = takeSharedPdf();
+      if (f) void readPdf(f);
+    }, 0);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [showMine, setShowMine] = useState(() => typeof window !== "undefined" && localStorage.getItem(SHOW_MINE) === "1");
 
   if (!data) return null;
@@ -69,13 +122,32 @@ export default function BookingsView({ trip }: { trip: Trip }) {
       <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">This trip</h2>
 
       {!editing && !pasting && (
-        <div className="grid grid-cols-2 gap-2">
-          <button className={btnPrimary} onClick={() => setEditing({ value: emptyInput(trip) })}>
-            <Plus size={16} /> Add a booking
-          </button>
-          <button className={btnGhost} onClick={() => setPasting(true)}>
-            <ClipboardPaste size={16} /> Paste an email
-          </button>
+        <div>
+          {/* Paste text and Upload PDF, side by side and equal (Mahlet, 25 Dec). */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <button type="button" className={`${card} flex flex-col items-start gap-1.5 text-left`} onClick={() => setPasting(true)}>
+              <ClipboardTextIcon size={26} className="text-[var(--sj-olive)]" />
+              <span className="font-serif text-[17px]">Paste text</span>
+              <span className="text-xs text-muted">Copy the booking email and paste it</span>
+            </button>
+            <button type="button" className={`${card} flex flex-col items-start gap-1.5 text-left`} onClick={() => pdfRef.current?.click()} disabled={reading}>
+              <FilePdfIcon size={26} className="text-[var(--sj-olive)]" />
+              <span className="font-serif text-[17px]">{reading ? "Reading…" : "Upload PDF"}</span>
+              <span className="text-xs text-muted">A ticket or confirmation file</span>
+            </button>
+          </div>
+          <input
+            ref={pdfRef}
+            type="file"
+            accept="application/pdf,.pdf"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f && isPdf(f)) void readPdf(f);
+            }}
+          />
+          <p className="mt-2 text-center text-xs text-muted">You can also share a PDF to Sojournal from your mail or files app.</p>
         </div>
       )}
 
@@ -85,7 +157,7 @@ export default function BookingsView({ trip }: { trip: Trip }) {
           onCancel={() => setPasting(false)}
           onRead={(v) => {
             setPasting(false);
-            setEditing({ value: v });
+            setEditing({ value: v, source: "Read from the pasted email" });
           }}
         />
       )}
@@ -94,6 +166,8 @@ export default function BookingsView({ trip }: { trip: Trip }) {
         <BookingForm
           trip={trip}
           initial={editing.value}
+          initialFiles={editing.files}
+          source={editing.source}
           itemId={editing.id}
           onDone={() => setEditing(null)}
         />
@@ -106,7 +180,17 @@ export default function BookingsView({ trip }: { trip: Trip }) {
           ))}
         </ul>
       ) : (
-        !editing && !pasting && <p className="text-sm text-muted">No bookings yet. Add one or paste the email.</p>
+        !editing && !pasting && <p className="text-sm text-muted">No bookings yet. Paste an email or upload a PDF.</p>
+      )}
+
+      {!editing && !pasting && (
+        <button
+          type="button"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-dashed border-ink/25 text-sm font-medium text-[var(--sj-olive)]"
+          onClick={() => setEditing({ value: emptyInput(trip) })}
+        >
+          <Plus size={16} /> Add a booking by hand
+        </button>
       )}
 
       <Documents trip={trip} docs={data.docs} bookings={data.items} />
@@ -178,32 +262,14 @@ function PasteBox({ trip, onCancel, onRead }: { trip: Trip; onCancel: () => void
   const [text, setText] = useState("");
   return (
     <section className={`${card} space-y-3`}>
-      <p className="font-medium">Paste a confirmation email</p>
+      <p className="font-medium">Paste the booking email</p>
       <p className="text-sm text-muted">Paste the confirmation email. It stays on your phone. Check it before saving.</p>
       <textarea className={`${input} min-h-40`} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the email here" aria-label="Confirmation email" />
       <div className="flex gap-2">
         <button
           className={btnPrimary}
           disabled={!text.trim()}
-          onClick={() => {
-            const yearHint = Number((trip.startDate || new Date().toISOString()).slice(0, 4));
-            const g = guessBooking(text, yearHint);
-            onRead({
-              kind: g.kind,
-              ref: g.ref,
-              provider: g.provider,
-              from: g.from,
-              to: g.to,
-              date: g.date,
-              endDate: g.endDate,
-              endTime: g.endTime,
-              startTime: g.startTime,
-              title: "",
-              note: "",
-              price: g.price,
-              currency: g.currency ?? trip.currency,
-            });
-          }}
+          onClick={() => onRead(readBooking(trip, text))}
         >
           Fill in the booking
         </button>
@@ -215,12 +281,27 @@ function PasteBox({ trip, onCancel, onRead }: { trip: Trip; onCancel: () => void
   );
 }
 
-function BookingForm({ trip, initial, itemId, onDone }: { trip: Trip; initial: BookingInput; itemId?: string; onDone: () => void }) {
+function BookingForm({
+  trip,
+  initial,
+  initialFiles,
+  source,
+  itemId,
+  onDone,
+}: {
+  trip: Trip;
+  initial: BookingInput;
+  initialFiles?: File[];
+  /** Where the details came from, shown on top so the traveller knows to check them. */
+  source?: string;
+  itemId?: string;
+  onDone: () => void;
+}) {
   const [v, setV] = useState<BookingInput>(initial);
   const [priceText, setPriceText] = useState(initial.price != null ? String(initial.price) : "");
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<File[]>(initialFiles ?? []);
   const set = (c: Partial<BookingInput>) => setV((p) => ({ ...p, ...c }));
   const stay = v.kind === "stay";
 
@@ -239,6 +320,12 @@ function BookingForm({ trip, initial, itemId, onDone }: { trip: Trip; initial: B
 
   return (
     <form onSubmit={submit} className={`${card} space-y-4`}>
+      {source && (
+        <div>
+          <p className="font-serif text-lg">Check this booking</p>
+          <p className="text-xs text-muted">{source}. Fix anything, then save.</p>
+        </div>
+      )}
       <div>
         <p className={label}>What is it?</p>
         <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Kind of booking">
