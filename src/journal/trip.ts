@@ -311,5 +311,35 @@ export async function loadBangkokTestTrip(): Promise<Trip> {
     ].join("\n"),
     attachmentIds: [],
   });
+  await addTestTripPhotos(trip);
   return trip;
+}
+
+/**
+ * Mahlet's own Bangkok photos for the test trip: only the ones she already posted publicly in
+ * Instagram post N° 002 (cleared by her, 26 Dec). Saved without location or camera data, and dated
+ * from their file names. If they can't be fetched (no signal), the trip simply has no photos.
+ */
+const TEST_TRIP_PHOTOS: { file: string; item?: string; star?: boolean }[] = [
+  { file: "20261202_170052.jpg", star: true }, // the river at five
+  { file: "20261202_172757.jpg", item: "Warehouse 30" }, // Santas climbing the wall
+  { file: "20261203_221517.jpg", star: true }, // the wall of notes, after dark
+];
+
+async function addTestTripPhotos(trip: Trip) {
+  if (typeof fetch === "undefined" || typeof window === "undefined") return;
+  try {
+    const { importPhotos } = await import("./media");
+    const items = (await db().items.where("tripId").equals(trip.id).toArray()).filter((i) => !i.deleted);
+    for (const p of TEST_TRIP_PHOTOS) {
+      const res = await fetch(`/test-trip/${p.file}`);
+      if (!res.ok) continue;
+      const file = new File([await res.blob()], p.file, { type: "image/jpeg" });
+      const item = p.item ? items.find((i) => i.title === p.item) : undefined;
+      const sum = await importPhotos(trip, [file], { cameraClock: "trip", itemId: item?.id ?? null });
+      if (p.star) for (const id of sum.mediaIds) await patch("media", id, { starred: true });
+    }
+  } catch {
+    // The trip works without its photos.
+  }
 }
