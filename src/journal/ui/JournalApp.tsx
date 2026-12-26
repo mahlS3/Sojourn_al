@@ -82,7 +82,8 @@ export default function JournalApp() {
         </div>
       )}
       {top === "t" ? <TripShell route={route} /> : top === "trips" || top === "journal" ? <TripsList /> : top === "capture" ? <CaptureView mode={(CAPTURE_MODES as readonly string[]).includes(route[1] ?? "") ? (route[1] as CaptureMode) : "note"} /> : top === "companions" ? <CompanionsView /> : top === "settings" ? <AppSettings /> : top === "privacy" ? <PrivacyView /> : top === "docs" ? <MyDocumentsView /> : top === "share" ? <ShareView /> : top === "places" ? <AllPlacesMap /> : top === "trail" && route[1] ? <TrailView id={route[1]} /> : top === "import" ? <ImportView /> : top === "join" && route[1] ? <JoinView token={route[1]} /> : <HomeView />}
-      {top !== "share" && top !== "join" && <AppNav active={tabForRoute(top)} />}
+      {/* The journal's layout editor has its own tool bar at the bottom (26 Dec mockup frame 3b). */}
+      {top !== "share" && top !== "join" && !(top === "t" && route[2] === "journal" && route[3] === "edit") && <AppNav active={tabForRoute(top)} />}
       <ToastHost />
     </AppMotion>
   );

@@ -7,7 +7,7 @@ export { CategoryArt } from "./CategoryArt";
 export { Icon } from "./Icon";
 export { SegmentedTabs } from "./SegmentedTabs";
 export { SlantedBands, bandTone, type Band } from "./SlantedBands";
-export { PageBand } from "./PageBand";
+export { PageBand, BackPill } from "./PageBand";
 export { ItemPicture } from "./ItemPicture";
 export { SavedCard } from "./SavedCard";
 export { PreviewSheet } from "./PreviewSheet";

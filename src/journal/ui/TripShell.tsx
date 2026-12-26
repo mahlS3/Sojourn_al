@@ -27,6 +27,8 @@ import DayView from "./DayView";
 import InboxView from "./InboxView";
 import ItemDetail from "./ItemDetail";
 import JournalView from "./JournalView";
+import PageEditor from "./PageEditor";
+import UndatedView from "./UndatedView";
 import MapView from "./MapView";
 import PinnedNoteView from "./PinnedNoteView";
 import { CategoryList, CategoryPanels, TripPanels } from "./Panels";
@@ -243,7 +245,7 @@ export default function TripShell({ route }: { route: string[] }) {
     budget: { title: "Budget", icon: "wallet" },
     journal: { title: "Journal", icon: "journal" },
     saves: { title: "Journal", icon: "journal" },
-    undated: { title: "Journal", icon: "journal" },
+    undated: { title: "Photos with no day", icon: "journal" },
     bookings: { title: "Trip documents", icon: "documents" },
     settings: { title: "Trip settings" },
     overview: { title: "Overview" },
@@ -254,6 +256,22 @@ export default function TripShell({ route }: { route: string[] }) {
   const page = catTitle
     ? { title: catTitle.label, icon: catTitle.icon }
     : (PAGES[section ?? ""] ?? { title: trip.title });
+
+  // A dated trip's journal is its own dark screen (26 Dec mockup frames 2 and 3b); bucket lists have none.
+  if ((section === "journal" || section === "saves") && !bucket)
+    return section === "journal" && arg === "edit" ? (
+      <PageEditor trip={trip} days={days} date={route[4]} />
+    ) : (
+      <JournalView
+        trip={trip}
+        days={days}
+        undated={counts?.undated ?? 0}
+        onOpenDay={(date) => {
+          setLayoutPick("sideways");
+          go(`t/${trip.id}/d/${date}`);
+        }}
+      />
+    );
 
   if (section === "panels")
     return bucket ? (
@@ -462,12 +480,8 @@ export default function TripShell({ route }: { route: string[] }) {
           {section === "plan" && (
             <SavedView trip={trip} onAdd={() => setSaving(true)} />
           )}
-          {tab === "journal" &&
-            (bucket ? (
-              <SavesView trip={trip} />
-            ) : (
-              <JournalView trip={trip} days={days} />
-            ))}
+          {tab === "journal" && bucket && <SavesView trip={trip} />}
+          {section === "undated" && !bucket && <UndatedView trip={trip} days={days} />}
           {section === "inbox" && <InboxView trip={trip} days={days} />}
           {section === "bookings" && <BookingsView trip={trip} />}
           {section === "budget" && <BudgetView trip={trip} />}

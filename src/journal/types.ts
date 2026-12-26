@@ -45,7 +45,14 @@ export type Trip = Base & {
   rates?: Record<string, number>;
   /** What a shared link shows. Bookings, documents, money and the pinned note never go in. */
   shareOptions?: ShareOptions;
+  /** The journal template this trip uses (journal-pages.ts TEMPLATES id). */
+  journalTemplate?: string;
+  /** Laid-out journal pages: "trip" for the trip-wide page, or a day id. */
+  journalPages?: Record<string, JournalPage>;
 };
+
+/** One journal page: a layout, the photo in each box (box id -> media id), one caption line. */
+export type JournalPage = { layout: string; photos: Record<string, string>; caption: string; colour?: string };
 
 export type ShareOptions = { photos: boolean; dayWords: boolean; stopNotes: boolean };
 export const DEFAULT_SHARE: ShareOptions = { photos: true, dayWords: true, stopNotes: false };
