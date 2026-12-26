@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  BookOpenIcon,
+  FilesIcon,
   HouseIcon,
   AirplaneTiltIcon,
   UserCircleIcon,
@@ -66,8 +66,10 @@ export function AppMotion({ children }: { children: ReactNode }) {
 }
 
 // ---- Bottom bar: four destinations, always labelled. The selected tab rises into a circle.
+// Mahlet, 26 Dec (frame 12): Home, Trips, Documents, Companions. Journal left the bar; each trip's
+// journal is a band on its trip page.
 
-export type TabKey = "home" | "trips" | "journal" | "companions";
+export type TabKey = "home" | "trips" | "documents" | "companions";
 
 const TABS: {
   key: TabKey;
@@ -77,7 +79,7 @@ const TABS: {
 }[] = [
   { key: "home", label: "Home", icon: HouseIcon, path: "" },
   { key: "trips", label: "Trips", icon: AirplaneTiltIcon, path: "trips" },
-  { key: "journal", label: "Journal", icon: BookOpenIcon, path: "journal" },
+  { key: "documents", label: "Documents", icon: FilesIcon, path: "docs" },
   {
     key: "companions",
     label: "Companions",
@@ -93,10 +95,11 @@ export function tabForRoute(top: string): TabKey | null {
     top === "t" ||
     top === "trail" ||
     top === "places" ||
-    top === "import"
+    top === "import" ||
+    top === "journal"
   )
     return "trips";
-  if (top === "journal") return "journal";
+  if (top === "docs") return "documents";
   if (top === "companions") return "companions";
   return null;
 }

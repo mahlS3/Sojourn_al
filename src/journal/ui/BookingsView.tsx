@@ -514,7 +514,7 @@ function MyDocs({ docs }: { docs: { id: string; name: string; kind: DocKind; exp
         <p className="text-sm text-muted">None yet.</p>
       )}
       <button className="text-sm font-medium text-[var(--sj-olive)]" onClick={() => go("docs")}>
-        {docs.length ? "Edit in your profile" : "Add them in your profile"}
+        {docs.length ? "Edit in Documents" : "Add them in Documents"}
       </button>
     </section>
   );

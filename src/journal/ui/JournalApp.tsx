@@ -13,8 +13,11 @@ import ShareView from "./ShareView";
 import TripShell from "./TripShell";
 import TripsList from "./TripsList";
 import AppNav, { AppMotion, tabForRoute } from "./AppNav";
-import { CompanionsView, HomeView, JournalTab } from "./AppTabs";
-import { useOnline, useRoute } from "./hooks";
+import { CompanionsView, HomeView } from "./AppTabs";
+import CaptureView from "./CaptureView";
+import { ToastHost } from "./kit/Toast";
+import { CAPTURE_MODES, captureRouteFrom, type CaptureMode } from "../quick-capture";
+import { go, useOnline, useRoute } from "./hooks";
 import { authClient } from "@/lib/auth-client";
 import { startNudgeWatch, stopNudgeWatch } from "../nudge";
 import { readSyncState, setSyncUser, startAutoSync } from "../sync";
@@ -48,6 +51,20 @@ export default function JournalApp() {
     return stopNudgeWatch;
   }, []);
 
+  // Home-screen shortcuts open /app/capture?mode=…; move that onto the app's own #/capture route.
+  useEffect(() => {
+    const r = captureRouteFrom(window.location.pathname, window.location.search);
+    if (r) {
+      history.replaceState(null, "", "/app#/" + r);
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    }
+  }, []);
+  // Journal left the bottom bar (Mahlet, 26 Dec): an old Journal link opens Trips.
+  const top0 = route[0]?.split("?")[0] ?? "";
+  useEffect(() => {
+    if (top0 === "journal") go("trips", true);
+  }, [top0]);
+
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
       navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
@@ -55,7 +72,7 @@ export default function JournalApp() {
   }, []);
 
   if (!mounted) return null;
-  const top = route[0]?.split("?")[0] ?? "";
+  const top = top0;
 
   return (
     <AppMotion>
@@ -64,8 +81,9 @@ export default function JournalApp() {
           Offline. Everything still saves on this phone{waiting ? `, and ${waiting} change${waiting > 1 ? "s" : ""} will back up when you're back online` : ""}.
         </div>
       )}
-      {top === "t" ? <TripShell route={route} /> : top === "trips" ? <TripsList /> : top === "journal" ? <JournalTab /> : top === "companions" ? <CompanionsView /> : top === "settings" ? <AppSettings /> : top === "privacy" ? <PrivacyView /> : top === "docs" ? <MyDocumentsView /> : top === "share" ? <ShareView /> : top === "places" ? <AllPlacesMap /> : top === "trail" && route[1] ? <TrailView id={route[1]} /> : top === "import" ? <ImportView /> : top === "join" && route[1] ? <JoinView token={route[1]} /> : <HomeView />}
+      {top === "t" ? <TripShell route={route} /> : top === "trips" || top === "journal" ? <TripsList /> : top === "capture" ? <CaptureView mode={(CAPTURE_MODES as readonly string[]).includes(route[1] ?? "") ? (route[1] as CaptureMode) : "note"} /> : top === "companions" ? <CompanionsView /> : top === "settings" ? <AppSettings /> : top === "privacy" ? <PrivacyView /> : top === "docs" ? <MyDocumentsView /> : top === "share" ? <ShareView /> : top === "places" ? <AllPlacesMap /> : top === "trail" && route[1] ? <TrailView id={route[1]} /> : top === "import" ? <ImportView /> : top === "join" && route[1] ? <JoinView token={route[1]} /> : <HomeView />}
       {top !== "share" && top !== "join" && <AppNav active={tabForRoute(top)} />}
+      <ToastHost />
     </AppMotion>
   );
 }

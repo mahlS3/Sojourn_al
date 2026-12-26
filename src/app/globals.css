@@ -111,7 +111,7 @@ body {
 :root {
   --sj-accent: #8A6274;       /* mauve accent: buttons and the bar's circle (Mahlet, 22 Dec 23:41) */
   --sj-accent-fg: #FFF8EE;    /* text and icons on the accent (4.9:1); the circle on the charcoal bar is 3.3:1 */
-  --sj-bar: #1C1C1A;          /* dark bottom bar: charcoal (Mahlet chose it, 22 Dec) */
+  --sj-bar: #2C3A28;          /* dark bottom bar: dark olive (Mahlet, 26 Dec, frame 12 option A; was charcoal #1C1C1A) */
   --sj-bar-fg: #B9B5AD;       /* unselected icon and label on the bar (about 9:1) */
   --sj-bar-label: #FFF8EE;    /* selected tab's name */
   --sj-bar-active: var(--sj-accent);    /* the circle in the bump */

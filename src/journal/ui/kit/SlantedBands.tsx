@@ -29,7 +29,8 @@ export type Band = {
 
 /**
  * Full-width bands with parallel edges rising to the right (slope set by --s on a parent), each a
- * thin white icon over a small white label. Flat. The last band leaves room for the bottom bar.
+ * thin white icon over a small white label. Since 26 Dec they have depth (a lit top edge, a soft
+ * wash and an inner shadow) so they read as buttons. The last band leaves room for the bottom bar.
  */
 export function SlantedBands({
   bands,
@@ -49,11 +50,13 @@ export function SlantedBands({
             // The li boxes overlap (each band tucks under the next one's slant), so only the
             // clipped buttons take taps; otherwise the next band's empty li ate taps on the lower
             // half of every band but the last (Mahlet, 26 Dec: only Spots opened).
-            className="pointer-events-none relative flex flex-1"
+            // Each band casts a soft shadow up onto the one above, so the seam reads as an edge
+            // (mockup 26 Dec, frame 1: "wider bands with depth").
+            className="pointer-events-none relative flex flex-1 drop-shadow-[0_-5px_10px_rgba(0,0,0,0.22)]"
             style={{
               zIndex: i + 1,
               marginTop: i === 0 ? 0 : "calc(-1 * var(--s))",
-              minHeight: `calc(var(--s) + ${i === n - 1 ? 110 + bottomPad : 110}px)`,
+              minHeight: `calc(var(--s) + ${i === n - 1 ? 112 + bottomPad : 112}px)`,
             }}
           >
             <BandButton b={b} i={i} n={n} bottomPad={bottomPad} />
@@ -89,7 +92,10 @@ function BandButton({
       whileTap={{ scale: 0.97 }}
       className="pointer-events-auto relative w-full overflow-hidden active:brightness-110"
       style={{
-        background: bandTone(i, n),
+        // Depth so each band reads as a button (mockup .band): a soft light-to-dark wash over the
+        // band's own olive and an inner shadow along its bottom.
+        background: `linear-gradient(180deg, rgba(255,255,255,0.10), rgba(0,0,0,0.08)), ${bandTone(i, n)}`,
+        boxShadow: "inset 0 -14px 24px rgba(0,0,0,0.18)",
         clipPath: "polygon(0 var(--s), 100% 0, 100% 100%, 0 100%)",
         // The next band covers this one's lower slant, so the part you can see runs from half a
         // slant down from the top to half a slant up from the bottom: centre the icon in that.
@@ -106,7 +112,18 @@ function BandButton({
         deg={-20}
         className="absolute inset-0"
       />
-      <span className="relative flex h-full w-full flex-col items-center justify-center gap-1.5">
+      {/* A thin light line along the slanted top edge: the band's raised lip. An inset box shadow
+          can't follow a clip-path's slant, so it's drawn as one stretched SVG line. */}
+      <svg
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 w-full"
+        style={{ height: "var(--s)" }}
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+      >
+        <line x1="0" y1="100" x2="100" y2="0" stroke="rgba(255,255,255,0.22)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <span className="relative flex h-full w-full flex-col items-center justify-center gap-1.5 px-4">
         <motion.span
           initial={false}
           animate={seen ? { y: [0, -6, 0] } : { y: 0 }}
@@ -118,7 +135,8 @@ function BandButton({
         >
           {b.icon}
         </motion.span>
-        <span className="text-[11.5px] tracking-wide">{b.label}</span>
+        {/* Always fully shown: no truncation, wraps on a narrow phone rather than cutting off. */}
+        <span className="text-center text-[13px] font-semibold leading-tight tracking-[0.04em] [text-shadow:0_1px_2px_rgba(0,0,0,0.25)]">{b.label}</span>
       </span>
     </motion.button>
   );

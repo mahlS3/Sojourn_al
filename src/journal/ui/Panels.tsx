@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, BookmarkSimpleIcon, PencilSimpleIcon, PlusIcon } from "./kit/icons";
+import { ArrowLeftIcon, BookmarkSimpleIcon, PencilSimpleIcon, PlusIcon, SquaresFourIcon } from "./kit/icons";
 import { useLiveQuery } from "dexie-react-hooks";
 import { motion } from "motion/react";
 import dynamic from "next/dynamic";
@@ -10,6 +10,11 @@ import { createPortal } from "react-dom";
 
 // Loaded on demand: the setup steps import the category picker from this file.
 const NewTripFlow = dynamic(() => import("./NewTripFlow"), { ssr: false });
+const AddWidgetSheet = dynamic(() => import("./Widgets").then((m) => m.AddWidgetSheet), { ssr: false });
+
+/** How steep the bands are: rise over width. 26 Dec mockup (frame 1): wider, gentler bands
+ *  (46px over a 360px screen), so each reads as a big button and its label always fits. */
+const SLOPE = 0.128;
 import {
   CATALOGUE,
   DEFAULT_CATEGORIES,
@@ -79,16 +84,17 @@ export function PanelScreen({
   panels: Panel[];
 }) {
   const [editing, setEditing] = useState(false);
+  const [widgets, setWidgets] = useState(false);
   // Mahlet, 24 Dec: no photo on top, an illustration of the place instead (style A, with buildings).
   const art = tripArt(sceneFor(trip), trip.id, trip.destination?.countryCode);
   const BAR = 76; // our bottom bar
   const TOP = 76; // room kept above the open drawer for the back and Edit buttons
-  // Where the drawer rests: the first band and the next one peeking, as before (32vw of slant
-  // plus the band's own height above our bar). Pulled up, it covers the picture.
+  // Where the drawer rests: the first band whole and the next one mostly showing (mockup frame 1).
+  // Pulled up, it covers the picture.
   const [peek] = useState(() =>
     typeof window === "undefined"
       ? 420
-      : Math.round(Math.min(window.innerWidth, 448) * 0.32 + BAR + 120),
+      : Math.round(Math.min(window.innerWidth, 448) * SLOPE + BAR + 240),
   );
   const snaps = [`${peek}px`, 1];
   const [snap, setSnap] = useState<number | string | null>(snaps[0]);
@@ -125,15 +131,27 @@ export function PanelScreen({
             <Icon icon={ArrowLeftIcon} size={13} weight="bold" /> {pill}
           </span>
         </button>
-        <button
-          onClick={() => setEditing(true)}
-          className="pointer-events-auto flex min-h-12 items-center"
-          aria-label="Edit this trip: place, dates, cover, people, categories, budget"
-        >
-          <span className="flex items-center gap-1.5 rounded-full bg-[#FFF9F3] px-3.5 py-2 text-[13px] font-semibold text-[#2B3A26] shadow-[0_2px_8px_rgba(0,0,0,0.25)]">
-            <Icon icon={PencilSimpleIcon} size={14} weight="bold" /> Edit
-          </span>
-        </button>
+        {/* Edit, and under it Add widget (mockup 26 Dec, frames 1 and 4). */}
+        <div className="flex flex-col items-end">
+          <button
+            onClick={() => setEditing(true)}
+            className="pointer-events-auto flex min-h-12 items-center"
+            aria-label="Edit this trip: place, dates, cover, people, categories, budget"
+          >
+            <span className="flex items-center gap-1.5 rounded-full bg-[#FFF9F3] px-3.5 py-2 text-[13px] font-semibold text-[#2B3A26] shadow-[0_2px_8px_rgba(0,0,0,0.25)]">
+              <Icon icon={PencilSimpleIcon} size={14} weight="bold" /> Edit
+            </span>
+          </button>
+          <button
+            onClick={() => setWidgets(true)}
+            className="pointer-events-auto flex min-h-11 items-center"
+            aria-label="Add a widget for this trip to your Home tab"
+          >
+            <span className="flex items-center gap-1.5 rounded-full bg-[#FFF9F3]/95 px-3 py-2 text-[12.5px] font-semibold text-[#2B3A26] shadow-[0_2px_8px_rgba(0,0,0,0.2)]">
+              <Icon icon={SquaresFourIcon} size={14} weight="bold" /> Add widget
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* The panels in a real drawer (Mahlet, 23 Dec: "a drawer like feel"): Animate UI's Drawer
@@ -155,7 +173,7 @@ export function PanelScreen({
             style={{
               height: `calc(100dvh - ${TOP}px)`,
               background: "var(--sj-drawer)",
-              ["--s" as string]: "32vw",
+              ["--s" as string]: `min(${SLOPE * 100}vw, ${Math.round(448 * SLOPE)}px)`,
             }}
             onOpenAutoFocus={(e) => e.preventDefault()}
           >
@@ -198,6 +216,7 @@ export function PanelScreen({
         document.body,
       )}
       {/* Sent to the page body, so it sits above the bottom bar like the new-trip steps do. */}
+      {widgets && <AddWidgetSheet trip={trip} open={widgets} onOpenChange={setWidgets} />}
       {editing &&
         createPortal(
           <NewTripFlow edit={trip} onClose={() => setEditing(false)} />,
@@ -441,6 +460,13 @@ export function TripPanels({
                 firstDay ? `t/${trip.id}/d/${firstDay}` : `t/${trip.id}/inbox`,
               ),
           },
+          // The trip's journal lives here now that Journal left the bottom bar (Mahlet, 26 Dec).
+          {
+            key: "journal",
+            label: "Journal",
+            icon: <CategoryIcon icon="journal" />,
+            onClick: () => go(`t/${trip.id}/journal`),
+          },
           {
             key: "food",
             label: "Food",
@@ -452,12 +478,6 @@ export function TripPanels({
             label: "Budget",
             icon: <CategoryIcon icon="wallet" />,
             onClick: () => go(`t/${trip.id}/budget`),
-          },
-          {
-            key: "journal",
-            label: "Journal and gallery",
-            icon: <CategoryIcon icon="journal" />,
-            onClick: () => go(`t/${trip.id}/journal`),
           },
           {
             key: "bookings",
