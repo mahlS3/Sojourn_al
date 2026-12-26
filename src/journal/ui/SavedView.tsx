@@ -213,7 +213,7 @@ export default function SavedView({
         options={cats.map((c) => ({
           value: c.id,
           label: c.label,
-          hint: c.blurb,
+          hint: c.description,
           icon: <CategoryArt id={c.id} icon={c.icon} size={26} color={OLIVE} />,
         }))}
         onPick={(id) => {
