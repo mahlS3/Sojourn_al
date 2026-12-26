@@ -1,7 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { BookOpen, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { CompassIcon, SuitcaseRollingIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { db } from "../db";
@@ -14,6 +14,7 @@ import { templatePicture, templatePictureAt } from "./Panels";
 import { btnPrimary } from "./bits";
 import { ProfileButton } from "./AppNav";
 import { go } from "./hooks";
+import { HomeWidgets } from "./Widgets";
 
 import { CardGrid, ChoiceCard, CoverImage, EmptyState, LoadingState, outline, raised } from "./kit";
 export { outline, raised };
@@ -124,6 +125,8 @@ export function HomeView() {
         </section>
       ) : (
         <div className="space-y-8">
+          {/* Widgets a trip added with "Add widget" (mockup 26 Dec, frame 10). */}
+          <HomeWidgets />
           <section>
             <p className="mb-2 text-sm font-medium text-muted">Pick up where you left off</p>
             <button onClick={() => go(`t/${latest.id}`)} className={`${raised} flex w-full items-center gap-4 p-4 text-left`} style={outline}>
@@ -172,47 +175,6 @@ export function HomeView() {
             See all trips
           </button>
         </div>
-      )}
-    </Shell>
-  );
-}
-
-/** Journal tab: every trip's journal in one place, wired to the journal that already works. */
-export function JournalTab() {
-  // Journals are for trips; bucket lists stay under Trips (Mahlet, 26 Dec).
-  const trips = useTrips()?.filter((t) => !isBucketList(t));
-  return (
-    <Shell>
-      <TabHeader kicker="your stories" title="Journal" />
-      {trips === undefined ? (
-        <Loading />
-      ) : trips.length === 0 ? (
-        <Empty
-          icon={<BookOpen size={22} />}
-          title="No journal entries yet"
-          body="Start a trip and your entries show up here."
-          action={
-            <button className={btnPrimary} onClick={() => go("trips")}>
-              Start a trip
-            </button>
-          }
-        />
-      ) : (
-        <ul className="space-y-3">
-          {trips.map((t) => (
-            <li key={t.id}>
-              <button onClick={() => go(`t/${t.id}/journal`)} className={`${raised} flex min-h-16 w-full items-center gap-3 p-4 text-left`} style={outline}>
-                <BookOpen size={20} className="shrink-0 text-muted" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-serif text-xl">{t.title}</span>
-                  <span className="block text-sm text-muted">
-                    {t.startDate ? `${prettyDate(t.startDate, false)} – ${prettyDate(t.endDate, false)}` : "No dates yet"}
-                  </span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
       )}
     </Shell>
   );

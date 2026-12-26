@@ -25,6 +25,7 @@ export {
   PathIcon,
   PlusIcon,
   ShoppingBagIcon,
+  SquaresFourIcon,
   StampIcon,
   StorefrontIcon,
   TagIcon,
