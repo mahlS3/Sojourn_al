@@ -1,12 +1,14 @@
 "use client";
 
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import type { Icon as PhosphorIcon, IconWeight } from "@phosphor-icons/react";
 import {
+  BankIcon,
   BedIcon,
   CameraIcon,
   ConfettiIcon,
   ForkKnifeIcon,
   MartiniIcon,
+  MaskHappyIcon,
   MountainsIcon,
   PersonSimpleHikeIcon,
   ShoppingBagIcon,
@@ -25,6 +27,8 @@ const ART: Record<string, PhosphorIcon> = {
   activities: PersonSimpleHikeIcon,
   stays: BedIcon,
   spots: CameraIcon,
+  landmarks: BankIcon,
+  culture: MaskHappyIcon,
   nightlife: MartiniIcon,
   nature: MountainsIcon,
   shopping: ShoppingBagIcon,
@@ -38,19 +42,21 @@ export function CategoryArt({
   icon,
   size = 40,
   color = "var(--sj-olive)",
+  weight = "duotone",
 }: {
   id: string;
   icon: string;
   size?: number;
   color?: string;
+  weight?: IconWeight;
 }) {
   const I = ART[id];
   return (
     <span style={{ color }} className="block" aria-hidden>
       {I ? (
-        <I size={size} weight="duotone" />
+        <I size={size} weight={weight} />
       ) : (
-        <CategoryIcon icon={icon} size={size} weight="duotone" />
+        <CategoryIcon icon={icon} size={size} weight={weight} />
       )}
     </span>
   );

@@ -3,6 +3,7 @@
 export {
   AirplaneTiltIcon,
   ArrowLeftIcon,
+  BankIcon,
   BedIcon,
   BinocularsIcon,
   BookOpenIcon,
@@ -16,7 +17,9 @@ export {
   HeartIcon,
   HouseIcon,
   LeafIcon,
+  LightbulbIcon,
   ListIcon,
+  MaskHappyIcon,
   MapPinIcon,
   PencilSimpleIcon,
   MapTrifoldIcon,

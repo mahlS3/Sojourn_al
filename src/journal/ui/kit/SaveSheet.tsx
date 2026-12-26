@@ -5,8 +5,9 @@ import { BottomSheet } from "./BottomSheet";
 import { QuickSave, SavedNote, type SavedTo } from "./QuickSave";
 
 /**
- * The Save drawer (Mahlet, 23 Dec): the quicker save in a sheet that slides up. Opened from a
- * trip's Saved page (trip already known), and from "Share to Sojournal" with the link filled in.
+ * The Save drawer (Mahlet, 23 Dec; 26 Dec mockup, frame 5): the quicker save in a sheet that slides
+ * up: link card, trip, category, one button. Opened from a trip's Saved page (trip already known),
+ * from Trips, and from "Share to Sojournal" with the link filled in.
  */
 export function SaveSheet({
   open,
@@ -48,6 +49,7 @@ export function SaveSheet({
           key={initialText ?? ""}
           initialText={initialText}
           fixedTrip={tripId}
+          inSheet
           onSaved={setSaved}
         />
       )}

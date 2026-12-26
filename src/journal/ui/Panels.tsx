@@ -227,13 +227,13 @@ export function CategoryPanels({ trip }: { trip: Trip }) {
         pill={placeName(trip)}
         onPill={() => go("trips")}
         panels={[
-          // Every trip gets its day-by-day plan first (Mahlet, 23 Dec); a bucket list's days are
-          // Day 1, Day 2… until it has dates.
+          // A bucket list opens on one pile of all its ideas, no Day 1, Day 2 (26 Dec mockup,
+          // frame 4); an idea goes on a day only when the person plans it.
           {
-            key: "itinerary",
-            label: "Itinerary",
-            icon: <CategoryIcon icon="route" />,
-            onClick: () => go(`t/${trip.id}/days/1`),
+            key: "ideas",
+            label: "All ideas",
+            icon: <CategoryIcon icon="ideas" />,
+            onClick: () => go(`t/${trip.id}/ideas`),
           },
           ...cats.map((c) => ({
           key: c.id,

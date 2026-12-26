@@ -2,6 +2,7 @@
 
 import type { Icon as PhosphorIcon, IconWeight } from "@phosphor-icons/react";
 import {
+  BankIcon,
   BedIcon,
   BinocularsIcon,
   BusIcon,
@@ -10,9 +11,11 @@ import {
   FilesIcon,
   ForkKnifeIcon,
   LeafIcon,
+  LightbulbIcon,
   MapPinIcon,
   MapTrifoldIcon,
   MartiniIcon,
+  MaskHappyIcon,
   NotebookIcon,
   PathIcon,
   ShoppingBagIcon,
@@ -31,6 +34,9 @@ const ICONS: Record<string, PhosphorIcon> = {
   camera: CameraIcon,
   spots: MapPinIcon,
   sights: BinocularsIcon,
+  bank: BankIcon,
+  mask: MaskHappyIcon,
+  ideas: LightbulbIcon,
   moon: MartiniIcon,
   trees: TreeIcon,
   bag: ShoppingBagIcon,

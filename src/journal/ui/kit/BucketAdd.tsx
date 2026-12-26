@@ -5,9 +5,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { addIdea, flagOf, listForPlace, parseAdd } from "../../bucket-add";
 import { fetchPreview } from "../../capture";
-import { COUNTRIES, countryByCode } from "../../countries";
-import { searchDestinations, type PlaceHit } from "../../services";
+import type { PlaceHit } from "../../services";
 import type { LinkPreview } from "../../types";
+import { exactPlace, usePlaceHits } from "./usePlaceHits";
 
 const field = "w-full rounded-2xl border border-[var(--sj-outline)] bg-white px-4 py-3.5 text-[15px] text-[var(--sj-trips-fg)] shadow-[0_6px_18px_-12px_rgba(23,43,70,0.35)] outline-none placeholder:text-[var(--sj-trips-fg-soft)] focus:border-[var(--sj-olive)]";
 const row = "flex w-full items-center gap-3 px-4 py-3 text-left text-[15px] hover:bg-[color-mix(in_oklab,var(--sj-olive)_6%,white)]";
@@ -15,58 +15,6 @@ const chipOn = "inline-flex items-center gap-1.5 rounded-full bg-[var(--sj-olive
 const chipOff = "inline-flex items-center gap-1.5 rounded-full border border-dashed border-[var(--sj-olive)] px-3 py-1.5 text-sm font-medium text-[var(--sj-olive)]";
 
 const placeLabel = (h: PlaceHit) => [h.name, h.country && h.country !== h.name ? h.country : null].filter(Boolean).join(", ");
-
-/** Places travellers search for most, ranked first. Coordinates are looked up when one is picked. */
-const POPULAR: [string, string][] = [
-  ["Bangkok", "TH"], ["Bali", "ID"], ["Paris", "FR"], ["London", "GB"], ["Tokyo", "JP"], ["Kyoto", "JP"], ["Osaka", "JP"], ["Seoul", "KR"],
-  ["Lisbon", "PT"], ["Porto", "PT"], ["Rome", "IT"], ["Florence", "IT"], ["Venice", "IT"], ["Barcelona", "ES"], ["Madrid", "ES"], ["Seville", "ES"],
-  ["Amsterdam", "NL"], ["Berlin", "DE"], ["Prague", "CZ"], ["Vienna", "AT"], ["Budapest", "HU"], ["Istanbul", "TR"], ["Athens", "GR"], ["Santorini", "GR"],
-  ["Dubai", "AE"], ["Marrakesh", "MA"], ["Cairo", "EG"], ["Cape Town", "ZA"], ["Zanzibar", "TZ"], ["Nairobi", "KE"], ["Addis Ababa", "ET"],
-  ["New York", "US"], ["Los Angeles", "US"], ["San Francisco", "US"], ["Mexico City", "MX"], ["Cancún", "MX"], ["Rio de Janeiro", "BR"], ["Buenos Aires", "AR"],
-  ["Singapore", "SG"], ["Hong Kong", "HK"], ["Hanoi", "VN"], ["Ho Chi Minh City", "VN"], ["Chiang Mai", "TH"], ["Phuket", "TH"], ["Kuala Lumpur", "MY"],
-  ["Sydney", "AU"], ["Melbourne", "AU"], ["Reykjavík", "IS"], ["Edinburgh", "GB"], ["Dublin", "IE"],
-];
-
-/** Popular places, capitals and countries that start with the words typed, so "Bang" offers Bangkok before Banga. */
-function knownPlaces(q: string): PlaceHit[] {
-  const n = q.trim().toLowerCase();
-  if (n.length < 2) return [];
-  const out: PlaceHit[] = [];
-  const fold = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
-  for (const [name, code] of POPULAR) {
-    const c = countryByCode(code);
-    if (c && fold(name).startsWith(fold(n)) && c.lat != null && c.lng != null)
-      out.push({ name, area: c.name, lat: c.lat, lng: c.lng, country: c.name, countryCode: c.code, kind: "capital" });
-  }
-  for (const c of COUNTRIES) {
-    if (c.capital?.toLowerCase().startsWith(n) && c.lat != null && c.lng != null && !out.some((o) => o.name === c.capital))
-      out.push({ name: c.capital, area: c.name, lat: c.lat, lng: c.lng, country: c.name, countryCode: c.code, kind: "capital" });
-    if (c.name.toLowerCase().startsWith(n) && c.lat != null && c.lng != null)
-      out.push({ name: c.name, area: null, lat: c.lat, lng: c.lng, country: c.name, countryCode: c.code, kind: "country" });
-  }
-  return out.slice(0, 3);
-}
-
-/** Search places as the person types, a moment after they stop. Well-known places come first. */
-function usePlaceSearch(q: string | null) {
-  const [res, setRes] = useState<{ q: string; hits: PlaceHit[] } | null>(null);
-  useEffect(() => {
-    if (!q || q.trim().length < 2) return;
-    let live = true;
-    const t = setTimeout(async () => {
-      const known = knownPlaces(q);
-      const found = (await searchDestinations(q)) ?? [];
-      const seen = new Set(known.map((h) => `${h.name.toLowerCase()}|${h.countryCode}`));
-      const hits = [...known, ...found.filter((h) => !seen.has(`${h.name.toLowerCase()}|${h.countryCode}`))];
-      if (live) setRes({ q, hits: hits.slice(0, 4) });
-    }, 300);
-    return () => {
-      live = false;
-      clearTimeout(t);
-    };
-  }, [q]);
-  return q && res?.q === q ? res.hits : [];
-}
 
 /**
  * The bucket list's one add box (Mahlet, 24 Dec): type a place, an idea, or paste a link.
@@ -93,7 +41,7 @@ export function BucketAdd({ onAdded }: { onAdded: (msg: { text: string; tripId: 
   const parsed = parseAdd(text);
   // What to look up: the words after "in" when there are some, the whole text otherwise, nothing for a link alone.
   const lookFor = askWhere ? whereQ : where ? null : parsed.where ?? (parsed.url ? null : parsed.what);
-  const hits = usePlaceSearch(lookFor);
+  const hits = usePlaceHits(lookFor);
 
   useEffect(() => {
     const url = parsed.url;
@@ -113,16 +61,9 @@ export function BucketAdd({ onAdded }: { onAdded: (msg: { text: string; tripId: 
     setPreview(null);
   }
 
-  /** A capital from the country list carries the country's middle point; find the city itself. */
-  async function exact(h: PlaceHit): Promise<PlaceHit> {
-    if (h.kind !== "capital") return h;
-    const found = (await searchDestinations(`${h.name}, ${h.country}`)) ?? [];
-    return found.find((f) => f.countryCode === h.countryCode) ?? h;
-  }
-
   async function addPlace(picked: PlaceHit) {
     setBusy(true);
-    const h = await exact(picked);
+    const h = await exactPlace(picked);
     const { trip, made } = await listForPlace(h);
     setBusy(false);
     reset();
@@ -235,7 +176,7 @@ export function BucketAdd({ onAdded }: { onAdded: (msg: { text: string; tripId: 
                       className={row}
                       disabled={busy}
                       onClick={async () => {
-                        setWhere(await exact(h));
+                        setWhere(await exactPlace(h));
                         setAskWhere(false);
                       }}
                     >

@@ -7,8 +7,13 @@ export type Category = {
   icon: string;
   types?: ItemType[];
   tag?: string;
-  /** One line on what goes in it, shown in the picker (Mahlet, 23 Dec). */
-  blurb?: string;
+  /**
+   * One line on what goes in it, shown on the picker's tile. Optional: the 26 Dec mockup (frame 7)
+   * gives one only where the name alone doesn't say it (Landmarks, Culture).
+   */
+  description?: string;
+  /** Words in an item's title that put it here even without a tag (temples → Landmarks). */
+  keywords?: RegExp;
 };
 
 /** Ticked to start. Food includes cafés; Spots is sights and photo spots in one. */
@@ -22,70 +27,78 @@ export const CATALOGUE: Category[] = [
     label: "Food",
     icon: "utensils",
     types: ["food"],
-    blurb: "Restaurants, cafés and dishes to try",
   },
   {
     id: "activities",
     label: "Activities",
     icon: "compass",
     types: ["activity"],
-    blurb: "Tours, classes and things to do",
   },
   {
     id: "stays",
     label: "Stays",
     icon: "bed",
     types: ["stay"],
-    blurb: "Hotels and places to sleep",
   },
   {
     id: "spots",
     label: "Spots",
     icon: "spots",
     types: ["place"],
-    blurb: "Sights, views and photo spots",
   },
   {
-    id: "nightlife",
-    label: "Nightlife",
-    icon: "moon",
-    tag: "nightlife",
-    blurb: "Bars, clubs and late shows",
+    id: "landmarks",
+    label: "Landmarks",
+    icon: "bank",
+    tag: "landmarks",
+    description: "Museums, temples, historic places",
+    keywords:
+      /\b(museums?|temples?|wat|shrines?|pagodas?|stupas?|cathedrals?|churche?s?|basilicas?|mosques?|synagogues?|monaster(?:y|ies)|palaces?|castles?|forts?|fortress|citadel|monuments?|memorials?|ruins|historic(?:al)?|heritage|old town|landmarks?|galler(?:y|ies))\b/i,
+  },
+  {
+    id: "culture",
+    label: "Culture",
+    icon: "mask",
+    tag: "culture",
+    description: "Cooking, Muay Thai or salsa classes, ways into local life",
+    keywords:
+      /\b(class(?:es)?|workshops?|lessons?|cooking school|tea ceremony|homestay|muay thai|salsa|calligraphy|pottery)\b/i,
   },
   {
     id: "nature",
     label: "Nature",
     icon: "trees",
     tag: "nature",
-    blurb: "Hikes, parks and beaches",
+  },
+  {
+    id: "nightlife",
+    label: "Nightlife",
+    icon: "moon",
+    tag: "nightlife",
   },
   {
     id: "shopping",
     label: "Shopping",
     icon: "bag",
     tag: "shopping",
-    blurb: "Shops and things to bring home",
   },
   {
     id: "markets",
     label: "Markets",
     icon: "store",
     tag: "markets",
-    blurb: "Food, night and flea markets",
   },
   {
     id: "daytrips",
     label: "Day trips",
     icon: "bus",
     tag: "day trips",
-    blurb: "Places to visit out of town",
   },
   {
     id: "events",
     label: "Events",
     icon: "ticket",
     tag: "events",
-    blurb: "Festivals, concerts and games",
   },
 ];
 
@@ -99,7 +112,6 @@ export function categoryById(id: string): Category {
     label: name.charAt(0).toUpperCase() + name.slice(1),
     icon: "tag",
     tag: name.toLowerCase(),
-    blurb: `Anything you tag ${name.toLowerCase()}`,
   };
 }
 
@@ -150,21 +162,26 @@ export function tripCategories(trip: {
   );
 }
 
-/** Tag-based categories win over the item's kind, so a food stall tagged "markets" sits in Markets. */
-export function itemCategory(
-  item: Pick<Item, "type" | "tags">,
-  cats: Category[],
-): Category | null {
+type Matchable = Pick<Item, "type" | "tags"> & { title?: string | null };
+
+/**
+ * Tag-based categories win over the item's kind, so a food stall tagged "markets" sits in Markets.
+ * With no tag, a word in the title can place it ("Wat Pho temple" → Landmarks, "cooking class" →
+ * Culture), but only into a category the trip has; otherwise the item's kind decides.
+ */
+export function itemCategory(item: Matchable, cats: Category[]): Category | null {
   const tags = (item.tags ?? []).map((t) => t.toLowerCase());
+  const title = item.title ?? "";
   return (
     cats.find((c) => c.tag && tags.includes(c.tag)) ??
+    (title ? cats.find((c) => c.keywords?.test(title)) : undefined) ??
     cats.find((c) => c.types?.includes(item.type)) ??
     null
   );
 }
 
 export function inCategory(
-  item: Pick<Item, "type" | "tags">,
+  item: Matchable,
   cat: Category,
   cats: Category[],
 ) {
@@ -179,4 +196,33 @@ export function categoryPatch(
   if (cat.tag) return { tags: [...new Set([...(item.tags ?? []), cat.tag])] };
   if (cat.types?.length) return { type: cat.types[0] };
   return {};
+}
+
+/** For the picker: picked categories first, in the order they were picked, then the rest in catalogue order. */
+export function pickedFirst(
+  all: Category[],
+  picked: string[],
+): { c: Category; on: boolean }[] {
+  const byId = new Map(all.map((c) => [c.id, c]));
+  const chosen = picked
+    .map((id) => byId.get(id))
+    .filter((c): c is Category => !!c);
+  return [
+    ...chosen.map((c) => ({ c, on: true })),
+    ...all
+      .filter((c) => !picked.includes(c.id))
+      .map((c) => ({ c, on: false })),
+  ];
+}
+
+/**
+ * Categories to offer when saving into a trip (26 Dec mockup, frame 5): every one the trip was set
+ * up with; a trip with none set up (or no trip yet) offers them all.
+ */
+export function saveCategories(
+  trip: { categories?: string[] | null } | null,
+): Category[] {
+  return trip?.categories?.length
+    ? trip.categories.map(categoryById)
+    : CATALOGUE;
 }

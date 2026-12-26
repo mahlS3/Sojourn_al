@@ -16,6 +16,7 @@ export function BottomSheet({
   description,
   kicker,
   linen = false,
+  nested = false,
   children,
 }: {
   open: boolean;
@@ -26,10 +27,13 @@ export function BottomSheet({
   kicker?: string;
   /** Linen page with the setup steps' colours, for forms (Mahlet, 23 Dec). */
   linen?: boolean;
+  /** Opened from inside another sheet: stacks on top of it (Animate UI's nested drawer). */
+  nested?: boolean;
   children: React.ReactNode;
 }) {
+  const Root = nested ? Drawer.NestedRoot : Drawer.Root;
   return (
-    <Drawer.Root open={open} onOpenChange={onOpenChange} direction="bottom">
+    <Root open={open} onOpenChange={onOpenChange} direction="bottom">
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-50 bg-ink/35" />
         <Drawer.Content
@@ -72,6 +76,6 @@ export function BottomSheet({
           </div>
         </Drawer.Content>
       </Drawer.Portal>
-    </Drawer.Root>
+    </Root>
   );
 }

@@ -18,6 +18,7 @@ import BookingsView from "./BookingsView";
 import { SavesView } from "./BucketView";
 import SavedView from "./SavedView";
 import RoughDayView from "./RoughDayView";
+import IdeasPile from "./IdeasPile";
 import BudgetView from "./BudgetView";
 import CaptureSheet from "./CaptureSheet";
 import DayStrip from "./DayStrip";
@@ -153,6 +154,7 @@ export default function TripShell({ route }: { route: string[] }) {
     settings: "overview",
     d: "plan",
     days: "plan",
+    ideas: "plan",
     plan: "plan",
     panels: bucket ? "plan" : "hub",
     cat: "plan",
@@ -204,7 +206,11 @@ export default function TripShell({ route }: { route: string[] }) {
     },
   ];
   const subTabs =
-    tab === "plan" && section !== "i" && section !== "cat" && section !== "days"
+    tab === "plan" &&
+    section !== "i" &&
+    section !== "cat" &&
+    section !== "days" &&
+    section !== "ideas"
       ? bucket
         ? [
             { key: "panels", label: "Categories", path: `t/${trip.id}/panels` },
@@ -230,6 +236,7 @@ export default function TripShell({ route }: { route: string[] }) {
   const PAGES: Record<string, { title: string; icon?: string }> = {
     d: { title: "Itinerary", icon: "route" },
     days: { title: "Itinerary", icon: "route" },
+    ideas: { title: "All ideas", icon: "ideas" },
     inbox: { title: "Itinerary", icon: "route" },
     plan: { title: "Saved", icon: "tag" },
     map: { title: "Map", icon: "compass" },
@@ -451,6 +458,7 @@ export default function TripShell({ route }: { route: string[] }) {
           {section === "days" && (
             <RoughDayView trip={trip} n={Math.max(1, Number(arg) || 1)} />
           )}
+          {section === "ideas" && <IdeasPile trip={trip} />}
           {section === "plan" && (
             <SavedView trip={trip} onAdd={() => setSaving(true)} />
           )}
