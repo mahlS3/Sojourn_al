@@ -180,3 +180,19 @@ export function categoryPatch(
   if (cat.types?.length) return { type: cat.types[0] };
   return {};
 }
+
+/**
+ * What to change on an item to move it to another category: drops the tags of the trip's other
+ * tag categories (so it leaves its old one), then applies categoryPatch.
+ */
+export function moveToCategory(
+  item: Pick<Item, "type" | "tags">,
+  cat: Category,
+  cats: Category[],
+): Partial<Pick<Item, "type" | "tags">> {
+  const others = new Set(cats.filter((c) => c.tag && c.id !== cat.id).map((c) => c.tag));
+  const tags = (item.tags ?? []).filter((t) => !others.has(t.toLowerCase()));
+  const out: Partial<Pick<Item, "type" | "tags">> = { ...categoryPatch({ ...item, tags }, cat) };
+  if (!out.tags && tags.length !== (item.tags ?? []).length) out.tags = tags;
+  return out;
+}
