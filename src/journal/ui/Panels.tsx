@@ -170,8 +170,9 @@ export function PanelScreen({
               className="relative flex !h-9 !w-full shrink-0 items-center justify-center !rounded-none !bg-transparent !opacity-100"
               aria-label={full ? "Pull down to see the picture" : "Pull up to see every category"}
             >
-              {/* block: an inline span ignores width and height, so the handle never showed. */}
-              <span className="block h-1.5 w-11 rounded-full bg-white/90 shadow-[0_1px_3px_rgba(0,0,0,0.25)]" aria-hidden />
+              {/* Vaul wraps this in an absolutely placed hit area, so centre it there; an inline span
+                  also ignores width and height, which is why the handle never showed. */}
+              <span className="absolute left-1/2 top-1/2 block h-1.5 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/90 shadow-[0_1px_3px_rgba(0,0,0,0.25)]" aria-hidden />
             </Drawer.Handle>
             <div className={`flex-1 ${full ? "overflow-y-auto" : "overflow-hidden"} [scrollbar-width:none]`}>
               <SlantedBands bands={panels} bottomPad={BAR} />

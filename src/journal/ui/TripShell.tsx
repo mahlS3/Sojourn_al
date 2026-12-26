@@ -353,8 +353,8 @@ export default function TripShell({ route }: { route: string[] }) {
           />
         </header>
         <div
-          className={`sticky top-0 z-30 backdrop-blur ${section === "plan" || section === "days" || section === "d" ? "" : "bg-paper/95"}`}
-          style={section === "plan" || section === "days" || section === "d" ? { background: "var(--sj-trips-bg)" } : undefined}
+          className="sticky top-0 z-30 backdrop-blur"
+          style={{ background: "var(--sj-trips-bg)" }}
         >
           {subTabs && (
             <div
@@ -402,7 +402,7 @@ export default function TripShell({ route }: { route: string[] }) {
 
         <main
           className="flex-1 px-4 pb-44 pt-4 lg:px-0 lg:pb-16 lg:pt-6"
-          style={section === "d" && layout === "highlights" ? { background: "#1C1C1A" } : section === "plan" || section === "days" || section === "d" ? { background: "var(--sj-trips-bg)" } : undefined}
+          style={{ background: section === "d" && layout === "highlights" ? "#1C1C1A" : "var(--sj-trips-bg)" }}
         >
           {section === "d" && (
             // The layout switch scrolls away with the page; only the week strip stays pinned, so
