@@ -375,17 +375,6 @@ export default function TripShell({ route }: { route: string[] }) {
               ))}
             </div>
           )}
-          {section === "d" && (
-            <div className="px-4 pb-2 lg:px-0">
-              <SegmentedTabs
-                label="Itinerary layout"
-                tone="olive"
-                options={layoutOptions}
-                value={layout}
-                onChange={setLayout}
-              />
-            </div>
-          )}
           {section === "d" && layout === "sideways" && (
             <div className="lg:hidden">
               <WeekStrip
@@ -415,6 +404,19 @@ export default function TripShell({ route }: { route: string[] }) {
           className="flex-1 px-4 pb-44 pt-4 lg:px-0 lg:pb-16 lg:pt-6"
           style={section === "d" && layout === "highlights" ? { background: "#1C1C1A" } : section === "plan" || section === "days" || section === "d" ? { background: "var(--sj-trips-bg)" } : undefined}
         >
+          {section === "d" && (
+            // The layout switch scrolls away with the page; only the week strip stays pinned, so
+            // the pinned part doesn't cover the stops (Mahlet, 26 Dec: "overlaid, mixed up").
+            <div className="-mt-2 mb-3">
+              <SegmentedTabs
+                label="Itinerary layout"
+                tone="olive"
+                options={layoutOptions}
+                value={layout}
+                onChange={setLayout}
+              />
+            </div>
+          )}
           {section === "d" && layout !== "sideways" && covers && (
             layout === "wheel" ? (
               <WheelView trip={trip} covers={covers} onOpenDay={openDay} />

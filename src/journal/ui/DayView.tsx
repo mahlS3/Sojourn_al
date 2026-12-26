@@ -340,9 +340,9 @@ export default function DayView({
             e.kind === "item" ? (
               <Fragment key={e.item.id}>
                 {legs.has(e.item.id) && (
-                  <li className="relative -my-1 flex gap-3 text-[11px] text-muted">
-                    <span className="w-11 shrink-0" />
-                    <span className="w-14 shrink-0" />
+                  <li className="relative -my-1 flex gap-2 text-[11px] text-muted">
+                    <span className="w-9 shrink-0" />
+                    <span className="w-12 shrink-0" />
                     <span>↓ {legs.get(e.item.id)}</span>
                   </li>
                 )}
@@ -359,11 +359,11 @@ export default function DayView({
                 />
               </Fragment>
             ) : (
-              <li key={`p${idx}`} className="relative flex gap-3 py-3">
-                <span className="w-11 shrink-0 pt-0.5 text-right text-[11px] font-medium tabular-nums text-muted">
+              <li key={`p${idx}`} className="relative flex gap-2 py-3">
+                <span className="w-9 shrink-0 pt-0.5 text-right text-[11px] font-medium tabular-nums text-muted">
                   {e.t ?? ""}
                 </span>
-                <span className="relative flex w-14 shrink-0 justify-center" aria-hidden>
+                <span className="relative flex w-12 shrink-0 justify-center" aria-hidden>
                   <span className="absolute inset-y-[-12px] left-1/2 w-px -translate-x-1/2 bg-[var(--sj-accent)]/50" />
                   <span className="relative mt-1 h-2.5 w-2.5 rounded-full border border-[var(--sj-accent)] bg-[var(--sj-trips-bg)]" />
                 </span>
@@ -564,15 +564,15 @@ export function ItemRow({
   // photos down the day, the name in serif with the place under it, a bookmark on the right.
   return (
     <li
-      className={`relative flex items-stretch gap-3 ${item.status === "skipped" ? "opacity-50" : ""}`}
+      className={`relative flex items-stretch gap-2 ${item.status === "skipped" ? "opacity-50" : ""}`}
     >
-      <span className="w-11 shrink-0 pt-5 text-right text-[11px] font-medium tabular-nums text-muted">
+      <span className="w-9 shrink-0 pt-5 text-right text-[11px] font-medium tabular-nums text-muted">
         {item.startTime ?? ""}
         {item.endTime && (
           <span className="block text-[11px] font-normal">{item.endTime}</span>
         )}
       </span>
-      <span className="relative flex w-14 shrink-0 flex-col items-center">
+      <span className="relative flex w-12 shrink-0 flex-col items-center">
         <span
           className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[var(--sj-accent)]/50"
           aria-hidden
@@ -581,12 +581,12 @@ export function ItemRow({
           {photos[0] ? (
             <Thumb
               mediaId={photos[0].id}
-              className="h-14 w-14 rounded-2xl shadow-sm"
+              className="h-12 w-12 rounded-xl shadow-sm"
             />
           ) : (
             <ItemPicture
               item={item}
-              className="h-14 w-14 rounded-2xl bg-white shadow-sm"
+              className="h-12 w-12 rounded-xl bg-white shadow-sm"
             />
           )}
           {flagged && (
