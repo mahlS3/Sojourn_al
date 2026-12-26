@@ -40,6 +40,10 @@ export function AddFromSaved({
     [trip.id],
   );
   const ratings = useRatings(trip.id);
+  const saved = useLiveQuery(
+    async () => (await db().items.where("tripId").equals(trip.id).toArray()).some((i) => !i.deleted),
+    [trip.id],
+  );
   const [filter, setFilter] = useState("all");
   const catOf = (i: Item) => itemCategory(i, cats);
   const shown =
@@ -61,8 +65,9 @@ export function AddFromSaved({
     >
       {items && items.length === 0 ? (
         <p className="text-[15px]" style={{ color: "var(--sj-trips-fg-soft)" }}>
-          Everything saved is already on a day. Save something new with the
-          plus on the Saved page.
+          {saved
+            ? "Everything saved is already on a day. Save something new with the plus on the Saved page."
+            : "Nothing saved here yet. Save a post, a link or a note with the plus on the Saved page."}
         </p>
       ) : (
         <>

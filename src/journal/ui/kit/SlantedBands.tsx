@@ -46,7 +46,10 @@ export function SlantedBands({
         // (Animate UI Slide; reduce motion turns it into a plain fade).
         <Slide key={b.key} asChild inView inViewOnce offset={28} delay={i * 60}>
           <li
-            className="relative flex flex-1"
+            // The li boxes overlap (each band tucks under the next one's slant), so only the
+            // clipped buttons take taps; otherwise the next band's empty li ate taps on the lower
+            // half of every band but the last (Mahlet, 26 Dec: only Spots opened).
+            className="pointer-events-none relative flex flex-1"
             style={{
               zIndex: i + 1,
               marginTop: i === 0 ? 0 : "calc(-1 * var(--s))",
@@ -84,7 +87,7 @@ function BandButton({
       ref={ref}
       onClick={b.onClick}
       whileTap={{ scale: 0.97 }}
-      className="relative w-full overflow-hidden active:brightness-110"
+      className="pointer-events-auto relative w-full overflow-hidden active:brightness-110"
       style={{
         background: bandTone(i, n),
         clipPath: "polygon(0 var(--s), 100% 0, 100% 100%, 0 100%)",

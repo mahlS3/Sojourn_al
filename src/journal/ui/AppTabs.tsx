@@ -32,7 +32,12 @@ export function TabHeader({ kicker, title }: { kicker?: string; title: string })
 }
 
 function Shell({ children }: { children: ReactNode }) {
-  return <main className="mx-auto min-h-dvh max-w-md px-5 pb-32 pt-6">{children}</main>;
+  // Plain linen, no dot pattern (Mahlet turned the grid look down, again on 26 Dec).
+  return (
+    <div className="min-h-dvh" style={{ background: "var(--sj-trips-bg)" }}>
+      <main className="mx-auto min-h-dvh max-w-md px-5 pb-32 pt-6">{children}</main>
+    </div>
+  );
 }
 
 const Empty = EmptyState;
@@ -174,7 +179,8 @@ export function HomeView() {
 
 /** Journal tab: every trip's journal in one place, wired to the journal that already works. */
 export function JournalTab() {
-  const trips = useTrips();
+  // Journals are for trips; bucket lists stay under Trips (Mahlet, 26 Dec).
+  const trips = useTrips()?.filter((t) => !isBucketList(t));
   return (
     <Shell>
       <TabHeader kicker="your stories" title="Journal" />
@@ -200,7 +206,7 @@ export function JournalTab() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-serif text-xl">{t.title}</span>
                   <span className="block text-sm text-muted">
-                    {isBucketList(t) ? "Bucket list saves" : `${prettyDate(t.startDate, false)} – ${prettyDate(t.endDate, false)}`}
+                    {t.startDate ? `${prettyDate(t.startDate, false)} – ${prettyDate(t.endDate, false)}` : "No dates yet"}
                   </span>
                 </span>
               </button>
