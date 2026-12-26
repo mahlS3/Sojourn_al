@@ -3,12 +3,14 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import { CaretRightIcon, PlusIcon } from "@phosphor-icons/react";
+import { savedName } from "../caption-place";
 import {
   itemCategory,
+  moveToCategory,
   tripCategories,
   type Category,
 } from "../categories";
-import { db } from "../db";
+import { db, patch } from "../db";
 import type { Item, Trip } from "../types";
 import { btnPrimary } from "./bits";
 import { go } from "./hooks";
@@ -16,6 +18,7 @@ import {
   CategoryArt,
   EmptyState,
   LoadingState,
+  PickerSheet,
   PlanSheet,
   PreviewSheet,
   SavedCard,
@@ -25,8 +28,10 @@ const OLIVE = "var(--sj-olive)";
 
 /**
  * Everything saved for a trip (Mahlet, 23 Dec): linen page, olive tabs, the category line
- * drawings in dark olive on the filter chips and headings, and the same saved cards as the
- * category pages. Adding happens in one place, the save form behind the plus at the top.
+ * drawings in dark olive on the filter chips and headings. Adding happens in one place, the save
+ * form behind the plus at the top.
+ * 26 Dec mockup, frame 8: white cards nearly full width, named for the place. No "Not sorted yet"
+ * heading: unsorted saves sit at the top of All with a "Pick a category" chip.
  */
 export default function SavedView({
   trip,
@@ -44,41 +49,49 @@ export default function SavedView({
     [trip.id],
   );
   const places = useLiveQuery(
-    async () =>
-      new Map((await db().places.toArray()).map((p) => [p.id, p.name])),
+    async () => new Map((await db().places.toArray()).map((p) => [p.id, p])),
     [],
   );
   const [filter, setFilter] = useState<string>("all");
   const [peek, setPeek] = useState<Item | null>(null);
   const [planning, setPlanning] = useState<Item | null>(null);
+  const [sorting, setSorting] = useState<Item | null>(null);
 
   if (!items) return <LoadingState label="Loading your saves" rows={3} height="h-14" />;
 
   const catOf = (i: Item) => itemCategory(i, cats);
-  const where = (i: Item) =>
-    (i.placeId && places?.get(i.placeId)) || i.preview?.siteName || "";
+  const placeOf = (i: Item) => (i.placeId ? places?.get(i.placeId) : undefined);
+  const nameOf = (i: Item) => savedName(i, placeOf(i)?.name).name;
+  /** The quiet line under the name: the area, else the place, else the site it came from. */
+  const where = (i: Item) => {
+    const p = placeOf(i);
+    const name = nameOf(i);
+    const area = p?.address?.split(",")[0]?.trim();
+    if (area && area !== name) return area;
+    if (p?.name && p.name !== name) return p.name;
+    return i.preview?.siteName || "";
+  };
   const shown =
-    filter === "all"
-      ? items
-      : filter === "none"
-        ? items.filter((i) => !catOf(i))
-        : items.filter((i) => catOf(i)?.id === filter);
+    filter === "all" ? items : items.filter((i) => catOf(i)?.id === filter);
   const unsorted = items.filter((i) => !catOf(i));
   const count = (c: Category) => items.filter((i) => catOf(i)?.id === c.id).length;
 
   const card = (i: Item) => (
     <SavedCard
       key={i.id}
+      look="card"
       item={i}
+      name={nameOf(i)}
       category={catOf(i)?.label}
       place={where(i)}
       onOpen={() => go(`t/${trip.id}/i/${i.id}`)}
       onPreview={() => setPeek(i)}
       onToggleSaved={() => setPlanning(i)}
+      onPickCategory={() => setSorting(i)}
     />
   );
   const heading = (label: string, n: number, c?: Category) => (
-    <h2 className="mb-1 mt-7 flex items-center gap-2 font-serif text-[1.35rem]">
+    <h2 className="mb-2 mt-6 flex items-center gap-2 font-serif text-[1.35rem]">
       {c && <CategoryArt id={c.id} icon={c.icon} size={24} color={OLIVE} />}
       {label}
       <span className="font-sans text-sm" style={{ color: "var(--sj-trips-fg-soft)" }}>
@@ -125,7 +138,6 @@ export default function SavedView({
             {[
               { id: "all", label: "All", n: items.length, c: undefined as Category | undefined },
               ...cats.map((c) => ({ id: c.id, label: c.label, n: count(c), c })),
-              ...(unsorted.length ? [{ id: "none", label: "Not sorted", n: unsorted.length, c: undefined }] : []),
             ].map((f) => {
               const on = filter === f.id;
               return (
@@ -158,6 +170,8 @@ export default function SavedView({
 
           {filter === "all" ? (
               <>
+                {/* Unsorted saves first, with no heading; each card asks for a category. */}
+                {unsorted.length > 0 && <ul className="mt-3">{unsorted.map(card)}</ul>}
                 {cats.map((c) => {
                   const list = shown.filter((i) => catOf(i)?.id === c.id);
                   return list.length ? (
@@ -167,15 +181,9 @@ export default function SavedView({
                     </section>
                   ) : null;
                 })}
-                {unsorted.length > 0 && (
-                  <section>
-                    {heading("Not sorted yet", unsorted.length)}
-                    <ul>{unsorted.map(card)}</ul>
-                  </section>
-                )}
               </>
             ) : (
-              <ul className="mt-4">{shown.map(card)}</ul>
+              <ul className="mt-3">{shown.map(card)}</ul>
             )}
         </>
       )}
@@ -197,6 +205,22 @@ export default function SavedView({
         onClose={() => setPeek(null)}
       />
       <PlanSheet trip={trip} item={planning} onClose={() => setPlanning(null)} />
+      <PickerSheet
+        open={!!sorting}
+        onOpenChange={(o) => !o && setSorting(null)}
+        title="Pick a category"
+        value={null}
+        options={cats.map((c) => ({
+          value: c.id,
+          label: c.label,
+          hint: c.blurb,
+          icon: <CategoryArt id={c.id} icon={c.icon} size={26} color={OLIVE} />,
+        }))}
+        onPick={(id) => {
+          const c = cats.find((x) => x.id === id);
+          if (sorting && c) void patch("items", sorting.id, moveToCategory(sorting, c, cats));
+        }}
+      />
     </div>
   );
 }
