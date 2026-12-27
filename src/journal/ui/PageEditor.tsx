@@ -118,7 +118,7 @@ export default function PageEditor({ trip, days, date }: { trip: Trip; days: Day
                   onClick={() => setPickFor(b)}
                   style={{ gridArea: b }}
                   aria-label={m ? `Photo box ${i + 1}. Change the photo` : `Empty photo box ${i + 1}. Pick a photo`}
-                  className={`relative min-h-14 overflow-hidden rounded-[4px] ${m ? "" : "grid place-items-center content-center gap-1 border-[1.5px] border-dashed border-[#B9AE98] bg-[#F3EDE1] text-[#8A806C]"} ${hover === b ? "ring-[3px] ring-[var(--sj-olive)]" : ""}`}
+                  className={`relative min-h-14 overflow-hidden rounded-[4px] ${m ? "" : "grid place-items-center content-center gap-1 border-[1.5px] border-dashed border-[#B9AE98] bg-[#F3EDE1] text-[#6B6252]"} ${hover === b ? "ring-[3px] ring-[var(--sj-olive)]" : ""}`}
                 >
                   {m ? (
                     <Thumb mediaId={m} size="preview" className="absolute inset-0 h-full w-full" />

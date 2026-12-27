@@ -136,3 +136,15 @@ body {
   --sj-panel-3: #41583B;
   --sj-panel-4: #384C33;
 }
+
+/* UX guide §4: every tap area at least 48 by 48. `hit` grows the touch area of a small control
+   without changing how it looks. The element needs a position (relative or absolute). */
+.hit::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 48px);
+  height: max(100%, 48px);
+  transform: translate(-50%, -50%);
+}

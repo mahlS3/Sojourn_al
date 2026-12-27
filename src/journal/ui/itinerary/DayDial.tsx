@@ -1,5 +1,6 @@
 "use client";
 
+import { useCalmMotion } from "../AppNav";
 import {
   motion,
   useMotionValueEvent,
@@ -26,7 +27,9 @@ export const pad = (n: number) => String(n).padStart(2, "0");
  * day. The scroll stays the one source of truth; tapping or dragging the dial only scrolls the box.
  */
 export function useDayWheel(box: RefObject<HTMLDivElement | null>, n: number, onPanStart?: () => void) {
-  const reduce = !!useReducedMotion();
+  // UX guide §5: the phone setting or the app's own Calm motion switch.
+  const calm = useCalmMotion();
+  const reduce = !!useReducedMotion() || calm;
   const { scrollY, scrollYProgress } = useScroll({ container: box });
   const [current, setCurrent] = useState(0);
   // The scroll box is read through a function: the dial writes its scroll position and snap style.

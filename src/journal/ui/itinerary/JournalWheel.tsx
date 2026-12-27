@@ -132,7 +132,7 @@ function JournalDay({
       <div className="shrink-0 px-3" style={{ height: BELOW }}>
         <div className="flex h-10 items-center justify-between pl-1">
           <p className="text-[11px] tracking-[0.12em] text-[#BDBDBD]">BEST OF THE DAY</p>
-          <button type="button" onClick={onOpen} className="min-h-10 px-1 text-[12px] font-medium text-[#D7A9BF]">
+          <button type="button" onClick={onOpen} className="hit relative min-h-10 px-2 text-[12px] font-medium text-[#D7A9BF]">
             See all
           </button>
         </div>

@@ -26,7 +26,7 @@ export default function AppSettings() {
 
   return (
     <main className="mx-auto min-h-dvh max-w-md space-y-6 px-5 pb-32 pt-6">
-      <button className="flex items-center gap-2 text-sm text-muted" onClick={() => go("")}>
+      <button className="flex min-h-12 items-center gap-2 text-sm text-muted" onClick={() => go("")}>
         <ArrowLeft size={16} /> Home
       </button>
       <h1 className="font-serif text-3xl">Settings</h1>

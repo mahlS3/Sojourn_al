@@ -118,7 +118,7 @@ export default function TripShell({ route }: { route: string[] }) {
           It may have been deleted, or it was made on another phone. Sign in on
           Profile to bring your backed-up trips here.
         </p>
-        <button className="mt-4 underline" onClick={() => go("trips")}>
+        <button className="mt-4 min-h-12 underline" onClick={() => go("trips")}>
           Back to trips
         </button>
       </main>
@@ -393,7 +393,7 @@ export default function TripShell({ route }: { route: string[] }) {
                   role="tab"
                   aria-selected={section === t.key}
                   onClick={() => go(t.path, true)}
-                  className={`min-h-10 rounded-full px-4 py-1.5 text-sm font-medium ${section === t.key ? "bg-[var(--sj-olive)] text-[var(--sj-olive-fg)]" : "text-muted hover:bg-ink/5"}`}
+                  className={`hit relative min-h-10 rounded-full px-4 py-1.5 text-sm font-medium ${section === t.key ? "bg-[var(--sj-olive)] text-[var(--sj-olive-fg)]" : "text-muted hover:bg-ink/5"}`}
                 >
                   {t.label}
                 </button>

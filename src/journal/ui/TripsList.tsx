@@ -446,7 +446,7 @@ function Welcome({
         </span>
         {!session.isPending && !session.data?.user && (
           <button
-            className="text-sm text-cream/70 underline-offset-4 hover:underline"
+            className="hit relative text-sm text-cream/70 underline-offset-4 hover:underline"
             onClick={() => go("settings")}
           >
             Sign in
@@ -469,7 +469,7 @@ function Welcome({
         <p className="font-hand text-2xl text-[#F0A091]">what&apos;s inside</p>
         <WelcomeTimeline />
         <button
-          className="mt-14 text-sm text-cream/60 underline underline-offset-4"
+          className="mt-14 min-h-12 text-sm text-cream/70 underline underline-offset-4"
           onClick={onSample}
           disabled={busy}
         >

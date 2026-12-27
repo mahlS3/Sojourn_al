@@ -114,7 +114,7 @@ export default function TripSettings({ trip }: { trip: Trip }) {
         </button>
         <button
           type="button"
-          className="w-full py-2 text-sm text-accent"
+          className="min-h-12 w-full py-2 text-sm text-accent"
           onClick={async () => {
             if (!confirm(`Delete ${trip.title} from this phone? Its photos and notes go too.`)) return;
             const d = db();

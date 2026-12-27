@@ -48,7 +48,7 @@ export default function WelcomeStack() {
           </div>
         ))}
       </div>
-      <figcaption className="mt-3 text-[11px] text-cream/40">
+      <figcaption className="mt-3 text-[11px] text-cream/65">
         Photos on{" "}
         <a className="underline" href="https://unsplash.com" target="_blank" rel="noopener noreferrer">
           Unsplash

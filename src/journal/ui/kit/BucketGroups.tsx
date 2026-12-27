@@ -47,7 +47,7 @@ export function BucketGroups() {
               <ul className="border-t border-[var(--sj-outline)]">
                 {items.slice(0, 3).map((i) => (
                   <li key={i.id}>
-                    <button className="flex w-full items-center gap-3 px-4 py-2.5 text-left" onClick={() => go(`t/${trip.id}/i/${i.id}`)}>
+                    <button className="flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-left" onClick={() => go(`t/${trip.id}/i/${i.id}`)}>
                       {i.preview?.image ? (
                         // eslint-disable-next-line @next/next/no-img-element -- remote post picture, any host
                         <img src={i.preview.image} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
@@ -64,7 +64,7 @@ export function BucketGroups() {
                 ))}
                 {items.length > 3 && (
                   <li>
-                    <button className="w-full px-4 pb-3 pt-1 text-left text-sm font-medium text-[var(--sj-olive)]" onClick={() => go(`t/${trip.id}`)}>
+                    <button className="min-h-12 w-full px-4 pb-3 pt-1 text-left text-sm font-medium text-[var(--sj-olive)]" onClick={() => go(`t/${trip.id}`)}>
                       {items.length - 3} more
                     </button>
                   </li>

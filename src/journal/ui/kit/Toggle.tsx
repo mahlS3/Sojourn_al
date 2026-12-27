@@ -13,7 +13,7 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
       <Switch.Root
         checked={checked}
         onCheckedChange={onChange}
-        className="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-[#D9D6CF] transition-colors data-[state=checked]:bg-[var(--sj-olive)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sj-olive)]"
+        className="hit relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-[#D9D6CF] transition-colors data-[state=checked]:bg-[var(--sj-olive)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sj-olive)]"
       >
         <Switch.Thumb className="block h-6 w-6 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-[22px] motion-reduce:transition-none" />
       </Switch.Root>

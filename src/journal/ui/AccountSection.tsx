@@ -88,7 +88,7 @@ export default function AccountSection() {
         </button>
       </div>
       <div className="flex items-center justify-between border-t border-ink/10 pt-3 text-sm">
-        <button className="text-muted underline" onClick={() => go("privacy")}>
+        <button className="hit relative text-muted underline" onClick={() => go("privacy")}>
           Your data
         </button>
         <DeleteAccount />
@@ -184,7 +184,7 @@ function SignInForm() {
             role="tab"
             aria-selected={mode === k}
             onClick={() => setMode(k)}
-            className={`rounded-full px-3 py-1.5 ${mode === k ? "bg-ink text-paper" : "text-muted hover:bg-cream/60"}`}
+            className={`hit relative min-h-10 rounded-full px-3 py-1.5 ${mode === k ? "bg-ink text-paper" : "text-muted hover:bg-cream/60"}`}
           >
             {l}
           </button>
@@ -227,7 +227,7 @@ function SignInForm() {
         </button>
         {mode === "in" && <ForgotPassword email={email} />}
         <p className="text-xs text-muted">
-          <button type="button" className="underline" onClick={() => go("privacy")}>
+          <button type="button" className="hit relative underline" onClick={() => go("privacy")}>
             Your data
           </button>
         </p>

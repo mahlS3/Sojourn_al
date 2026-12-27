@@ -229,8 +229,8 @@ function Spending({ trip, costs }: { trip: Trip; costs: { id: string; actualAmou
 
   return (
     <section className={card}>
-      <label className="flex items-center gap-2 font-medium">
-        <input type="checkbox" checked={!!trip.trackSpending} onChange={(e) => patch("trips", trip.id, { trackSpending: e.target.checked })} />
+      <label className="flex min-h-12 items-center gap-3 font-medium">
+        <input type="checkbox" className="h-5 w-5 accent-[var(--sj-olive)]" checked={!!trip.trackSpending} onChange={(e) => patch("trips", trip.id, { trackSpending: e.target.checked })} />
         Track what I actually spend
       </label>
       {trip.trackSpending && (
@@ -260,7 +260,7 @@ function Spending({ trip, costs }: { trip: Trip; costs: { id: string; actualAmou
                     {formatMoney(c.actualAmount!, c.currency)} · {CAT_LABEL[c.category ?? "other"]}
                     {c.note && <span className="text-muted"> · {c.note}</span>}
                   </span>
-                  <button className="rounded-full p-1 text-muted hover:bg-cream" aria-label="Remove this spending" onClick={() => remove("costs", c.id)}>
+                  <button className="hit relative rounded-full p-1 text-muted hover:bg-cream" aria-label="Remove this spending" onClick={() => remove("costs", c.id)}>
                     <Trash2 size={14} />
                   </button>
                 </li>

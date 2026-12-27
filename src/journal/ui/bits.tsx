@@ -45,7 +45,7 @@ export function Sheet({
 }
 
 export const btn =
-  "inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition active:scale-[0.98] disabled:opacity-50";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition active:scale-[0.98] disabled:opacity-50";
 export const btnPrimary = `${btn} bg-[var(--sj-accent)] text-[var(--sj-accent-fg)] hover:brightness-95`;
 export const btnGhost = `${btn} border border-ink/15 bg-card/70 hover:bg-card`;
 export const input =

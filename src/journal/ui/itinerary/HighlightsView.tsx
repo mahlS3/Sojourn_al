@@ -1,5 +1,6 @@
 "use client";
 
+import { useCalmMotion } from "../AppNav";
 import { motion, useReducedMotion } from "motion/react";
 import { prettyDate } from "../../time";
 import { sceneFor, tripArt } from "../../trip-art";
@@ -24,7 +25,8 @@ export function HighlightsView({
   covers: DayCover[];
   onOpenDay: (date: string) => void;
 }) {
-  const reduce = useReducedMotion();
+  const calm = useCalmMotion();
+  const reduce = !!useReducedMotion() || calm;
   const art = tripArt(sceneFor(trip), trip.id, trip.destination?.countryCode ?? null);
   const withPhotos = covers.filter((c) => c.count > 0).length;
   return (

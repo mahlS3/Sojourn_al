@@ -62,7 +62,7 @@ export default function JournalView({
             onChange={setTab}
           />
           {undated > 0 && (
-            <button type="button" onClick={() => go(`t/${trip.id}/undated`)} className="min-h-10 w-full text-left text-[13px] text-white/75">
+            <button type="button" onClick={() => go(`t/${trip.id}/undated`)} className="min-h-12 w-full text-left text-[13px] text-white/75">
               {undated} photo{undated > 1 ? "s" : ""} with no day yet · <span className="font-semibold text-[#D7A9BF]">Sort them</span>
             </button>
           )}
